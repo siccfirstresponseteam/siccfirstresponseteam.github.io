@@ -72,6 +72,37 @@
 <div class="field"><label>Details / additional narrative *</label><textarea id="reportDetails" maxlength="8000" required></textarea></div>
 <button class="btn" id="submitReport">Submit report</button><div class="status" id="reportStatus"></div></div><div><h3>My submitted reports</h3><div id="reportList" class="muted">Loading…</div></div></div></section>
 <section id="paymentsTab" class="tabContent hidden"><div class="grid"><div><h3>Submit payment for verification</h3><p class="muted">Submitting a payment does not mean it has been verified. Keep your official receipt.</p><div class="field"><label>Payment type</label><select id="paymentType"><option>Membership Dues</option><option>Contribution</option><option>Activity Payment</option><option>Other</option></select></div><div class="field"><label>Amount (PHP) *</label><input id="paymentAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label>Payment date</label><input id="paymentDate" type="date"></div><div class="field"><label>Payment method</label><input id="paymentMethod" placeholder="Cash, GCash, bank transfer…"></div><div class="field"><label>Reference / receipt number</label><input id="paymentReference" maxlength="120"></div><div class="field"><label>Receipt or proof URL (optional)</label><input id="paymentProof" type="url" placeholder="https://…"></div><div class="field"><label>Notes</label><textarea id="paymentNotes" maxlength="1000"></textarea></div><button class="btn" id="submitPayment">Submit payment</button><div class="status" id="paymentStatus"></div></div><div><h3>My payment submissions</h3><div id="paymentList" class="muted">Loading…</div><h3 style="margin-top:22px">Verified ledger entries</h3><div id="ledgerList" class="muted">Loading…</div></div></div></section>
+ <div style="margin-bottom:24px">
+  <h2>Billing & Payments</h2>
+  <p class="muted">View your organizational charges, payment records, and outstanding balance.</p>
+
+  <div class="grid" style="margin:18px 0">
+    <div class="metric">
+      <span class="muted">Total Charges</span>
+      <strong id="totalCharges">₱0.00</strong>
+    </div>
+
+    <div class="metric">
+      <span class="muted">Total Paid</span>
+      <strong id="totalPaid">₱0.00</strong>
+    </div>
+
+    <div class="metric">
+      <span class="muted">Outstanding Balance</span>
+      <strong id="outstandingBalance">₱0.00</strong>
+    </div>
+
+    <div class="metric">
+      <span class="muted">Billing Records</span>
+      <strong id="billingRecordCount">0</strong>
+    </div>
+  </div>
+
+  <h3>My Billing Records</h3>
+  <div id="billingList" class="muted">
+    Loading billing records...
+  </div>
+</div>
   <section id="dutyTab" class="tabContent hidden">
   <h3>Duty Attendance</h3>
 
