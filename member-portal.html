@@ -285,7 +285,32 @@ if (!namePattern.test(full_name)) {
 };
 
 $('loginBtn').onclick=async()=>{say('loginStatus','Signing in…');const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error){say('loginStatus',error.message);return;}await enter(data.user);};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;$('portalPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');};
+$('treasurerLoginBtn').onclick = async () => {
+  const passcode = prompt('Enter the Treasurer passcode:');
+  if (passcode === null) return;
+
+  if (passcode !== 'SICCFRT2026') {
+    say('treasurerLoginStatus', 'Incorrect Treasurer passcode.');
+    return;
+  }
+
+  if (!currentUser) {
+    say('treasurerLoginStatus', 'Please sign in to your member account first.');
+    return;
+  }
+
+  const { data, error } = await db.rpc('is_sicc_frt_treasurer');
+
+  if (error || data !== true) {
+    say('treasurerLoginStatus', 'Access denied. This account is not authorized as Treasurer.');
+    return;
+  }
+
+  await loadManager();
+  $('financeManager').scrollIntoView({ behavior: 'smooth' });
+  say('treasurerLoginStatus', 'Treasurer access verified.');
+};
+  $('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;$('portalPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');};
 $('uploadMemberPhoto').onclick = async () => {
   const file = $('memberPhotoInput').files[0];
 
