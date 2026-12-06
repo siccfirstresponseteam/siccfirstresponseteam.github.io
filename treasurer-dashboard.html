@@ -1050,13 +1050,13 @@ window.selectReceiptMember = selectReceiptMember;
     return;
   }
 
-  const logo = document.querySelector(
-    'img[alt*="FRT"], img[src*="logo"]'
-  );
-
-  const logoHTML = logo
-    ? `<img src="${logo.src}" class="logo">`
-    : '<div class="logo-text">SICC-FRT</div>';
+  const logoHTML = `
+  <img
+    src="https://raw.githubusercontent.com/siccfirstresponseteam/siccfirstresponseteam.github.io/main/LOGO%20FINAL.png"
+    class="logo"
+    alt="SICC-FRT Logo"
+  >
+`;
 
   const date = new Date(receipt.issued_at).toLocaleDateString(
     'en-US',
