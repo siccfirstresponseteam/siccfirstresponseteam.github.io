@@ -406,9 +406,61 @@ td { vertical-align: middle; }
   <hr>
   <h3>Billing History</h3>
   <p class="muted">Review previous billing issuances, including their dates, totals, and payment status.</p>
-  <div id="billing-history-list">Loading billing history...</div>
+ <div id="billing-history-list">Loading billing history...</div>
 
-  <p id="billing-message" class="status"></p>
+<hr>
+
+<h3>Official Receipt Management</h3>
+<p class="muted">
+  Issue and manage official receipts for member payments.
+</p>
+
+<div class="form-grid">
+  <div>
+    <label for="receipt-member-search">Search Member</label>
+    <input
+      type="text"
+      id="receipt-member-search"
+      placeholder="Enter member name or member code"
+    >
+    <div id="receipt-member-results"></div>
+  </div>
+
+  <div>
+    <label for="receipt-billing-record">Select Billing</label>
+    <select id="receipt-billing-record">
+      <option value="">Select a member first</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="receipt-amount">Payment Amount</label>
+    <input type="number" id="receipt-amount" min="0.01" step="0.01">
+  </div>
+
+  <div>
+    <label for="receipt-cash">Cash Received</label>
+    <input type="number" id="receipt-cash" min="0.01" step="0.01">
+  </div>
+</div>
+
+<div id="receipt-selected-member" class="muted"></div>
+
+<button type="button" class="btn" id="issue-receipt-btn">
+  Issue Official Receipt
+</button>
+
+<p id="receipt-status" class="status"></p>
+
+<hr>
+
+<h3>Issued Receipts</h3>
+
+<div id="receipt-history-list">
+  Loading receipts...
+</div>
+
+<p id="billing-message" class="status"></p>
 </div>
 </section>
 </main>
@@ -451,6 +503,7 @@ let currentUser = null;
 let billingMembers = [];
 let billingRecords = [];
 let selectedBillingMember = null;
+  let selectedReceiptMember = null;
 
 
 /* =====================================
@@ -672,7 +725,521 @@ $('saveLedger').onclick = async () => {
    BILLING MANAGEMENT
 ===================================== */
 
-async function loadMemberBilling() {
+async function loadMemberBilling()
+function searchReceiptMembers() {
+  const query = $('receipt-member-search').value.trim().toLowerCase();
+  const results = $('receipt-member-results');
+
+  selectedReceiptMember = null;
+  $('receipt-selected-member').textContent = '';
+  $('receipt-billing-record').innerHTML =
+    '<option value="">Select a member first</option>';
+
+  if (!query) {
+    results.innerHTML = '';
+    return;
+  }
+
+  const matches = billingMembers.filter(member =>
+    `${member.full_name || ''} ${member.member_code || ''} ${member.position || ''}`
+      .toLowerCase()
+      .includes(query)
+  );
+
+  if (!matches.length) {
+    results.innerHTML = '<p>No matching members found.</p>';
+    return;
+  }
+
+  results.innerHTML = matches.map(member => `
+    <button
+      type="button"
+      class="btn ghost"
+      onclick="selectReceiptMember('${member.user_id}')"
+    >
+      ${esc(member.full_name)} — ${esc(member.member_code || '')}
+    </button>
+  `).join('');
+}
+
+function selectReceiptMember(userId) {
+  selectedReceiptMember = billingMembers.find(
+    member => member.user_id === userId
+  );
+
+  if (!selectedReceiptMember) return;
+
+  $('receipt-selected-member').textContent =
+    'Selected member: ' + selectedReceiptMember.full_name;
+
+  $('receipt-member-search').value = selectedReceiptMember.full_name;
+  $('receipt-member-results').innerHTML = '';
+
+  const records = billingRecords.filter(
+    record => record.member_user_id === userId
+  );
+
+  $('receipt-billing-record').innerHTML =
+    '<option value="">Select a billing record</option>' +
+    records.map(record => `
+      <option value="${record.id}">
+        ${esc(record.charge_name || record.description || 'Member Billing')}
+        — Balance: ₱${Number(record.amount || 0) - Number(record.amount_paid || 0)}
+      </option>
+    `).join('');
+
+  if (!records.length) {
+    $('receipt-billing-record').innerHTML =
+      '<option value="">No billing records found</option>';
+  }
+}
+  $('receipt-member-search').addEventListener(
+  'input',
+  searchReceiptMembers
+);
+
+window.selectReceiptMember = selectReceiptMember;
+  async function issueOfficialReceipt() {
+  const status = $('receipt-status');
+  const billingId = $('receipt-billing-record').value;
+  const amount = Number($('receipt-amount').value);
+  const cash = Number($('receipt-cash').value);
+  const button = $('issue-receipt-btn');
+
+  if (!selectedReceiptMember) {
+    status.textContent = 'Please select a member.';
+    return;
+  }
+
+  if (!billingId) {
+    status.textContent = 'Please select a billing record.';
+    return;
+  }
+
+  if (!amount || amount <= 0) {
+    status.textContent = 'Enter a valid payment amount.';
+    return;
+  }
+
+  if (!cash || cash < amount) {
+    status.textContent = 'Cash received must be equal to or greater than the payment amount.';
+    return;
+  }
+
+  if (!confirm('Issue an official receipt and record this payment?')) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Issuing receipt...';
+  status.textContent = '';
+
+  try {
+    const { data, error } = await db.rpc('issue_frt_receipt', {
+      p_billing_record_id: billingId,
+      p_amount: amount,
+      p_cash_received: cash
+    });
+
+    if (error) throw error;
+
+    const receipt = Array.isArray(data) ? data[0] : data;
+
+    if (!receipt) {
+      throw new Error('No receipt information was returned.');
+    }
+
+    status.textContent =
+      'Receipt issued successfully! Control Number: ' +
+      receipt.control_number;
+
+    $('receipt-amount').value = '';
+    $('receipt-cash').value = '';
+
+    await loadMemberBilling();
+    await loadReceiptHistory();
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Unable to issue receipt: ' + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Issue Official Receipt';
+  }
+}
+  async function loadReceiptHistory() {
+  const container = $('receipt-history-list');
+  container.textContent = 'Loading receipts...';
+
+  try {
+    const { data, error } = await db
+      .from('receipts')
+      .select('*')
+      .order('issued_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      container.innerHTML = '<p>No receipts have been issued yet.</p>';
+      return;
+    }
+
+    const groups = {};
+
+    data.forEach(receipt => {
+      const key = receipt.billing_group_id || 'other';
+
+      if (!groups[key]) {
+        groups[key] = {
+          description: receipt.billing_description || 'Other Receipts',
+          receipts: []
+        };
+      }
+
+      groups[key].receipts.push(receipt);
+    });
+
+    container.innerHTML = Object.values(groups).map(group => `
+      <div class="billing-folder">
+        <h4>${esc(group.description)}</h4>
+        <p>${group.receipts.length} receipt(s)</p>
+
+        ${group.receipts.map(receipt => `
+          <div class="billing-history-item">
+            <strong>${esc(receipt.control_number)}</strong>
+            <span>${esc(receipt.received_from)}</span>
+            <span>₱${Number(receipt.amount).toFixed(2)}</span>
+            <span>${new Date(receipt.issued_at).toLocaleDateString()}</span>
+            <button
+              type="button"
+              class="btn ghost"
+              onclick="viewReceipt('${receipt.id}')"
+            >
+              View / Print
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+
+    window.receiptRecords = data;
+
+  } catch (error) {
+    console.error(error);
+    container.textContent = 'Unable to load receipts: ' + error.message;
+  }
+}
+  function viewReceipt(receiptId) {
+  const receipt = (window.receiptRecords || []).find(
+    item => item.id === receiptId
+  );
+
+  if (!receipt) {
+    alert('Receipt record not found.');
+    return;
+  }
+
+  const logo = document.querySelector(
+    'img[alt*="FRT"], img[src*="logo"]'
+  );
+
+  const logoHTML = logo
+    ? `<img src="${logo.src}" class="logo">`
+    : '<div class="logo-text">SICC-FRT</div>';
+
+  const date = new Date(receipt.issued_at).toLocaleDateString(
+    'en-US',
+    {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+      timeZone: 'Asia/Manila'
+    }
+  ).toUpperCase();
+
+  const amountWords = numberToWords(receipt.amount);
+
+  const printWindow = window.open('', '_blank', 'width=600,height=500');
+
+  if (!printWindow) {
+    alert('Please allow pop-ups to print receipts.');
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>${receipt.control_number}</title>
+      <style>
+        @page {
+          size: 4in 3in;
+          margin: 0;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          padding: 0;
+          font-family: Arial, sans-serif;
+          color: #142b49;
+        }
+
+        .receipt {
+          width: 4in;
+          height: 3in;
+          padding: 0.12in;
+          overflow: hidden;
+          border: 1px solid #142b49;
+        }
+
+        .header {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          text-align: center;
+          border-bottom: 1.5px solid #142b49;
+          padding-bottom: 5px;
+        }
+
+        .logo {
+          width: 0.42in;
+          height: 0.42in;
+          object-fit: contain;
+        }
+
+        .logo-text {
+          font-size: 13px;
+          font-weight: bold;
+        }
+
+        .organization {
+          font-size: 8px;
+          font-weight: bold;
+        }
+
+        .school {
+          font-size: 7px;
+        }
+
+        .heading {
+          font-size: 12px;
+          font-weight: bold;
+          letter-spacing: 1px;
+          margin-top: 2px;
+        }
+
+        .details {
+          display: flex;
+          justify-content: space-between;
+          font-size: 8px;
+          margin: 6px 0;
+        }
+
+        .date {
+          font-weight: bold;
+          font-size: 9px;
+        }
+
+        .content {
+          display: grid;
+          grid-template-columns: 1.55fr 1fr;
+          gap: 8px;
+          font-size: 8px;
+        }
+
+        .field {
+          margin-bottom: 6px;
+        }
+
+        .label {
+          font-size: 7px;
+          color: #555;
+          text-transform: uppercase;
+        }
+
+        .value {
+          font-weight: bold;
+          border-bottom: 1px solid #9aa4b2;
+          min-height: 13px;
+          padding-top: 2px;
+        }
+
+        .amount-box {
+          border: 1px solid #142b49;
+          padding: 7px 4px;
+          margin-bottom: 6px;
+          text-align: center;
+        }
+
+        .amount-box strong {
+          font-size: 13px;
+        }
+
+        .issuer {
+          text-align: center;
+          margin-top: 8px;
+          font-size: 8px;
+        }
+
+        .issuer-name {
+          font-weight: bold;
+          font-size: 9px;
+          border-top: 1px solid #142b49;
+          display: inline-block;
+          min-width: 1.5in;
+          padding-top: 3px;
+          text-transform: uppercase;
+        }
+
+        .designation {
+          font-size: 7px;
+        }
+
+        .footer {
+          text-align: center;
+          font-size: 7px;
+          margin-top: 5px;
+          font-style: italic;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="receipt">
+
+        <div class="header">
+          ${logoHTML}
+          <div>
+            <div class="organization">SICC – FIRST RESPONSE TEAM</div>
+            <div class="school">Samal Island City College</div>
+            <div class="heading">OFFICIAL RECEIPT</div>
+          </div>
+        </div>
+
+        <div class="details">
+          <div>Control No.: <strong>${esc(receipt.control_number)}</strong></div>
+          <div class="date">${date}</div>
+        </div>
+
+        <div class="content">
+          <div>
+            <div class="field">
+              <div class="label">Received From</div>
+              <div class="value">${esc(receipt.received_from)}</div>
+            </div>
+
+            <div class="field">
+              <div class="label">Payment For / Billing</div>
+              <div class="value">${esc(receipt.billing_description)}</div>
+            </div>
+
+            <div class="field">
+              <div class="label">Amount in Words</div>
+              <div class="value">${esc(amountWords)}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="amount-box">
+              <div class="label">Cash Received</div>
+              <strong>₱${Number(receipt.cash_received).toFixed(2)}</strong>
+            </div>
+
+            <div class="amount-box">
+              <div class="label">Change</div>
+              <strong>₱${Number(receipt.change_amount).toFixed(2)}</strong>
+            </div>
+
+            <div class="field">
+              <div class="label">Payment Amount</div>
+              <strong>₱${Number(receipt.amount).toFixed(2)}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="issuer">
+          <div class="issuer-name">${esc(receipt.issuer_name)}</div>
+          <div class="designation">TREASURER / AUTHORIZED OFFICER</div>
+        </div>
+
+        <div class="footer">
+          Thank you for your contribution!
+        </div>
+
+      </div>
+
+      <script>
+        window.onload = () => window.print();
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+window.viewReceipt = viewReceipt;
+  function numberToWords(amount) {
+  const ones = [
+    'Zero', 'One', 'Two', 'Three', 'Four',
+    'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen',
+    'Fourteen', 'Fifteen', 'Sixteen',
+    'Seventeen', 'Eighteen', 'Nineteen'
+  ];
+
+  const tens = [
+    '', '', 'Twenty', 'Thirty', 'Forty',
+    'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'
+  ];
+
+  function convert(n) {
+    if (n < 20) return ones[n];
+
+    if (n < 100) {
+      return tens[Math.floor(n / 10)] +
+        (n % 10 ? ' ' + ones[n % 10] : '');
+    }
+
+    if (n < 1000) {
+      return ones[Math.floor(n / 100)] + ' Hundred' +
+        (n % 100 ? ' ' + convert(n % 100) : '');
+    }
+
+    const units = [
+      [1000000000, 'Billion'],
+      [1000000, 'Million'],
+      [1000, 'Thousand']
+    ];
+
+    for (const [value, label] of units) {
+      if (n >= value) {
+        return convert(Math.floor(n / value)) + ' ' + label +
+          (n % value ? ' ' + convert(n % value) : '');
+      }
+    }
+
+    return '';
+  }
+
+  const pesos = Math.floor(Number(amount));
+  const centavos = Math.round((Number(amount) - pesos) * 100);
+
+  return convert(pesos) + ' Pesos' +
+    (centavos ? ' and ' + centavos + '/100' : '') +
+    ' Only';
+}
+
+// Activate the Issue Official Receipt button
+$('issue-receipt-btn').addEventListener(
+  'click',
+  issueOfficialReceipt
+);
+  {
   const message = $('billing-message');
   message.textContent = 'Loading billing information...';
 
@@ -1053,7 +1620,7 @@ async function editBillingRecord(recordId) {
   }
 
   await loadMemberBilling();
-
+await loadReceiptHistory();
   const group = billingRecords.find(
     r => String(r.id) === String(recordId)
   );
