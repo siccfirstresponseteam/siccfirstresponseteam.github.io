@@ -851,10 +851,10 @@ function searchReceiptMembers() {
     return;
   }
 
-  results.innerHTML = matches.map(member => `
+ results.innerHTML = matches.map(member => `
     <button
       type="button"
-      class="btn ghost"
+      class="search-result"
       onclick="selectReceiptMember('${member.user_id}')"
     >
       ${esc(member.full_name)} — ${esc(member.member_code || '')}
