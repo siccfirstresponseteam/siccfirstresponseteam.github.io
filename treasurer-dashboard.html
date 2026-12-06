@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -100,57 +101,44 @@ h2,h3{color:var(--navy)}
 <h3>Organization Financial Ledger</h3>
 <div id="allLedger" class="muted">Loading financial records…</div>
 </div>
-</section>
-  <section class="card" id="member-billing-section">
-  <h2>Member Billing and Payment Status</h2>
 
-  <h3>Issue Billing to All Active Members</h3>
-  <div class="form-grid">
-    <input id="bulk-charge-name" type="text" placeholder="Billing description">
-    <input id="bulk-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
-    <input id="bulk-charge-due" type="date">
-  </div>
-  <button id="bulk-billing-btn" type="button">
-    Issue Billing to All Active Members
-  </button>
-
-  <hr>
-
-  <h3>Issue or Update Individual Billing</h3>
-  <div class="form-grid">
-    <select id="individual-billing-member">
-      <option value="">Select member</option>
-    </select>
-    <input id="individual-charge-name" type="text" placeholder="Billing description">
-    <input id="individual-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
-    <input id="individual-charge-due" type="date">
-  </div>
-  <button id="individual-billing-btn" type="button">
-    Save Individual Billing
-  </button>
-
-  <hr>
-
-  <h3>Member Billing Records</h3>
-  <div style="overflow-x:auto">
-    <table>
-      <thead>
-        <tr>
-          <th>Member</th>
-          <th>Position</th>
-          <th>Status</th>
-          <th>Total Billed</th>
-          <th>Amount Paid</th>
-          <th>Balance</th>
-          <th>Last Payment</th>
-        </tr>
-      </thead>
-      <tbody id="member-billing-list">
-        <tr><td colspan="7">Loading member records...</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p id="billing-message"></p>
+<div class="panel" id="member-billing-section">
+<h2>Member Billing and Payment Status</h2>
+<h3>Issue Billing to All Active Members</h3>
+<div class="grid">
+<input id="bulk-charge-name" type="text" placeholder="Billing description">
+<input id="bulk-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
+<input id="bulk-charge-due" type="date">
+</div>
+<button id="bulk-billing-btn" type="button">Issue Billing to All Active Members</button>
+<hr>
+<h3>Issue or Update Individual Billing</h3>
+<div class="grid">
+<select id="individual-billing-member">
+<option value="">Select member</option>
+</select>
+<input id="individual-charge-name" type="text" placeholder="Billing description">
+<input id="individual-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
+<input id="individual-charge-due" type="date">
+</div>
+<button id="individual-billing-btn" type="button">Save Individual Billing</button>
+<hr>
+<h3>Member Billing Records</h3>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Member</th><th>Position</th><th>Status</th>
+<th>Total Billed</th><th>Amount Paid</th><th>Balance</th><th>Last Payment</th>
+</tr>
+</thead>
+<tbody id="member-billing-list">
+<tr><td colspan="7">Loading member records...</td></tr>
+</tbody>
+</table>
+</div>
+<p id="billing-message"></p>
+</div>
 </section>
 </main>
 
@@ -163,198 +151,120 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
 const money = value => '₱' + Number(value || 0).toLocaleString('en-PH', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
+minimumFractionDigits: 2, maximumFractionDigits: 2
 });
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
 
 let currentUser = null;
 
 async function loadDashboard() {
-  const { data: payments, error: paymentError } = await db
-    .from('payment_submissions')
-    .select('*')
-    .order('created_at', { ascending: false });
+const { data: payments, error: paymentError } = await db.from('payment_submissions').select('*').order('created_at', { ascending: false });
+const { data: ledger, error: ledgerError } = await db.from('finance_entries').select('*').order('transaction_date', { ascending: false });
 
-  const { data: ledger, error: ledgerError } = await db
-    .from('finance_entries')
-    .select('*')
-    .order('transaction_date', { ascending: false });
+if (paymentError) {
+$('allPayments').textContent = paymentError.message;
+} else {
+$('allPayments').innerHTML = payments.length ? payments.map(x => `
+<div class="row"><div><strong>${esc(x.payment_type)} · ${money(x.amount)}</strong>
+<br><span class="muted">${esc(x.payment_date)} · Receipt/Reference: ${esc(x.reference_number || 'None')} · ${esc(x.status)}</span></div>
+${x.status === 'Pending' ? `<div><button data-verify="${esc(x.id)}">Verify</button> <button class="secondary" data-reject="${esc(x.id)}">Reject</button></div>` : ''}</div>`).join('') : 'No payment submissions.';
 
-  if (paymentError) {
-    $('allPayments').textContent = paymentError.message;
-  } else {
-    $('allPayments').innerHTML = payments.length
-      ? payments.map(x => `
-        <div class="row">
-          <div>
-            <strong>${esc(x.payment_type)} · ${money(x.amount)}</strong>
-            <br><span class="muted">
-              ${esc(x.payment_date)} · Receipt/Reference: ${esc(x.reference_number || 'None')}
-              · ${esc(x.status)}
-            </span>
-          </div>
-          ${x.status === 'Pending' ? `
-            <div>
-              <button data-verify="${esc(x.id)}">Verify</button>
-              <button class="secondary" data-reject="${esc(x.id)}">Reject</button>
-            </div>` : ''}
-        </div>`).join('')
-      : 'No payment submissions.';
+$('allPayments').querySelectorAll('[data-verify]').forEach(button => {
+button.onclick = async () => {
+const item = payments.find(x => String(x.id) === button.dataset.verify);
+if (!item || !confirm('Verify this payment submission?')) return;
+button.disabled = true;
+const insert = await db.from('finance_entries').insert({
+entry_type:'Income', category:item.payment_type, description:'Verified member payment',
+amount:item.amount, transaction_date:item.payment_date, member_user_id:item.submitted_by,
+payment_submission_id:item.id, reference_number:item.reference_number
+});
+if (insert.error && insert.error.code !== '23505') {
+alert('Could not record payment: ' + insert.error.message);
+button.disabled = false;
+return;
+}
+const update = await db.from('payment_submissions').update({
+status:'Verified', reviewed_by:currentUser.id, reviewed_at:new Date().toISOString()
+}).eq('id',item.id);
+if (update.error) alert(update.error.message);
+else await loadDashboard();
+};
+});
 
-    $('allPayments').querySelectorAll('[data-verify]').forEach(button => {
-      button.onclick = async () => {
-        const item = payments.find(x => String(x.id) === button.dataset.verify);
-        if (!item || !confirm('Verify this payment submission?')) return;
+$('allPayments').querySelectorAll('[data-reject]').forEach(button => {
+button.onclick = async () => {
+const item = payments.find(x => String(x.id) === button.dataset.reject);
+if (!item || !confirm('Reject this payment submission?')) return;
+const update = await db.from('payment_submissions').update({
+status:'Rejected', reviewed_by:currentUser.id, reviewed_at:new Date().toISOString(),
+reviewer_notes:'Please contact the treasurer for details.'
+}).eq('id',item.id);
+if (update.error) alert(update.error.message);
+else await loadDashboard();
+};
+});
+}
 
-        button.disabled = true;
-
-        const insert = await db.from('finance_entries').insert({
-          entry_type: 'Income',
-          category: item.payment_type,
-          description: 'Verified member payment',
-          amount: item.amount,
-          transaction_date: item.payment_date,
-          member_user_id: item.submitted_by,
-          payment_submission_id: item.id,
-          reference_number: item.reference_number
-        });
-
-        if (insert.error && insert.error.code !== '23505') {
-          alert('Could not record payment: ' + insert.error.message);
-          button.disabled = false;
-          return;
-        }
-
-        const update = await db.from('payment_submissions')
-          .update({
-            status: 'Verified',
-            reviewed_by: currentUser.id,
-            reviewed_at: new Date().toISOString()
-          })
-          .eq('id', item.id);
-
-        if (update.error) {
-          alert(update.error.message);
-        } else {
-          await loadDashboard();
-        }
-      };
-    });
-
-    $('allPayments').querySelectorAll('[data-reject]').forEach(button => {
-      button.onclick = async () => {
-        const item = payments.find(x => String(x.id) === button.dataset.reject);
-        if (!item || !confirm('Reject this payment submission?')) return;
-
-        const update = await db.from('payment_submissions')
-          .update({
-            status: 'Rejected',
-            reviewed_by: currentUser.id,
-            reviewed_at: new Date().toISOString(),
-            reviewer_notes: 'Please contact the treasurer for details.'
-          })
-          .eq('id', item.id);
-
-        if (update.error) {
-          alert(update.error.message);
-        } else {
-          await loadDashboard();
-        }
-      };
-    });
-  }
-
-  $('allLedger').innerHTML = ledgerError
-    ? esc(ledgerError.message)
-    : (ledger.length
-      ? ledger.map(x => `
-        <div class="row">
-          <div>
-            <strong>${esc(x.entry_type)} · ${esc(x.category)}</strong>
-            <br><span class="muted">
-              ${esc(x.transaction_date)} · ${esc(x.description)}
-              ${x.reference_number ? ' · Ref: ' + esc(x.reference_number) : ''}
-            </span>
-          </div>
-          <strong>${money(x.amount)}</strong>
-        </div>`).join('')
-      : 'No financial entries recorded.');
+$('allLedger').innerHTML = ledgerError ? esc(ledgerError.message) : (ledger.length ? ledger.map(x => `
+<div class="row"><div><strong>${esc(x.entry_type)} · ${esc(x.category)}</strong>
+<br><span class="muted">${esc(x.transaction_date)} · ${esc(x.description)} ${x.reference_number ? ' · Ref: ' + esc(x.reference_number) : ''}</span></div>
+<strong>${money(x.amount)}</strong></div>`).join('') : 'No financial entries recorded.');
 }
 
 $('saveLedger').onclick = async () => {
-  const amount = Number($('ledgerAmount').value);
-  const category = $('ledgerCategory').value.trim();
-  const description = $('ledgerDescription').value.trim();
-
-  if (!category || !description || !Number.isFinite(amount) || amount <= 0) {
-    $('ledgerStatus').textContent = 'Enter a category, description, and valid amount.';
-    return;
-  }
-
-  $('saveLedger').disabled = true;
-  $('ledgerStatus').textContent = 'Saving financial entry…';
-
-  const { error } = await db.from('finance_entries').insert({
-    entry_type: $('ledgerType').value,
-    category,
-    description,
-    amount,
-    transaction_date: $('ledgerDate').value || new Date().toISOString().slice(0, 10),
-    reference_number: $('ledgerReference').value.trim() || null
-  });
-
-  $('ledgerStatus').textContent = error
-    ? 'Unable to save: ' + error.message
-    : 'Financial entry saved successfully.';
-
-  $('saveLedger').disabled = false;
-
-  if (!error) {
-    $('ledgerAmount').value = '';
-    $('ledgerCategory').value = '';
-    $('ledgerDescription').value = '';
-    $('ledgerReference').value = '';
-    await loadDashboard();
-  }
+const amount = Number($('ledgerAmount').value);
+const category = $('ledgerCategory').value.trim();
+const description = $('ledgerDescription').value.trim();
+if (!category || !description || !Number.isFinite(amount) || amount <= 0) {
+$('ledgerStatus').textContent = 'Enter a category, description, and valid amount.';
+return;
+}
+$('saveLedger').disabled = true;
+$('ledgerStatus').textContent = 'Saving financial entry…';
+const { error } = await db.from('finance_entries').insert({
+entry_type:$('ledgerType').value, category, description, amount,
+transaction_date:$('ledgerDate').value || new Date().toISOString().slice(0,10),
+reference_number:$('ledgerReference').value.trim() || null
+});
+$('ledgerStatus').textContent = error ? 'Unable to save: ' + error.message : 'Financial entry saved successfully.';
+$('saveLedger').disabled = false;
+if (!error) {
+$('ledgerAmount').value = '';
+$('ledgerCategory').value = '';
+$('ledgerDescription').value = '';
+$('ledgerReference').value = '';
+await loadDashboard();
+}
 };
 
 $('logoutBtn').onclick = async () => {
-  await db.auth.signOut();
-  window.location.href = 'member-portal.html';
+await db.auth.signOut();
+window.location.href = 'member-portal.html';
 };
 
 async function initialize() {
-  const { data: { session }, error } = await db.auth.getSession();
-
-  if (error || !session) {
-    window.location.href = 'member-portal.html';
-    return;
-  }
-
-  currentUser = session.user;
-
-  const { data: isTreasurer, error: roleError } =
-    await db.rpc('is_sicc_frt_treasurer');
-
-  if (roleError || isTreasurer !== true) {
-    $('loadingPanel').innerHTML =
-      '<h2>Access denied</h2><p>Your account is not authorized as Treasurer.</p><a href="member-portal.html">Return to Member Portal</a>';
-    return;
-  }
-
-  $('identity').textContent = session.user.email;
-  $('loadingPanel').classList.add('hidden');
-  $('dashboard').classList.remove('hidden');
-
-  await loadDashboard();
+const { data:{session}, error } = await db.auth.getSession();
+if (error || !session) {
+window.location.href = 'member-portal.html';
+return;
+}
+currentUser = session.user;
+const { data:isTreasurer, error:roleError } = await db.rpc('is_sicc_frt_treasurer');
+if (roleError || isTreasurer !== true) {
+$('loadingPanel').innerHTML = '<h2>Access denied</h2><p>Your account is not authorized as Treasurer.</p><a href="member-portal.html">Return to Member Portal</a>';
+return;
+}
+$('identity').textContent = session.user.email;
+$('loadingPanel').classList.add('hidden');
+$('dashboard').classList.remove('hidden');
+await loadDashboard();
 }
 
 initialize().catch(error => {
-  $('loadingPanel').innerHTML =
-    '<h2>Unable to load dashboard</h2><p>' + esc(error.message) + '</p>';
+$('loadingPanel').innerHTML = '<h2>Unable to load dashboard</h2><p>' + esc(error.message) + '</p>';
 });
 </script>
 </body>
