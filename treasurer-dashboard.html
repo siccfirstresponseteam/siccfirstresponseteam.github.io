@@ -1363,42 +1363,7 @@ $('issue-receipt-btn').addEventListener(
   'click',
   issueOfficialReceipt
 );
-  {
-  const message = $('billing-message');
-  message.textContent = 'Loading billing information...';
-
-  try {
-    const [membersResult, billingResult] = await Promise.all([
-      db.from('members')
-        .select('id, full_name, member_code, position, status, user_id')
-        .order('full_name'),
-      db.from('member_billing')
-        .select('*')
-        .order('created_at', { ascending: false })
-    ]);
-
-    if (membersResult.error) throw membersResult.error;
-    if (billingResult.error) throw billingResult.error;
-
-    billingMembers = membersResult.data || [];
-    billingRecords = billingResult.data || [];
-
-    // Keep all members available for searching.
-    renderBillingFolders();
-    renderBillingHistory();
-
-    message.textContent =
-      `${billingMembers.length} members loaded · ${billingRecords.length} billing records loaded.`;
-
-  } catch (error) {
-    console.error(error);
-    message.textContent = 'Unable to load billing: ' + error.message;
-    $('billing-folder-list').textContent = error.message;
-    $('billing-history-list').textContent = error.message;
-  }
-}
-
-
+  
 /* =====================================
    GROUP BILLING INTO FOLDERS
 ===================================== */
