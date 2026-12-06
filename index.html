@@ -1796,8 +1796,14 @@ async function loadAdminTeamMembers(teamId) {
         return;
       }
 
-      status('teamAssignmentStatus', 'Member removed from team.');
-      await loadAdminTeamMembers(teamId);
+     status('teamAssignmentStatus',
+  'Member successfully assigned to the team.');
+
+// Clear the member search after assignment
+$('teamMemberSearch').value = '';
+$('assignMemberSelect').value = '';
+
+await loadAdminTeamMembers(teamId);
     };
   });
 }
