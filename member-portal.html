@@ -332,7 +332,55 @@ if (p.data.photo_path) {
     await loadMyDutyRecords();
   }
 }
-async function loadManager() {
+$('treasurerLoginBtn').onclick = async () => {
+  const button = $('treasurerLoginBtn');
+  const status = $('treasurerLoginStatus');
+
+  if (!currentUser) {
+    status.textContent = 'Please sign in to your member account first.';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'Verifying Treasurer Dashboard access...';
+
+  try {
+    const { data, error } = await db
+      .from('members')
+      .select('position,status')
+      .eq('user_id', currentUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      status.textContent = 'Member record not found.';
+      return;
+    }
+
+    const position = (data.position || '').trim().toLowerCase();
+
+    const allowed = [
+      'treasurer',
+      'assistant treasurer',
+      'auditor',
+      'president'
+    ];
+
+    if (!allowed.includes(position)) {
+      status.textContent = 'Access denied. You are not authorized to access the Treasurer Dashboard.';
+      return;
+    }
+
+    window.location.href = 'treasurer-dashboard.html';
+
+  } catch (error) {
+    status.textContent = 'Verification failed: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+  async function loadManager() {
   const { data: isAdmin, error } = await db.rpc('is_sicc_frt_admin');
 
   if (error || isAdmin !== true) return;
