@@ -321,6 +321,17 @@ if (p.data.photo_path) {
   await loadMyBilling();
  return true;
 }
+  async function enter(user) {
+  currentUser = user;
+
+  $('authPanel').classList.add('hidden');
+  $('portalPanel').classList.remove('hidden');
+
+  if (await refresh()) {
+    await loadManager();
+    await loadMyDutyRecords();
+  }
+}
 async function loadManager() {
   const { data: isAdmin, error } = await db.rpc('is_sicc_frt_admin');
 
