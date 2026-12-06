@@ -844,20 +844,16 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
         </select>
       </div>
 
-  <div class="field">
-  <label>Search Member</label>
+<div class="field">
+  <label>Search and Select Member *</label>
   <input
     type="text"
     id="teamMemberSearch"
-    placeholder="Type a member's name..."
+    list="teamMemberOptions"
+    placeholder="Type a name to search and select..."
     autocomplete="off">
-</div>
-
-<div class="field">
-  <label>Select Member *</label>
-  <select id="assignMemberSelect">
-    <option value="">Select a member</option>
-  </select>
+  <datalist id="teamMemberOptions"></datalist>
+  <input type="hidden" id="assignMemberSelect">
 </div>
 
       <div class="field">
