@@ -245,6 +245,204 @@ await db.auth.signOut();
 window.location.href = 'member-portal.html';
 };
 
+let billingMembers = [];
+let billingRecords = [];
+
+async function loadMemberBilling() {
+  const message = $('billing-message');
+  message.textContent = 'Loading member billing records...';
+
+  const [membersResult, billingResult] = await Promise.all([
+    db.from('members')
+      .select('id, full_name, member_code, position, status, user_id')
+      .order('full_name'),
+
+    db.from('member_billing')
+      .select('*')
+      .order('created_at', { ascending: false })
+  ]);
+
+  if (membersResult.error) {
+    message.textContent = 'Unable to load members: ' + membersResult.error.message;
+    return;
+  }
+
+  if (billingResult.error) {
+    message.textContent = 'Unable to load billing: ' + billingResult.error.message;
+    return;
+  }
+
+  billingMembers = membersResult.data || [];
+  billingRecords = billingResult.data || [];
+
+  const linkedMembers = billingMembers.filter(m => m.user_id);
+
+  $('individual-billing-member').innerHTML =
+    '<option value="">Select member</option>' +
+    linkedMembers.map(m =>
+      `<option value="${esc(m.user_id)}">${esc(m.full_name)}${m.position ? ' — ' + esc(m.position) : ''}</option>`
+    ).join('');
+
+  $('member-billing-list').innerHTML = billingMembers.map(member => {
+    const records = billingRecords.filter(
+      b => b.member_user_id === member.user_id
+    );
+
+    const billed = records.reduce((sum, b) => sum + Number(b.amount || 0), 0);
+    const paid = records.reduce((sum, b) => sum + Number(b.amount_paid || 0), 0);
+    const balance = billed - paid;
+
+    const dates = records
+      .map(b => b.payment_date)
+      .filter(Boolean)
+      .sort()
+      .reverse();
+
+    const paymentStatus = !records.length ? 'No billing'
+      : balance <= 0 ? 'Paid'
+      : paid > 0 ? 'Partially Paid'
+      : 'Unpaid';
+
+    return `
+      <tr>
+        <td>${esc(member.full_name)}</td>
+        <td>${esc(member.position || 'Member')}</td>
+        <td>${esc(member.status || 'Unknown')}</td>
+        <td>${money(billed)}</td>
+        <td>${money(paid)}</td>
+        <td>${money(balance)}</td>
+        <td>${esc(dates[0] || '—')}</td>
+      </tr>
+    `;
+  }).join('');
+
+  message.textContent =
+    `${billingMembers.length} members loaded. ${linkedMembers.length} have linked accounts.`;
+}
+
+$('bulk-billing-btn').onclick = async () => {
+  const chargeName = $('bulk-charge-name').value.trim();
+  const amount = Number($('bulk-charge-amount').value);
+  const dueDate = $('bulk-charge-due').value;
+
+  if (!chargeName || !Number.isFinite(amount) || amount <= 0) {
+    $('billing-message').textContent =
+      'Enter a billing description and a valid amount.';
+    return;
+  }
+
+  const activeMembers = billingMembers.filter(m =>
+    String(m.status || '').trim().toLowerCase() === 'active' && m.user_id
+  );
+
+  if (!activeMembers.length) {
+    $('billing-message').textContent =
+      'No active members with linked accounts were found.';
+    return;
+  }
+
+  if (!confirm(
+    `Issue ${money(amount)} billing for "${chargeName}" to ${activeMembers.length} active members with linked accounts?`
+  )) return;
+
+  const existing = new Set(
+    billingRecords.map(b => `${b.member_user_id}|${b.charge_name.toLowerCase()}`)
+  );
+
+  const newRecords = activeMembers
+    .filter(m => !existing.has(`${m.user_id}|${chargeName.toLowerCase()}`))
+    .map(m => ({
+      member_user_id: m.user_id,
+      charge_name: chargeName,
+      description: chargeName,
+      amount,
+      amount_paid: 0,
+      due_date: dueDate || null
+    }));
+
+  if (!newRecords.length) {
+    $('billing-message').textContent =
+      'All selected active members already have this billing.';
+    return;
+  }
+
+  $('bulk-billing-btn').disabled = true;
+  $('billing-message').textContent = 'Issuing billing...';
+
+  const { error } = await db.from('member_billing').insert(newRecords);
+
+  $('bulk-billing-btn').disabled = false;
+
+  if (error) {
+    $('billing-message').textContent =
+      'Unable to issue billing: ' + error.message;
+    return;
+  }
+
+  $('bulk-charge-name').value = '';
+  $('bulk-charge-amount').value = '';
+  $('bulk-charge-due').value = '';
+
+  await loadMemberBilling();
+
+  $('billing-message').textContent =
+    `Billing successfully issued to ${newRecords.length} members.`;
+};
+
+$('individual-billing-btn').onclick = async () => {
+  const memberUserId = $('individual-billing-member').value;
+  const chargeName = $('individual-charge-name').value.trim();
+  const amount = Number($('individual-charge-amount').value);
+  const dueDate = $('individual-charge-due').value;
+
+  if (!memberUserId || !chargeName || !Number.isFinite(amount) || amount <= 0) {
+    $('billing-message').textContent =
+      'Select a member and enter a billing description and valid amount.';
+    return;
+  }
+
+  const existing = billingRecords.find(b =>
+    b.member_user_id === memberUserId &&
+    b.charge_name.toLowerCase() === chargeName.toLowerCase()
+  );
+
+  let result;
+
+  if (existing) {
+    result = await db.from('member_billing')
+      .update({
+        description: chargeName,
+        amount,
+        due_date: dueDate || null
+      })
+      .eq('id', existing.id);
+  } else {
+    result = await db.from('member_billing').insert({
+      member_user_id: memberUserId,
+      charge_name: chargeName,
+      description: chargeName,
+      amount,
+      amount_paid: 0,
+      due_date: dueDate || null
+    });
+  }
+
+  if (result.error) {
+    $('billing-message').textContent =
+      'Unable to save billing: ' + result.error.message;
+    return;
+  }
+
+  $('individual-charge-name').value = '';
+  $('individual-charge-amount').value = '';
+  $('individual-charge-due').value = '';
+
+  await loadMemberBilling();
+
+  $('billing-message').textContent =
+    existing ? 'Billing record updated.' : 'Individual billing successfully issued.';
+};
+
 async function initialize() {
 const { data:{session}, error } = await db.auth.getSession();
 if (error || !session) {
@@ -260,7 +458,9 @@ return;
 $('identity').textContent = session.user.email;
 $('loadingPanel').classList.add('hidden');
 $('dashboard').classList.remove('hidden');
+
 await loadDashboard();
+await loadMemberBilling();
 }
 
 initialize().catch(error => {
