@@ -1578,6 +1578,12 @@ async function loadAdminTeams() {
   }
 
   memberSearch.oninput = selectSearchedMember;
+    memberSearch.onkeydown = event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      selectSearchedMember();
+    }
+  };
   memberSearch.onchange = selectSearchedMember;
   memberSearch.onblur = selectSearchedMember;
    teamList.innerHTML = allTeams.length
