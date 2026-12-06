@@ -1549,36 +1549,37 @@ async function loadAdminTeams() {
       `<option value="${team.id}">${esc(team.team_name)}</option>`
     ).join('');
 
-  memberSelect.innerHTML =
-    '<option value="">Select a member</option>' +
-    (adminMembers || [])
-      .filter(member => member.status === 'Active')
-      .sort((a, b) => a.full_name.localeCompare(b.full_name))
-      .map(member =>
-        `<option value="${member.id}">${esc(member.full_name)}</option>`
-      ).join('');
   const memberSearch = $('teamMemberSearch');
+  const memberOptions = $('teamMemberOptions');
+
+  const activeMembers = (adminMembers || [])
+    .filter(member => member.status === 'Active')
+    .sort((a, b) =>
+      a.full_name.localeCompare(b.full_name)
+    );
+
+  memberOptions.innerHTML = activeMembers.map(member =>
+    `<option value="${esc(member.full_name)}"></option>`
+  ).join('');
 
   memberSearch.value = '';
+  memberSelect.value = '';
 
-  memberSearch.oninput = () => {
+  function selectSearchedMember() {
     const searchTerm = memberSearch.value.trim().toLowerCase();
 
-    const matchingMembers = (adminMembers || [])
-      .filter(member =>
-        member.status === 'Active' &&
-        (member.full_name || '').toLowerCase().includes(searchTerm)
-      )
-      .sort((a, b) =>
-        a.full_name.localeCompare(b.full_name)
-      );
+    const selectedMember = activeMembers.find(member =>
+      (member.full_name || '').trim().toLowerCase() === searchTerm
+    );
 
-    memberSelect.innerHTML =
-      '<option value="">Select a member</option>' +
-      matchingMembers.map(member =>
-        `<option value="${member.id}">${esc(member.full_name)}</option>`
-      ).join('');
-  };
+    memberSelect.value = selectedMember
+      ? String(selectedMember.id)
+      : '';
+  }
+
+  memberSearch.oninput = selectSearchedMember;
+  memberSearch.onchange = selectSearchedMember;
+  memberSearch.onblur = selectSearchedMember;
   teamList.innerHTML = allTeams.length
     ? allTeams.map(team => `
         <div class="admin-row">
