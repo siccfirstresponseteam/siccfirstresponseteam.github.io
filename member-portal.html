@@ -340,6 +340,38 @@ async function enter(user) {
     await loadMyDutyRecords();
   }
 }
+  $('loginBtn').onclick = async () => {
+  const button = $('loginBtn');
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+
+  if (!email || !password) {
+    say('loginStatus', 'Enter your email address and password.');
+    return;
+  }
+
+  button.disabled = true;
+  say('loginStatus', 'Signing in...');
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      say('loginStatus', error.message);
+      return;
+    }
+
+    await enter(data.user);
+
+  } catch (error) {
+    say('loginStatus', 'Sign-in failed: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
   $('signupBtn').onclick=async()=>{
  const button=$('signupBtn');
  const nameInput = $('signupName');
