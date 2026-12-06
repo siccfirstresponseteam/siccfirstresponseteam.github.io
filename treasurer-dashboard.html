@@ -225,6 +225,47 @@ td { vertical-align: middle; }
   }
   .panel { padding: 16px; }
 }
+/* Receipt member search - single column plain list */
+#member-search-results,
+.search-results {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  width: 100%;
+  background: #ffffff !important;
+  border: 1px solid #e1e6ed;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#member-search-results .search-result,
+.search-results .search-result {
+  display: block !important;
+  width: 100% !important;
+  min-height: 0;
+  padding: 12px 15px;
+  margin: 0 !important;
+  text-align: left;
+  background: #ffffff !important;
+  color: #263445 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e8edf2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+#member-search-results .search-result:last-child,
+.search-results .search-result:last-child {
+  border-bottom: 0 !important;
+}
+
+#member-search-results .search-result:hover,
+.search-results .search-result:hover {
+  background: #f3f6fa !important;
+  color: #142b49 !important;
+}
 </style>
 </head>
 
