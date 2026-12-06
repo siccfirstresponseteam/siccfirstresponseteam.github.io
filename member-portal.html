@@ -172,6 +172,83 @@ const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g
 const say=(id,msg)=>$(id).textContent=msg;
 const money=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 let currentUser=null;
+  
+async function loadMyBilling() {
+  const list = $('billingList');
+
+  try {
+    const { data, error } = await db
+      .from('member_billing')
+      .select('*')
+      .eq('member_user_id', currentUser.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const records = data || [];
+
+    const totalCharges = records.reduce(
+      (sum, item) => sum + Number(item.amount || 0), 0
+    );
+
+    const totalPaid = records.reduce(
+      (sum, item) => sum + Number(item.amount_paid || 0), 0
+    );
+
+    $('totalCharges').textContent = money(totalCharges);
+    $('totalPaid').textContent = money(totalPaid);
+    $('outstandingBalance').textContent =
+      money(Math.max(0, totalCharges - totalPaid));
+
+    $('billingRecordCount').textContent = records.length;
+
+    if (!records.length) {
+      list.innerHTML = '<p>No billing records have been issued to your account.</p>';
+      return;
+    }
+
+    list.innerHTML = records.map(item => {
+      const amount = Number(item.amount || 0);
+      const paid = Number(item.amount_paid || 0);
+      const balance = Math.max(0, amount - paid);
+
+      const status = balance <= 0
+        ? 'Paid'
+        : paid > 0
+          ? 'Partially Paid'
+          : 'Unpaid';
+
+      return `
+        <div class="row">
+          <div>
+            <strong>${esc(item.charge_name || item.description || 'Billing')}</strong>
+            <br>
+            <span class="muted">
+              Due date: ${esc(item.due_date || 'Not specified')}
+            </span>
+            <br>
+            <span class="muted">
+              Receipt number: ${esc(item.receipt_number || 'Not issued')}
+            </span>
+          </div>
+          <div style="text-align:right">
+            <strong>${money(amount)}</strong>
+            <br>
+            <span class="pill">${status}</span>
+            <br>
+            <small>Paid: ${money(paid)}</small>
+            <br>
+            <small>Balance: ${money(balance)}</small>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+  } catch (error) {
+    list.textContent = 'Unable to load billing records: ' + error.message;
+  }
+}
+
 function formatPrintTime(value){if(!value)return '—';const m=String(value).match(/^(\\d{1,2}):(\\d{2})(?::\\d{2})?$/);if(!m)return value;let h=Number(m[1]);const suffix=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+suffix;}
 function printIncidentReport(x){
  const rows=[['Incident Report No.',x.id],['Date Reported',x.date_reported],['Time Reported',formatPrintTime(x.time_reported)],['Date of Incident',x.incident_date],['Time of Incident',formatPrintTime(x.incident_time)],['Location',x.location],['Time of Response',formatPrintTime(x.response_time)],['Type of Incident',x.incident_type],['Affected Person',x.affected_person],['Age',x.affected_age],['Sex',x.affected_sex],['Affiliation',x.affected_affiliation],['Contact No.',x.affected_contact],['Other Persons Involved',x.other_persons],['Responding Team / Personnel',x.responding_personnel],['First Aid / Assistance Provided',x.first_aid_provided],['Other Actions Taken',x.other_actions],['Disposition / Outcome',x.disposition],['Witness 1',x.witness_one],['Witness 2',x.witness_two],['Supporting Evidence',x.supporting_evidence],['Report Prepared By',x.prepared_by],['Position / Designation',x.preparer_position],['Details / Narrative',x.details]];
@@ -215,6 +292,7 @@ if (p.data.photo_path) {
  $('reportList').querySelectorAll('[data-print-report]').forEach(b=>b.onclick=()=>{const item=reports.data.find(x=>String(x.id)===b.dataset.printReport);if(item)printIncidentReport(item);});
  $('paymentList').innerHTML=payments.error?esc(payments.error.message):(payments.data.length?payments.data.map(x=>'<div class="row"><div><strong>'+esc(x.payment_type)+' · '+money(x.amount)+'</strong><br><span class="muted">'+esc(x.payment_date)+' · '+esc(x.payment_method||'Method not specified')+'</span></div><span class="pill '+(x.status==='Verified'?'good':'')+'">'+esc(x.status)+'</span></div>').join(''):'No payment submissions yet.');
  $('ledgerList').innerHTML=ledger.error?esc(ledger.error.message):(ledger.data.length?ledger.data.map(x=>'<div class="row"><div><strong>'+esc(x.entry_type)+' · '+esc(x.category)+'</strong><br><span class="muted">'+esc(x.transaction_date)+' · '+esc(x.description)+'</span></div><strong>'+money(x.amount)+'</strong></div>').join(''):'No verified ledger entries yet.');
+  await loadMyBilling();
  return true;
 }
 async function loadManager(){
