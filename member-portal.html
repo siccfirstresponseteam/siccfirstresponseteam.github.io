@@ -151,21 +151,7 @@
 </section>
 <section id="managerPanel" class="hidden" style="margin-top:26px">
  <div id="reportManager" class="hidden"><h3>Organization report review</h3><div id="allReports" class="muted">Loading reports…</div></div>
- <div id="financeManager" class="hidden" style="margin-top:24px"><h3>Finance management</h3>
-  <div class="grid">
-   <div><h3>Record income or expense</h3>
-    <div class="field"><label>Entry type</label><select id="ledgerType"><option>Income</option><option>Expense</option></select></div>
-    <div class="field"><label>Category</label><input id="ledgerCategory" placeholder="Membership dues, supplies, training…"></div>
-    <div class="field"><label>Description</label><input id="ledgerDescription" maxlength="250"></div>
-    <div class="field"><label>Amount (PHP)</label><input id="ledgerAmount" type="number" min="0.01" step="0.01"></div>
-    <div class="field"><label>Transaction date</label><input id="ledgerDate" type="date"></div>
-    <div class="field"><label>Reference number (optional)</label><input id="ledgerReference"></div>
-    <button class="btn" id="saveLedger">Save ledger entry</button><div class="status" id="ledgerStatus"></div>
-   </div>
-   <div><h3>Payment claims awaiting verification</h3><div id="allPayments" class="muted">Loading payments…</div></div>
-  </div>
-  <h3 style="margin-top:24px">Organization financial ledger</h3><div id="allLedger" class="muted">Loading ledger…</div>
- </div>
+
 </section></section>
 </main>
 <script type="module">
