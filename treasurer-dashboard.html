@@ -847,20 +847,16 @@ function selectReceiptMember(userId) {
 
   if (!selectedReceiptMember) return;
 
-  // Display selected member
   $('receipt-selected-member').textContent =
     'Selected member: ' + selectedReceiptMember.full_name;
 
-  // Keep selected name in search field
   $('receipt-member-search').value =
     selectedReceiptMember.full_name;
 
-  // Collapse and clear suggestions
   const results = $('receipt-member-results');
   results.innerHTML = '';
   results.classList.add('hidden');
 
-  // Load member billing records
   const records = billingRecords.filter(
     record => record.member_user_id === userId
   );
@@ -876,7 +872,6 @@ function selectReceiptMember(userId) {
         ).toFixed(2)}
       </option>
     `).join('');
-}
 
   if (!records.length) {
     $('receipt-billing-record').innerHTML =
