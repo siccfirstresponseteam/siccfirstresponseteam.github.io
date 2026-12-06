@@ -329,10 +329,11 @@ async function loadManager() {
   const managerPanel = $('managerPanel');
   const reportManager = $('reportManager');
 
-  if (!managerPanel || !reportManager) return;
+ if (!managerPanel) return;
+managerPanel.classList.remove('hidden');
 
-  managerPanel.classList.remove('hidden');
-  reportManager.classList.remove('hidden');
+if (!reportManager) return;
+reportManager.classList.remove('hidden');
 
   const { data, error: reportError } = await db
     .from('member_reports')
