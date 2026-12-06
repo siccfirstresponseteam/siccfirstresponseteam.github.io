@@ -937,7 +937,7 @@ $('individual-member-search').addEventListener('input', () => {
     return;
   }
 
-  results.innerHTML = matches.slice(0, 20).map(member => `
+ results.innerHTML = matches.map(member => `
 
     <button
       type="button"
