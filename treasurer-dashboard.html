@@ -1191,6 +1191,45 @@ window.selectReceiptMember = selectReceiptMember;
           margin-top: 5px;
           font-style: italic;
         }
+        /* Single-column member search suggestions */
+#member-search-results,
+#receipt-member-results {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0;
+  background: #fff;
+  border: 1px solid #e1e6ed;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#member-search-results .search-result,
+#receipt-member-results button {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 12px 15px;
+  text-align: left;
+  color: #263445 !important;
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e8edf2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+#member-search-results .search-result:hover,
+#receipt-member-results button:hover {
+  background: #f3f6fa !important;
+  color: #142b49 !important;
+}
+
+#member-search-results.hidden,
+#receipt-member-results.hidden {
+  display: none !important;
+}
       </style>
     </head>
     <body>
