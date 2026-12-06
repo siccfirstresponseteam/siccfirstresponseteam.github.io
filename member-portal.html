@@ -378,6 +378,9 @@ $('treasurerLoginBtn').onclick = async () => {
   }
 
   const { data, error } = await db.rpc('is_sicc_frt_treasurer');
+  console.log('Treasurer RPC result:', data);
+console.log('Treasurer RPC error:', error);
+console.log('Logged-in user:', currentUser?.id);
 
   if (error || data !== true) {
     say('treasurerLoginStatus', 'Access denied. This account is not authorized as Treasurer.');
