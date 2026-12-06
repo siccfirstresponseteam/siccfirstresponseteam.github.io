@@ -967,6 +967,7 @@ window.selectReceiptMember = selectReceiptMember;
 
     await loadMemberBilling();
     await loadReceiptHistory();
+    
 
   } catch (error) {
     console.error(error);
@@ -993,6 +994,7 @@ window.selectReceiptMember = selectReceiptMember;
       return;
     }
 
+    
     const groups = {};
 
     data.forEach(receipt => {
@@ -2054,7 +2056,9 @@ async function initialize() {
 
   await loadDashboard();
 
-  await loadMemberBilling();
+await loadMemberBilling();
+
+await loadReceiptHistory();
 
 }
 
