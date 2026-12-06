@@ -803,6 +803,7 @@ function searchReceiptMembers() {
   const query = $('receipt-member-search').value.trim().toLowerCase();
   const results = $('receipt-member-results');
 
+  // Reset selection only when a new search is entered
   selectedReceiptMember = null;
   $('receipt-selected-member').textContent = '';
   $('receipt-billing-record').innerHTML =
@@ -810,6 +811,7 @@ function searchReceiptMembers() {
 
   if (!query) {
     results.innerHTML = '';
+    results.classList.add('hidden');
     return;
   }
 
@@ -821,6 +823,7 @@ function searchReceiptMembers() {
 
   if (!matches.length) {
     results.innerHTML = '<p>No matching members found.</p>';
+    results.classList.remove('hidden');
     return;
   }
 
@@ -833,6 +836,8 @@ function searchReceiptMembers() {
       ${esc(member.full_name)} — ${esc(member.member_code || '')}
     </button>
   `).join('');
+
+  results.classList.remove('hidden');
 }
 
 function selectReceiptMember(userId) {
