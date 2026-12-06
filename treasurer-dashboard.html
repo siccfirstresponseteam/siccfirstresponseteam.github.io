@@ -327,150 +327,91 @@ td { vertical-align: middle; }
     </div>
   </div>
 
-  <!-- MEMBER BILLING -->
+<!-- MEMBER BILLING -->
 
-  <div class="panel" id="member-billing-section">
+<div class="panel" id="member-billing-section">
+  <h2>Member Billing Management</h2>
+  <p class="muted">Issue, organize, monitor, and manage member billing.</p>
 
-    <h2>Member Billing and Payment Status</h2>
+  <hr>
+  <h3>Issue Billing to All Active Members</h3>
 
-    <p class="muted">
-      Manage member charges, monitor payments, and track outstanding balances.
-    </p>
-
-    <!-- BULK BILLING -->
-
-    <hr>
-
-    <h3>Issue Billing to All Active Members</h3>
-
-    <div class="grid">
-
-      <div class="field">
-        <label>Billing description</label>
-        <input id="bulk-charge-name"
-               type="text"
-               placeholder="Example: Membership Contribution">
-      </div>
-
-      <div class="field">
-        <label>Amount (PHP)</label>
-        <input id="bulk-charge-amount"
-               type="number"
-               min="0.01"
-               step="0.01"
-               placeholder="Enter amount">
-      </div>
-
-      <div class="field">
-        <label>Payment deadline</label>
-        <input id="bulk-charge-due" type="date">
-      </div>
-
-    </div>
-
-    <button id="bulk-billing-btn" type="button">
-      Issue Billing to All Active Members
-    </button>
-
-    <p id="bulk-billing-message" class="status"></p>
-
-    <!-- INDIVIDUAL BILLING -->
-
-    <hr>
-
-    <h3>Issue or Update Individual Billing</h3>
-
+  <div class="grid">
     <div class="field">
-      <label>Search Member</label>
-
-      <div class="search-container">
-        <input
-          id="individual-member-search"
-          type="search"
-          placeholder="Type member's name to search..."
-          autocomplete="off">
-
-        <div id="member-search-results"
-             class="search-results hidden">
-        </div>
-      </div>
-
-      <div id="selected-member" class="selected-member">
-        No member selected.
-      </div>
+      <label>Billing description</label>
+      <input id="bulk-charge-name" placeholder="Example: Membership Contribution">
     </div>
-
-    <div class="grid">
-
-      <div class="field">
-        <label>Billing description</label>
-        <input id="individual-charge-name"
-               type="text"
-               placeholder="Enter billing description">
-      </div>
-
-      <div class="field">
-        <label>Amount (PHP)</label>
-        <input id="individual-charge-amount"
-               type="number"
-               min="0.01"
-               step="0.01"
-               placeholder="Enter amount">
-      </div>
-
-      <div class="field">
-        <label>Payment deadline</label>
-        <input id="individual-charge-due" type="date">
-      </div>
-
+    <div class="field">
+      <label>Amount (PHP)</label>
+      <input id="bulk-charge-amount" type="number" min="0.01" step="0.01">
     </div>
-
-    <button id="individual-billing-btn" type="button">
-      Save Individual Billing
-    </button>
-
-    <p id="individual-billing-message" class="status"></p>
-
-    <!-- BILLING RECORDS -->
-
-    <hr>
-
-    <h3>Member Billing Records</h3>
-
-    <p class="muted">
-      View all members, their billing status, payments, and outstanding balances.
-    </p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Member</th>
-            <th>Position</th>
-            <th>Account Status</th>
-            <th>Payment Status</th>
-            <th>Total Billed</th>
-            <th>Amount Paid</th>
-            <th>Balance</th>
-            <th>Last Payment</th>
-          </tr>
-        </thead>
-
-        <tbody id="member-billing-list">
-          <tr>
-            <td colspan="8">Loading member records...</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="field">
+      <label>Payment deadline</label>
+      <input id="bulk-charge-due" type="date">
     </div>
-
-    <p id="billing-message" class="status"></p>
-
-    <button class="secondary" id="refresh-billing-btn" type="button">
-      Refresh Billing Records
-    </button>
-
   </div>
+
+  <button id="bulk-billing-btn" type="button">Issue Billing to All Active Members</button>
+  <p id="bulk-billing-message" class="status"></p>
+
+  <hr>
+  <h3>Issue or Update Individual Billing</h3>
+
+  <div class="field">
+    <label>Search Member</label>
+    <div class="search-container">
+      <input id="individual-member-search" type="search"
+        placeholder="Search by member name, code, or position..."
+        autocomplete="off">
+      <div id="member-search-results" class="search-results hidden"></div>
+    </div>
+    <div id="selected-member" class="selected-member">No member selected.</div>
+  </div>
+
+  <div class="grid">
+    <div class="field">
+      <label>Billing description</label>
+      <input id="individual-charge-name" placeholder="Enter billing description">
+    </div>
+    <div class="field">
+      <label>Amount (PHP)</label>
+      <input id="individual-charge-amount" type="number" min="0.01" step="0.01">
+    </div>
+    <div class="field">
+      <label>Payment deadline</label>
+      <input id="individual-charge-due" type="date">
+    </div>
+  </div>
+
+  <button id="individual-billing-btn" type="button">Save Individual Billing</button>
+  <p id="individual-billing-message" class="status"></p>
+
+  <hr>
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+    <div>
+      <h3>Billing Folders</h3>
+      <p class="muted">Billing is organized by description and issuance.</p>
+    </div>
+    <button class="secondary" id="refresh-billing-btn" type="button">Refresh</button>
+  </div>
+
+  <div id="billing-folder-list">Loading billing folders...</div>
+
+  <div id="billing-detail-panel" class="hidden">
+    <hr>
+    <button class="secondary" id="back-to-folders" type="button">← Back to Folders</button>
+    <div id="billing-detail-content"></div>
+  </div>
+
+  <hr>
+  <h3>Billing History</h3>
+  <p class="muted">Review previous billing issuances, including their dates, totals, and payment status.</p>
+  <div id="billing-history-list">Loading billing history...</div>
+
+  <p id="billing-message" class="status"></p>
+</div>
+</section>
+</main>
 
 </section>
 </main>
@@ -726,244 +667,490 @@ $('saveLedger').onclick = async () => {
 };
 
 
+
 /* =====================================
-   LOAD MEMBERS AND BILLING RECORDS
+   BILLING MANAGEMENT
 ===================================== */
 
 async function loadMemberBilling() {
-
   const message = $('billing-message');
-  const table = $('member-billing-list');
-
-  message.textContent = 'Loading members and billing records...';
-
-  table.innerHTML = `
-    <tr>
-      <td colspan="8">Loading member records...</td>
-    </tr>
-  `;
-
-  $('bulk-billing-btn').disabled = true;
-  $('individual-billing-btn').disabled = true;
+  message.textContent = 'Loading billing information...';
 
   try {
-
     const [membersResult, billingResult] = await Promise.all([
-
       db.from('members')
         .select('id, full_name, member_code, position, status, user_id')
         .order('full_name'),
-
       db.from('member_billing')
         .select('*')
         .order('created_at', { ascending: false })
-
     ]);
 
-    if (membersResult.error) {
-      throw new Error(
-        'Unable to load members: ' + membersResult.error.message
-      );
-    }
-
-    if (billingResult.error) {
-      throw new Error(
-        'Unable to load billing records: ' + billingResult.error.message
-      );
-    }
+    if (membersResult.error) throw membersResult.error;
+    if (billingResult.error) throw billingResult.error;
 
     billingMembers = membersResult.data || [];
     billingRecords = billingResult.data || [];
 
-    if (!billingMembers.length) {
+    // Keep all members available for searching.
+    renderBillingFolders();
+    renderBillingHistory();
 
-      table.innerHTML = `
-        <tr>
-          <td colspan="8">No member records found.</td>
-        </tr>
-      `;
-
-      message.textContent = 'No members were returned by the database.';
-      return;
-    }
-
-    renderBillingRecords();
     message.textContent =
-      `${billingMembers.length} members loaded successfully. ` +
-      `${billingRecords.length} billing records found.`;
+      `${billingMembers.length} members loaded · ${billingRecords.length} billing records loaded.`;
 
   } catch (error) {
-
-    console.error('Member billing loading error:', error);
-
-    table.innerHTML = `
-      <tr>
-        <td colspan="8">
-          ${esc(error.message)}
-        </td>
-      </tr>
-    `;
-
-    message.textContent = error.message;
-
-  } finally {
-
-    $('bulk-billing-btn').disabled = false;
-    $('individual-billing-btn').disabled = false;
-
+    console.error(error);
+    message.textContent = 'Unable to load billing: ' + error.message;
+    $('billing-folder-list').textContent = error.message;
+    $('billing-history-list').textContent = error.message;
   }
 }
 
 
 /* =====================================
-   DISPLAY MEMBER BILLING RECORDS
+   GROUP BILLING INTO FOLDERS
 ===================================== */
 
-function renderBillingRecords() {
+function getBillingGroups() {
+  const groups = new Map();
 
-  const table = $('member-billing-list');
+  billingRecords.forEach(record => {
+    const groupId = record.billing_group_id;
+    if (!groupId) return;
 
-  table.innerHTML = billingMembers.map(member => {
+    const description = String(
+      record.charge_name || record.description || 'Unspecified Billing'
+    ).trim();
 
-    const records = billingRecords.filter(
-      b => String(b.member_user_id) === String(member.user_id)
-    );
-
-    const billed = records.reduce(
-      (sum, b) => sum + Number(b.amount || 0), 0
-    );
-
-    const paid = records.reduce(
-      (sum, b) => sum + Number(b.amount_paid || 0), 0
-    );
-
-    const balance = Math.max(0, billed - paid);
-
-    const dates = records
-      .map(b => b.payment_date)
-      .filter(Boolean)
-      .sort()
-      .reverse();
-
-    let paymentStatus;
-    let statusClass = '';
-
-    if (!records.length) {
-      paymentStatus = 'No Billing';
-    } else if (balance <= 0) {
-      paymentStatus = 'Paid';
-      statusClass = 'paid';
-    } else if (paid > 0) {
-      paymentStatus = 'Partially Paid';
-      statusClass = 'partial';
-    } else {
-      paymentStatus = 'Unpaid';
-      statusClass = 'unpaid';
+    if (!groups.has(groupId)) {
+      groups.set(groupId, {
+        id: groupId,
+        description,
+        records: [],
+        created_at: record.created_at
+      });
     }
 
-    return `
-      <tr>
-        <td>
-          <strong>${esc(member.full_name)}</strong>
-          <br>
-          <span class="muted">${esc(member.member_code || '')}</span>
-        </td>
+    groups.get(groupId).records.push(record);
+  });
 
-        <td>${esc(member.position || 'Member')}</td>
+  return [...groups.values()].sort(
+    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+  );
+}
 
-        <td>${esc(member.status || 'Unknown')}</td>
 
-        <td>
-          <span class="payment-status ${statusClass}">
-            ${paymentStatus}
-          </span>
-        </td>
+function summarizeGroup(group) {
+  const total = group.records.reduce(
+    (sum, r) => sum + Number(r.amount || 0), 0
+  );
 
-        <td>${money(billed)}</td>
+  const paid = group.records.reduce(
+    (sum, r) => sum + Number(r.amount_paid || 0), 0
+  );
 
-        <td>${money(paid)}</td>
+  const balance = Math.max(0, total - paid);
 
-        <td><strong>${money(balance)}</strong></td>
+  const members = new Set(
+    group.records.map(r => String(r.member_user_id))
+  );
 
-        <td>${esc(dates[0] || '—')}</td>
-      </tr>
-    `;
+  let status = 'Unpaid';
 
-  }).join('');
+  if (balance <= 0) status = 'Paid';
+  else if (paid > 0) status = 'Partially Paid';
+
+  return { total, paid, balance, members: members.size, status };
+}
+
+
+function formatDate(value) {
+  if (!value) return '—';
+
+  const date = new Date(value + (String(value).length === 10 ? 'T00:00:00' : ''));
+
+  return Number.isNaN(date.getTime())
+    ? esc(value)
+    : date.toLocaleDateString('en-PH', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+}
+
+
+function renderBillingFolders() {
+  const container = $('billing-folder-list');
+  const groups = getBillingGroups();
+
+  if (!groups.length) {
+    container.innerHTML = '<p class="muted">No billing folders yet. Issue a billing to create the first folder.</p>';
+    return;
+  }
+
+  const folders = new Map();
+
+  groups.forEach(group => {
+    const key = group.description.toLowerCase();
+
+    if (!folders.has(key)) {
+      folders.set(key, {
+        description: group.description,
+        issuances: []
+      });
+    }
+
+    folders.get(key).issuances.push(group);
+  });
+
+  container.innerHTML = [...folders.values()].map(folder => `
+    <div class="panel" style="margin:12px 0;padding:15px">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div style="font-size:28px">📁</div>
+        <div style="flex:1">
+          <strong>${esc(folder.description)}</strong>
+          <div class="muted">${folder.issuances.length} billing issuance(s)</div>
+        </div>
+      </div>
+
+      ${folder.issuances.map(group => {
+        const summary = summarizeGroup(group);
+
+        return `
+          <div class="row">
+            <div>
+              <strong>Issued: ${formatDate(group.created_at)}</strong>
+              <br>
+              <span class="muted">
+                ${summary.members} members · ${money(summary.total)} · ${summary.status}
+              </span>
+            </div>
+            <button type="button" data-open-billing="${esc(group.id)}">
+              Open
+            </button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `).join('');
+
+  container.querySelectorAll('[data-open-billing]').forEach(button => {
+    button.onclick = () => openBillingGroup(button.dataset.openBilling);
+  });
 }
 
 
 /* =====================================
-   SEARCH INDIVIDUAL MEMBER
+   BILLING HISTORY
+===================================== */
+
+function renderBillingHistory() {
+  const container = $('billing-history-list');
+  const groups = getBillingGroups();
+
+  if (!groups.length) {
+    container.innerHTML = '<p class="muted">No billing history available.</p>';
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Date Issued</th>
+            <th>Members Billed</th>
+            <th>Total Amount</th>
+            <th>Amount Paid</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${groups.map(group => {
+            const s = summarizeGroup(group);
+
+            return `
+              <tr>
+                <td>${esc(group.description)}</td>
+                <td>${formatDate(group.created_at)}</td>
+                <td>${s.members}</td>
+                <td>${money(s.total)}</td>
+                <td>${money(s.paid)}</td>
+                <td>${money(s.balance)}</td>
+                <td>${esc(s.status)}</td>
+                <td>
+                  <button type="button" data-history-open="${esc(group.id)}">
+                    View
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  container.querySelectorAll('[data-history-open]').forEach(button => {
+    button.onclick = () => openBillingGroup(button.dataset.historyOpen);
+  });
+}
+
+
+/* =====================================
+   OPEN BILLING ISSUANCE
+===================================== */
+
+function openBillingGroup(groupId) {
+  const group = getBillingGroups().find(g => String(g.id) === String(groupId));
+
+  if (!group) {
+    $('billing-message').textContent = 'Billing issuance could not be found.';
+    return;
+  }
+
+  const container = $('billing-detail-content');
+
+  const rows = group.records.map(record => {
+    const member = billingMembers.find(
+      m => String(m.user_id) === String(record.member_user_id)
+    );
+
+    const amount = Number(record.amount || 0);
+    const paid = Number(record.amount_paid || 0);
+    const balance = Math.max(0, amount - paid);
+
+    let status = 'Unpaid';
+    if (balance <= 0) status = 'Paid';
+    else if (paid > 0) status = 'Partially Paid';
+
+    return `
+      <tr>
+        <td>${esc(member?.full_name || 'Unknown Member')}</td>
+        <td>${esc(member?.position || 'Member')}</td>
+        <td>${money(amount)}</td>
+        <td>${money(paid)}</td>
+        <td>${money(balance)}</td>
+        <td>${formatDate(record.due_date)}</td>
+        <td>${status}</td>
+        <td>
+          <button type="button"
+            class="secondary"
+            data-edit-billing="${esc(record.id)}">
+            Edit
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const summary = summarizeGroup(group);
+
+  container.innerHTML = `
+    <h3>${esc(group.description)}</h3>
+    <p class="muted">Date issued: ${formatDate(group.created_at)}</p>
+
+    <div class="grid">
+      <div class="panel">
+        <strong>Total Billed</strong>
+        <h3>${money(summary.total)}</h3>
+      </div>
+      <div class="panel">
+        <strong>Total Paid</strong>
+        <h3>${money(summary.paid)}</h3>
+      </div>
+      <div class="panel">
+        <strong>Outstanding Balance</strong>
+        <h3>${money(summary.balance)}</h3>
+      </div>
+      <div class="panel">
+        <strong>Members Billed</strong>
+        <h3>${summary.members}</h3>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Position</th>
+            <th>Amount</th>
+            <th>Amount Paid</th>
+            <th>Balance</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" id="remove-billing-group" style="background:#8f211b">
+        Remove This Billing Issuance
+      </button>
+    </div>
+    <p id="detail-message" class="status"></p>
+  `;
+
+  $('billing-detail-panel').classList.remove('hidden');
+
+  container.querySelectorAll('[data-edit-billing]').forEach(button => {
+    button.onclick = () => editBillingRecord(button.dataset.editBilling);
+  });
+
+  $('remove-billing-group').onclick = () => removeBillingGroup(group);
+}
+
+
+/* =====================================
+   EDIT AN INDIVIDUAL BILLING RECORD
+===================================== */
+
+async function editBillingRecord(recordId) {
+  const record = billingRecords.find(
+    r => String(r.id) === String(recordId)
+  );
+
+  if (!record) return;
+
+  const newAmount = prompt(
+    'Enter the revised billing amount (PHP):',
+    Number(record.amount || 0).toFixed(2)
+  );
+
+  if (newAmount === null) return;
+
+  const amount = Number(newAmount);
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert('Please enter a valid amount greater than zero.');
+    return;
+  }
+
+  const newDueDate = prompt(
+    'Enter the due date (YYYY-MM-DD), or leave blank:',
+    record.due_date || ''
+  );
+
+  if (newDueDate === null) return;
+
+  const { error } = await db
+    .from('member_billing')
+    .update({
+      amount,
+      due_date: newDueDate.trim() || null
+    })
+    .eq('id', record.id);
+
+  if (error) {
+    alert('Unable to update billing: ' + error.message);
+    return;
+  }
+
+  await loadMemberBilling();
+
+  const group = billingRecords.find(
+    r => String(r.id) === String(recordId)
+  );
+
+  if (group?.billing_group_id) {
+    openBillingGroup(group.billing_group_id);
+  }
+}
+
+
+/* =====================================
+   REMOVE ONE BILLING ISSUANCE
+===================================== */
+
+async function removeBillingGroup(group) {
+  const summary = summarizeGroup(group);
+
+  const confirmed = confirm(
+    `WARNING: You are about to remove this billing issuance.\n\n` +
+    `Description: ${group.description}\n` +
+    `Date issued: ${formatDate(group.created_at)}\n` +
+    `Members: ${summary.members}\n` +
+    `Total billed: ${money(summary.total)}\n\n` +
+    `Only the billing records in this issuance will be removed. ` +
+    `Payment submissions and financial ledger entries will not be deleted.\n\n` +
+    `Continue?`
+  );
+
+  if (!confirmed) return;
+
+  const button = $('remove-billing-group');
+  button.disabled = true;
+
+  $('detail-message').textContent = 'Removing billing issuance...';
+
+  const { error } = await db
+    .from('member_billing')
+    .delete()
+    .eq('billing_group_id', group.id);
+
+  if (error) {
+    button.disabled = false;
+    $('detail-message').textContent =
+      'Unable to remove billing: ' + error.message;
+    return;
+  }
+
+  $('billing-detail-panel').classList.add('hidden');
+
+  await loadMemberBilling();
+
+  $('billing-message').textContent =
+    'Billing issuance removed successfully. Payment submissions and ledger entries were retained.';
+}
+
+
+/* =====================================
+   SEARCH ALL MEMBERS
 ===================================== */
 
 $('individual-member-search').addEventListener('input', () => {
-
   selectedBillingMember = null;
-
   $('selected-member').textContent = 'No member selected.';
 
-  const search = $('individual-member-search')
-    .value.trim().toLowerCase();
-
+  const search = $('individual-member-search').value.trim().toLowerCase();
   const results = $('member-search-results');
 
-  if (search.length < 1) {
+  if (!search) {
     results.classList.add('hidden');
     return;
   }
 
   const matches = billingMembers.filter(member => {
-
     const name = String(member.full_name || '').toLowerCase();
     const code = String(member.member_code || '').toLowerCase();
     const position = String(member.position || '').toLowerCase();
 
-    return (
-      name.includes(search) ||
+    return name.includes(search) ||
       code.includes(search) ||
-      position.includes(search)
-    );
-
+      position.includes(search);
   });
 
-  if (!matches.length) {
-
-    results.innerHTML = `
-      <div class="search-empty">No matching members found.</div>
-    `;
-
-    results.classList.remove('hidden');
-    return;
-  }
-
- results.innerHTML = matches.map(member => `
-
-    <button
-      type="button"
-      class="search-result"
-      data-member-id="${esc(member.id)}">
-
-      <strong>${esc(member.full_name)}</strong>
-      <br>
-      <small>
-        ${esc(member.position || 'Member')}
-        · ${esc(member.member_code || 'No member code')}
-      </small>
-
-    </button>
-
-  `).join('');
+  results.innerHTML = matches.length
+    ? matches.map(member => `
+        <button type="button" class="search-result"
+          data-member-id="${esc(member.id)}">
+          <strong>${esc(member.full_name)}</strong><br>
+          <small>${esc(member.position || 'Member')} · ${esc(member.member_code || 'No member code')}</small>
+        </button>
+      `).join('')
+    : '<div class="search-empty">No matching members found.</div>';
 
   results.classList.remove('hidden');
-
 });
 
-
 $('member-search-results').addEventListener('click', event => {
-
   const button = event.target.closest('[data-member-id]');
-
   if (!button) return;
 
   const member = billingMembers.find(
@@ -974,33 +1161,24 @@ $('member-search-results').addEventListener('click', event => {
 
   if (!member.user_id) {
     $('individual-billing-message').textContent =
-      'This member does not have a linked account.';
+      'This member has no linked account.';
     return;
   }
 
   selectedBillingMember = member;
 
   $('individual-member-search').value = member.full_name;
-
   $('selected-member').textContent =
-    'Selected: ' + member.full_name +
-    ' — ' + (member.position || 'Member');
+    'Selected: ' + member.full_name + ' — ' + (member.position || 'Member');
 
   $('member-search-results').classList.add('hidden');
-
   $('individual-billing-message').textContent = '';
-
 });
 
-
 document.addEventListener('click', event => {
-
-  if (
-    !event.target.closest('.search-container')
-  ) {
+  if (!event.target.closest('.search-container')) {
     $('member-search-results').classList.add('hidden');
   }
-
 });
 
 
@@ -1009,34 +1187,24 @@ document.addEventListener('click', event => {
 ===================================== */
 
 $('bulk-billing-btn').onclick = async () => {
-
   const chargeName = $('bulk-charge-name').value.trim();
   const amount = Number($('bulk-charge-amount').value);
   const dueDate = $('bulk-charge-due').value;
-
   const message = $('bulk-billing-message');
   const button = $('bulk-billing-btn');
 
   if (!chargeName || !Number.isFinite(amount) || amount <= 0) {
-
-    message.textContent =
-      'Enter a billing description and a valid amount.';
-
+    message.textContent = 'Enter a billing description and valid amount.';
     return;
   }
 
   const activeMembers = billingMembers.filter(member =>
-
-    String(member.status || '').trim().toLowerCase() === 'active'
-    && member.user_id
-
+    String(member.status || '').trim().toLowerCase() === 'active' &&
+    member.user_id
   );
 
   if (!activeMembers.length) {
-
-    message.textContent =
-      'No active members with linked accounts were found.';
-
+    message.textContent = 'No active members with linked accounts were found.';
     return;
   }
 
@@ -1046,50 +1214,40 @@ $('bulk-billing-btn').onclick = async () => {
     )
   );
 
-  const newRecords = activeMembers
-    .filter(member =>
-      !existing.has(
-        `${member.user_id}|${chargeName.toLowerCase()}`
-      )
-    )
-    .map(member => ({
+  const newMembers = activeMembers.filter(member =>
+    !existing.has(`${member.user_id}|${chargeName.toLowerCase()}`)
+  );
 
+  if (!newMembers.length) {
+    message.textContent = 'All active members already have this billing description.';
+    return;
+  }
+
+  if (!confirm(
+    `Issue ${money(amount)} billing for "${chargeName}" to ${newMembers.length} active members?`
+  )) return;
+
+  button.disabled = true;
+  message.textContent = 'Issuing billing...';
+
+  try {
+    const groupId = crypto.randomUUID();
+
+    const newRecords = newMembers.map(member => ({
+      billing_group_id: groupId,
       member_user_id: member.user_id,
       charge_name: chargeName,
       description: chargeName,
       amount,
       amount_paid: 0,
       due_date: dueDate || null
-
     }));
-
-  if (!newRecords.length) {
-
-    message.textContent =
-      'All active members already have this billing.';
-
-    return;
-  }
-
-  const confirmMessage =
-    `You are about to issue ${money(amount)} billing for ` +
-    `"${chargeName}" to ${newRecords.length} active members.\n\n` +
-    `Continue?`;
-
-  if (!confirm(confirmMessage)) return;
-
-  button.disabled = true;
-  message.textContent = 'Issuing billing. Please wait...';
-
-  try {
 
     const { error } = await db
       .from('member_billing')
       .insert(newRecords);
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     $('bulk-charge-name').value = '';
     $('bulk-charge-amount').value = '';
@@ -1098,19 +1256,13 @@ $('bulk-billing-btn').onclick = async () => {
     await loadMemberBilling();
 
     message.textContent =
-      `Successfully issued billing to ${newRecords.length} active members.`;
+      `Billing successfully issued to ${newMembers.length} active members.`;
 
   } catch (error) {
-
-    console.error('Bulk billing error:', error);
-
-    message.textContent =
-      'Unable to issue bulk billing: ' + error.message;
-
+    console.error(error);
+    message.textContent = 'Unable to issue billing: ' + error.message;
   } finally {
-
     button.disabled = false;
-
   }
 };
 
@@ -1120,86 +1272,56 @@ $('bulk-billing-btn').onclick = async () => {
 ===================================== */
 
 $('individual-billing-btn').onclick = async () => {
-
   const message = $('individual-billing-message');
   const button = $('individual-billing-btn');
 
   const member = selectedBillingMember;
-
-  const chargeName = $('individual-charge-name')
-    .value.trim();
-
-  const amount = Number(
-    $('individual-charge-amount').value
-  );
-
+  const chargeName = $('individual-charge-name').value.trim();
+  const amount = Number($('individual-charge-amount').value);
   const dueDate = $('individual-charge-due').value;
 
   if (!member || !member.user_id) {
-
-    message.textContent =
-      'Search for and select a member first.';
-
+    message.textContent = 'Search for and select a member first.';
     return;
   }
 
   if (!chargeName || !Number.isFinite(amount) || amount <= 0) {
-
-    message.textContent =
-      'Enter a billing description and valid amount.';
-
+    message.textContent = 'Enter a billing description and valid amount.';
     return;
   }
 
   const existing = billingRecords.find(b =>
-
     String(b.member_user_id) === String(member.user_id) &&
-
-    String(b.charge_name || '').toLowerCase() ===
-    chargeName.toLowerCase()
-
+    String(b.charge_name || '').toLowerCase() === chargeName.toLowerCase()
   );
 
   button.disabled = true;
   message.textContent = 'Saving individual billing...';
 
   try {
-
     let result;
 
     if (existing) {
-
-      result = await db
-        .from('member_billing')
+      result = await db.from('member_billing')
         .update({
-
           description: chargeName,
           amount,
           due_date: dueDate || null
-
         })
         .eq('id', existing.id);
-
     } else {
-
-      result = await db
-        .from('member_billing')
-        .insert({
-
-          member_user_id: member.user_id,
-          charge_name: chargeName,
-          description: chargeName,
-          amount,
-          amount_paid: 0,
-          due_date: dueDate || null
-
-        });
-
+      result = await db.from('member_billing').insert({
+        billing_group_id: crypto.randomUUID(),
+        member_user_id: member.user_id,
+        charge_name: chargeName,
+        description: chargeName,
+        amount,
+        amount_paid: 0,
+        due_date: dueDate || null
+      });
     }
 
-    if (result.error) {
-      throw result.error;
-    }
+    if (result.error) throw result.error;
 
     $('individual-charge-name').value = '';
     $('individual-charge-amount').value = '';
@@ -1208,34 +1330,29 @@ $('individual-billing-btn').onclick = async () => {
     await loadMemberBilling();
 
     message.textContent = existing
-      ? 'Billing record successfully updated.'
+      ? 'Individual billing successfully updated.'
       : 'Individual billing successfully issued.';
 
   } catch (error) {
-
-    console.error('Individual billing error:', error);
-
-    message.textContent =
-      'Unable to save billing: ' + error.message;
-
+    console.error(error);
+    message.textContent = 'Unable to save billing: ' + error.message;
   } finally {
-
     button.disabled = false;
-
   }
 };
 
 
 /* =====================================
-   REFRESH BILLING
+   BILLING NAVIGATION AND REFRESH
 ===================================== */
 
+$('back-to-folders').onclick = () => {
+  $('billing-detail-panel').classList.add('hidden');
+};
+
 $('refresh-billing-btn').onclick = async () => {
-
-  $('billing-message').textContent = 'Refreshing records...';
-
+  $('billing-message').textContent = 'Refreshing billing records...';
   await loadMemberBilling();
-
 };
 
 
