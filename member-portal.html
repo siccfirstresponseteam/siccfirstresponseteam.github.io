@@ -54,7 +54,14 @@
     <div id="photoStatus" class="status"></div>
   </div>
 </div><div id="profileInfo" class="muted">Loading profile…</div><div class="field" style="max-width:520px;margin-top:18px"><label for="memberPosition">Position in the organization</label><input id="memberPosition" maxlength="120" placeholder="e.g., President, Team Leader, Member"><button class="btn" id="savePosition" style="margin-top:10px">Save position</button><div class="status" id="positionStatus"></div></div></section>
-<section id="reportsTab" class="tabContent hidden"><div class="grid"><div><h3>Submit a report</h3><div class="field"><label>Report category</label><select id="reportType"><option>Incident / First Aid</option><option>Activity / Duty</option><option>Equipment</option><option>Attendance</option><option>General Concern</option></select></div><div class="field"><label>Report title *</label><input id="reportTitle" maxlength="180"></div><div class="field"><label>Date</label><input id="reportDate" type="date"></div><div class="field"><label>Location</label><input id="reportLocation" maxlength="180"></div><div class="field"><label>Urgency</label><select id="reportUrgency"><option>Normal</option><option>Low</option><option>High</option><option>Urgent</option></select></div><div class="field"><label>Incident time</label><input id="incidentTime" type="text" inputmode="text" placeholder="hh:mm AM/PM" autocomplete="off"></div>
+<div class="panel" style="margin-top:20px">
+  <h3>My Teams</h3>
+  <p class="muted">Your current team assignments and positions.</p>
+  <div id="myTeamsList" class="muted">
+    Loading your team assignments...
+  </div>
+</div>
+  <section id="reportsTab" class="tabContent hidden"><div class="grid"><div><h3>Submit a report</h3><div class="field"><label>Report category</label><select id="reportType"><option>Incident / First Aid</option><option>Activity / Duty</option><option>Equipment</option><option>Attendance</option><option>General Concern</option></select></div><div class="field"><label>Report title *</label><input id="reportTitle" maxlength="180"></div><div class="field"><label>Date</label><input id="reportDate" type="date"></div><div class="field"><label>Location</label><input id="reportLocation" maxlength="180"></div><div class="field"><label>Urgency</label><select id="reportUrgency"><option>Normal</option><option>Low</option><option>High</option><option>Urgent</option></select></div><div class="field"><label>Incident time</label><input id="incidentTime" type="text" inputmode="text" placeholder="hh:mm AM/PM" autocomplete="off"></div>
 <div class="field"><label>Date reported *</label><input id="dateReported" type="date" required></div>
 <div class="field"><label>Time reported</label><input id="timeReported" type="text" inputmode="text" placeholder="hh:mm AM/PM" autocomplete="off"></div>
 <div class="field"><label>Time of response</label><input id="responseTime" type="text" inputmode="text" placeholder="hh:mm AM/PM" autocomplete="off"></div>
@@ -257,8 +264,40 @@ function printIncidentReport(x){
  w.document.write('<!doctype html><html><head><title>SICC-FRT Incident Report</title><style>body{font:12px Arial;color:#111;margin:24px}h2{text-align:center;font-size:16px;margin:0}table{width:100%;border-collapse:collapse;margin-top:18px}td{border:1px solid #777;padding:7px;vertical-align:top}td:first-child{width:28%;font-weight:bold;background:#eef3f8}@media print{button{display:none}}</style></head><body><h2>FIRST RESPONSE TEAM (SICC-FRT)<br>INCIDENT REPORT FORM</h2><table>'+rows.map(([k,v])=>'<tr><td>'+safe(k)+'</td><td>'+safe(v)+'</td></tr>').join('')+'</table><p style="margin-top:28px">Prepared by: ____________________________ &nbsp;&nbsp; Date: __________________</p><p>Reviewed by: ____________________________ &nbsp;&nbsp; Acknowledged by: __________________</p><script>window.onload=()=>window.print()<\/script></body></html>');
  w.document.close();
 }
-async function refresh(){
-const p=await db.from('members').select('full_name,email_address,position,course,year_level,student_id,contact_number,status,photo_path').eq('user_id',currentUser.id).maybeSingle();
+async function loadMyTeams(memberId) {
+  const container = $('myTeamsList');
+  container.textContent = 'Loading your team assignments...';
+
+  const { data, error } = await db
+    .from('team_members')
+    .select('team_role, teams(team_name, description)')
+    .eq('member_id', memberId)
+    .order('display_order');
+
+  if (error) {
+    container.textContent = 'Unable to load your team assignments: ' + error.message;
+    return;
+  }
+
+  const assignments = data || [];
+
+  if (!assignments.length) {
+    container.textContent = 'You are not currently assigned to a team.';
+    return;
+  }
+
+  container.innerHTML = assignments.map(item => `
+    <div class="row">
+      <div>
+        <strong>${esc(item.teams?.team_name || 'Unnamed team')}</strong><br>
+        <span class="muted">${esc(item.teams?.description || 'SICC-FRT Team')}</span>
+      </div>
+      <span class="pill">${esc(item.team_role === 'Member' ? 'Team Member' : item.team_role)}</span>
+    </div>
+  `).join('');
+}
+  async function refresh(){
+const p=await db.from('members').select('id,full_name,email_address,position,course,year_level,student_id,contact_number,status,photo_path').eq('user_id',currentUser.id).maybeSingle();
  if(p.error){say('profileInfo','Unable to verify your member profile: '+p.error.message);return false;}
  if(!p.data){await db.auth.signOut();currentUser=null;$('portalPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');say('loginStatus','This member profile is no longer active or has been deleted. Portal access has been closed. Contact an SICC-FRT administrator if you believe this is an error.');return false;}
  $('memberIdentity').textContent=p.data.full_name+' · '+currentUser.email;
@@ -283,6 +322,7 @@ if (p.data.photo_path) {
 }
  $('memberPosition').value=p.data.position||'';
  $('profileInfo').innerHTML='<div class="grid">'+[['Full name',p.data.full_name],['Email',p.data.email_address],['Student ID',p.data.student_id],['Course',p.data.course],['Year level',p.data.year_level],['Position',p.data.position],['Contact number',p.data.contact_number],['Membership status',p.data.status]].map(([k,v])=>'<div class="metric"><span class="muted">'+esc(k)+'</span><strong style="font-size:16px">'+esc(v||'Not provided')+'</strong></div>').join('')+'</div>';
+    await loadMyTeams(p.data.id);
  const [reports,payments,ledger]=await Promise.all([
   db.from('member_reports').select('*').order('created_at',{ascending:false}),
   db.from('payment_submissions').select('*').order('created_at',{ascending:false}),
