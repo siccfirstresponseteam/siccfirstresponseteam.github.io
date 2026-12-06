@@ -844,12 +844,21 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
         </select>
       </div>
 
-      <div class="field">
-        <label>Select Member *</label>
-        <select id="assignMemberSelect">
-          <option value="">Select a member</option>
-        </select>
-      </div>
+  <div class="field">
+  <label>Search Member</label>
+  <input
+    type="text"
+    id="teamMemberSearch"
+    placeholder="Type a member's name..."
+    autocomplete="off">
+</div>
+
+<div class="field">
+  <label>Select Member *</label>
+  <select id="assignMemberSelect">
+    <option value="">Select a member</option>
+  </select>
+</div>
 
       <div class="field">
         <label>Team Position *</label>
@@ -1552,7 +1561,28 @@ async function loadAdminTeams() {
       .map(member =>
         `<option value="${member.id}">${esc(member.full_name)}</option>`
       ).join('');
+  const memberSearch = $('teamMemberSearch');
 
+  memberSearch.value = '';
+
+  memberSearch.oninput = () => {
+    const searchTerm = memberSearch.value.trim().toLowerCase();
+
+    const matchingMembers = (adminMembers || [])
+      .filter(member =>
+        member.status === 'Active' &&
+        (member.full_name || '').toLowerCase().includes(searchTerm)
+      )
+      .sort((a, b) =>
+        a.full_name.localeCompare(b.full_name)
+      );
+
+    memberSelect.innerHTML =
+      '<option value="">Select a member</option>' +
+      matchingMembers.map(member =>
+        `<option value="${member.id}">${esc(member.full_name)}</option>`
+      ).join('');
+  };
   teamList.innerHTML = allTeams.length
     ? allTeams.map(team => `
         <div class="admin-row">
