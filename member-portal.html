@@ -384,9 +384,8 @@ $('treasurerLoginBtn').onclick = async () => {
     return;
   }
 
-  await loadManager();
-  $('financeManager').scrollIntoView({ behavior: 'smooth' });
-  say('treasurerLoginStatus', 'Treasurer access verified.');
+  say('treasurerLoginStatus', 'Treasurer access verified. Redirecting...');
+window.location.href = 'treasurer-dashboard.html';
 };
   $('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;$('portalPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');};
 $('uploadMemberPhoto').onclick = async () => {
