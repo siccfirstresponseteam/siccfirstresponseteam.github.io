@@ -5,292 +5,839 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SICC-FRT Treasurer Dashboard</title>
+
 <style>
-:root{--navy:#142b49;--red:#a92f25;--paper:#f4f6f9;--line:#e4e9ef;--muted:#687589}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:#202b3a;font:15px Arial,sans-serif}
-header{background:linear-gradient(110deg,#142b49,#8f2b23);color:white;padding:24px}
-.wrap{width:min(1050px,calc(100% - 32px));margin:auto}
-.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin:22px 0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.field{margin-bottom:13px}
-label{display:block;font-weight:bold;font-size:13px;margin-bottom:5px}
-input,select{width:100%;padding:11px;border:1px solid #d9e0e9;border-radius:7px}
-button{border:0;border-radius:7px;padding:11px 16px;background:var(--red);color:white;font-weight:bold;cursor:pointer}
-.secondary{background:#edf1f6;color:var(--navy)}
-.row{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
-.muted{color:var(--muted)}
-.status{font-size:13px;margin-top:9px}
-.hidden{display:none!important}
-h2,h3{color:var(--navy)}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.row{align-items:flex-start;flex-direction:column}}
+:root {
+  --navy: #142b49;
+  --red: #a92f25;
+  --paper: #f4f6f9;
+  --line: #e4e9ef;
+  --muted: #687589;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: #202b3a;
+  font: 15px Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(110deg, #142b49, #8f2b23);
+  color: white;
+  padding: 24px;
+}
+
+.wrap {
+  width: min(1100px, calc(100% - 32px));
+  margin: auto;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+  margin: 22px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field { margin-bottom: 13px; }
+
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+input, select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d9e0e9;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 16px;
+  background: var(--red);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #edf1f6;
+  color: var(--navy);
+}
+
+.row {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.muted { color: var(--muted); }
+
+.status {
+  font-size: 13px;
+  margin-top: 9px;
+  line-height: 1.5;
+}
+
+.hidden { display: none !important; }
+
+h2, h3 { color: var(--navy); }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+  margin-top: 12px;
+}
+
+th, td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+}
+
+th {
+  background: #f1f4f8;
+  color: var(--navy);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+td { vertical-align: middle; }
+
+.payment-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #edf1f6;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.payment-status.paid {
+  background: #e3f5e9;
+  color: #176534;
+}
+
+.payment-status.partial {
+  background: #fff3d6;
+  color: #855900;
+}
+
+.payment-status.unpaid {
+  background: #fde8e7;
+  color: #a12a25;
+}
+
+.search-container {
+  position: relative;
+}
+
+.search-results {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: 100%;
+  background: white;
+  border: 1px solid #d9e0e9;
+  border-radius: 7px;
+  max-height: 240px;
+  overflow-y: auto;
+  box-shadow: 0 5px 15px rgba(0,0,0,.10);
+}
+
+.search-result {
+  display: block;
+  width: 100%;
+  background: white;
+  color: #202b3a;
+  text-align: left;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: normal;
+}
+
+.search-result:hover {
+  background: #f1f4f8;
+}
+
+.search-result:last-child {
+  border-bottom: 0;
+}
+
+.search-empty {
+  padding: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.selected-member {
+  margin-top: 8px;
+  color: #176534;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+@media(max-width:650px) {
+  .grid { grid-template-columns: 1fr; }
+  .row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .panel { padding: 16px; }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="wrap">
-<a href="member-portal.html" style="color:white">← Back to Member Portal</a>
-<h1>SICC-FRT Treasurer Dashboard</h1>
-<p>Financial Management and Payment Verification</p>
-</div>
+  <div class="wrap">
+    <a href="member-portal.html" style="color:white">
+      ← Back to Member Portal
+    </a>
+    <h1>SICC-FRT Treasurer Dashboard</h1>
+    <p>Financial Management and Payment Verification</p>
+  </div>
 </header>
 
 <main class="wrap">
+
 <section id="loadingPanel" class="panel">
-<h2>Verifying Treasurer access…</h2>
-<p class="muted">Please wait while your account is checked.</p>
+  <h2>Verifying Treasurer access…</h2>
+  <p class="muted">Please wait while your account is checked.</p>
 </section>
 
 <section id="dashboard" class="hidden">
-<div class="panel">
-<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-<div>
-<h2>Welcome, Treasurer</h2>
-<p class="muted" id="identity"></p>
-</div>
-<button class="secondary" id="logoutBtn">Sign out</button>
-</div>
-<div id="pageStatus" class="status"></div>
-</div>
 
-<div class="panel">
-<h3>Record Income or Expense</h3>
-<div class="grid">
-<div>
-<div class="field">
-<label>Entry type</label>
-<select id="ledgerType">
-<option>Income</option>
-<option>Expense</option>
-</select>
-</div>
-<div class="field">
-<label>Category</label>
-<input id="ledgerCategory" placeholder="Membership dues, supplies, training…">
-</div>
-<div class="field">
-<label>Description</label>
-<input id="ledgerDescription" maxlength="250">
-</div>
-</div>
-<div>
-<div class="field">
-<label>Amount (PHP)</label>
-<input id="ledgerAmount" type="number" min="0.01" step="0.01">
-</div>
-<div class="field">
-<label>Transaction date</label>
-<input id="ledgerDate" type="date">
-</div>
-<div class="field">
-<label>Reference number (optional)</label>
-<input id="ledgerReference">
-</div>
-</div>
-</div>
-<button id="saveLedger">Save Ledger Entry</button>
-<div id="ledgerStatus" class="status"></div>
-</div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <h2>Welcome, Treasurer</h2>
+        <p class="muted" id="identity"></p>
+      </div>
+      <button class="secondary" id="logoutBtn">Sign out</button>
+    </div>
+    <div id="pageStatus" class="status"></div>
+  </div>
 
-<div class="panel">
-<h3>Payment Claims for Verification</h3>
-<div id="allPayments" class="muted">Loading payment submissions…</div>
-</div>
+  <!-- FINANCIAL LEDGER -->
 
-<div class="panel">
-<h3>Organization Financial Ledger</h3>
-<div id="allLedger" class="muted">Loading financial records…</div>
-</div>
+  <div class="panel">
+    <h3>Record Income or Expense</h3>
 
-<div class="panel" id="member-billing-section">
-<h2>Member Billing and Payment Status</h2>
-<h3>Issue Billing to All Active Members</h3>
-<div class="grid">
-<input id="bulk-charge-name" type="text" placeholder="Billing description">
-<input id="bulk-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
-<input id="bulk-charge-due" type="date">
-</div>
-<button id="bulk-billing-btn" type="button">Issue Billing to All Active Members</button>
-<hr>
-<h3>Issue or Update Individual Billing</h3>
-<div class="grid">
-<select id="individual-billing-member">
-<option value="">Select member</option>
-</select>
-<input id="individual-charge-name" type="text" placeholder="Billing description">
-<input id="individual-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
-<input id="individual-charge-due" type="date">
-</div>
-<button id="individual-billing-btn" type="button">Save Individual Billing</button>
-<hr>
-<h3>Member Billing Records</h3>
-<div style="overflow-x:auto">
-<table>
-<thead>
-<tr>
-<th>Member</th><th>Position</th><th>Status</th>
-<th>Total Billed</th><th>Amount Paid</th><th>Balance</th><th>Last Payment</th>
-</tr>
-</thead>
-<tbody id="member-billing-list">
-<tr><td colspan="7">Loading member records...</td></tr>
-</tbody>
-</table>
-</div>
-<p id="billing-message"></p>
-</div>
+    <div class="grid">
+      <div>
+        <div class="field">
+          <label>Entry type</label>
+          <select id="ledgerType">
+            <option>Income</option>
+            <option>Expense</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <input id="ledgerCategory"
+                 placeholder="Membership dues, supplies, training…">
+        </div>
+
+        <div class="field">
+          <label>Description</label>
+          <input id="ledgerDescription" maxlength="250">
+        </div>
+      </div>
+
+      <div>
+        <div class="field">
+          <label>Amount (PHP)</label>
+          <input id="ledgerAmount" type="number" min="0.01" step="0.01">
+        </div>
+
+        <div class="field">
+          <label>Transaction date</label>
+          <input id="ledgerDate" type="date">
+        </div>
+
+        <div class="field">
+          <label>Reference number (optional)</label>
+          <input id="ledgerReference">
+        </div>
+      </div>
+    </div>
+
+    <button id="saveLedger">Save Ledger Entry</button>
+    <div id="ledgerStatus" class="status"></div>
+  </div>
+
+  <!-- PAYMENT VERIFICATION -->
+
+  <div class="panel">
+    <h3>Payment Claims for Verification</h3>
+    <div id="allPayments" class="muted">
+      Loading payment submissions…
+    </div>
+  </div>
+
+  <!-- ORGANIZATION LEDGER -->
+
+  <div class="panel">
+    <h3>Organization Financial Ledger</h3>
+    <div id="allLedger" class="muted">
+      Loading financial records…
+    </div>
+  </div>
+
+  <!-- MEMBER BILLING -->
+
+  <div class="panel" id="member-billing-section">
+
+    <h2>Member Billing and Payment Status</h2>
+
+    <p class="muted">
+      Manage member charges, monitor payments, and track outstanding balances.
+    </p>
+
+    <!-- BULK BILLING -->
+
+    <hr>
+
+    <h3>Issue Billing to All Active Members</h3>
+
+    <div class="grid">
+
+      <div class="field">
+        <label>Billing description</label>
+        <input id="bulk-charge-name"
+               type="text"
+               placeholder="Example: Membership Contribution">
+      </div>
+
+      <div class="field">
+        <label>Amount (PHP)</label>
+        <input id="bulk-charge-amount"
+               type="number"
+               min="0.01"
+               step="0.01"
+               placeholder="Enter amount">
+      </div>
+
+      <div class="field">
+        <label>Payment deadline</label>
+        <input id="bulk-charge-due" type="date">
+      </div>
+
+    </div>
+
+    <button id="bulk-billing-btn" type="button">
+      Issue Billing to All Active Members
+    </button>
+
+    <p id="bulk-billing-message" class="status"></p>
+
+    <!-- INDIVIDUAL BILLING -->
+
+    <hr>
+
+    <h3>Issue or Update Individual Billing</h3>
+
+    <div class="field">
+      <label>Search Member</label>
+
+      <div class="search-container">
+        <input
+          id="individual-member-search"
+          type="search"
+          placeholder="Type member's name to search..."
+          autocomplete="off">
+
+        <div id="member-search-results"
+             class="search-results hidden">
+        </div>
+      </div>
+
+      <div id="selected-member" class="selected-member">
+        No member selected.
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div class="field">
+        <label>Billing description</label>
+        <input id="individual-charge-name"
+               type="text"
+               placeholder="Enter billing description">
+      </div>
+
+      <div class="field">
+        <label>Amount (PHP)</label>
+        <input id="individual-charge-amount"
+               type="number"
+               min="0.01"
+               step="0.01"
+               placeholder="Enter amount">
+      </div>
+
+      <div class="field">
+        <label>Payment deadline</label>
+        <input id="individual-charge-due" type="date">
+      </div>
+
+    </div>
+
+    <button id="individual-billing-btn" type="button">
+      Save Individual Billing
+    </button>
+
+    <p id="individual-billing-message" class="status"></p>
+
+    <!-- BILLING RECORDS -->
+
+    <hr>
+
+    <h3>Member Billing Records</h3>
+
+    <p class="muted">
+      View all members, their billing status, payments, and outstanding balances.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Position</th>
+            <th>Account Status</th>
+            <th>Payment Status</th>
+            <th>Total Billed</th>
+            <th>Amount Paid</th>
+            <th>Balance</th>
+            <th>Last Payment</th>
+          </tr>
+        </thead>
+
+        <tbody id="member-billing-list">
+          <tr>
+            <td colspan="8">Loading member records...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p id="billing-message" class="status"></p>
+
+    <button class="secondary" id="refresh-billing-btn" type="button">
+      Refresh Billing Records
+    </button>
+
+  </div>
+
 </section>
 </main>
 
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL = 'https://vvtkkvhcevzxibvedhdr.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_kY4N6Zyeb56m3kX6VcBnpQ_Y1eG3SpH';
+import {
+  createClient
+} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL =
+  'https://vvtkkvhcevzxibvedhdr.supabase.co';
+
+const SUPABASE_ANON_KEY =
+  'sb_publishable_kY4N6Zyeb56m3kX6VcBnpQ_Y1eG3SpH';
+
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
-const money = value => '₱' + Number(value || 0).toLocaleString('en-PH', {
-minimumFractionDigits: 2, maximumFractionDigits: 2
-});
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+
+const money = value =>
+  '₱' + Number(value || 0).toLocaleString('en-PH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+const esc = value =>
+  String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
 
 let currentUser = null;
-
-async function loadDashboard() {
-const { data: payments, error: paymentError } = await db.from('payment_submissions').select('*').order('created_at', { ascending: false });
-const { data: ledger, error: ledgerError } = await db.from('finance_entries').select('*').order('transaction_date', { ascending: false });
-
-if (paymentError) {
-$('allPayments').textContent = paymentError.message;
-} else {
-$('allPayments').innerHTML = payments.length ? payments.map(x => `
-<div class="row"><div><strong>${esc(x.payment_type)} · ${money(x.amount)}</strong>
-<br><span class="muted">${esc(x.payment_date)} · Receipt/Reference: ${esc(x.reference_number || 'None')} · ${esc(x.status)}</span></div>
-${x.status === 'Pending' ? `<div><button data-verify="${esc(x.id)}">Verify</button> <button class="secondary" data-reject="${esc(x.id)}">Reject</button></div>` : ''}</div>`).join('') : 'No payment submissions.';
-
-$('allPayments').querySelectorAll('[data-verify]').forEach(button => {
-button.onclick = async () => {
-const item = payments.find(x => String(x.id) === button.dataset.verify);
-if (!item || !confirm('Verify this payment submission?')) return;
-button.disabled = true;
-const insert = await db.from('finance_entries').insert({
-entry_type:'Income', category:item.payment_type, description:'Verified member payment',
-amount:item.amount, transaction_date:item.payment_date, member_user_id:item.submitted_by,
-payment_submission_id:item.id, reference_number:item.reference_number
-});
-if (insert.error && insert.error.code !== '23505') {
-alert('Could not record payment: ' + insert.error.message);
-button.disabled = false;
-return;
-}
-const update = await db.from('payment_submissions').update({
-status:'Verified', reviewed_by:currentUser.id, reviewed_at:new Date().toISOString()
-}).eq('id',item.id);
-if (update.error) alert(update.error.message);
-else await loadDashboard();
-};
-});
-
-$('allPayments').querySelectorAll('[data-reject]').forEach(button => {
-button.onclick = async () => {
-const item = payments.find(x => String(x.id) === button.dataset.reject);
-if (!item || !confirm('Reject this payment submission?')) return;
-const update = await db.from('payment_submissions').update({
-status:'Rejected', reviewed_by:currentUser.id, reviewed_at:new Date().toISOString(),
-reviewer_notes:'Please contact the treasurer for details.'
-}).eq('id',item.id);
-if (update.error) alert(update.error.message);
-else await loadDashboard();
-};
-});
-}
-
-$('allLedger').innerHTML = ledgerError ? esc(ledgerError.message) : (ledger.length ? ledger.map(x => `
-<div class="row"><div><strong>${esc(x.entry_type)} · ${esc(x.category)}</strong>
-<br><span class="muted">${esc(x.transaction_date)} · ${esc(x.description)} ${x.reference_number ? ' · Ref: ' + esc(x.reference_number) : ''}</span></div>
-<strong>${money(x.amount)}</strong></div>`).join('') : 'No financial entries recorded.');
-}
-
-$('saveLedger').onclick = async () => {
-const amount = Number($('ledgerAmount').value);
-const category = $('ledgerCategory').value.trim();
-const description = $('ledgerDescription').value.trim();
-if (!category || !description || !Number.isFinite(amount) || amount <= 0) {
-$('ledgerStatus').textContent = 'Enter a category, description, and valid amount.';
-return;
-}
-$('saveLedger').disabled = true;
-$('ledgerStatus').textContent = 'Saving financial entry…';
-const { error } = await db.from('finance_entries').insert({
-entry_type:$('ledgerType').value, category, description, amount,
-transaction_date:$('ledgerDate').value || new Date().toISOString().slice(0,10),
-reference_number:$('ledgerReference').value.trim() || null
-});
-$('ledgerStatus').textContent = error ? 'Unable to save: ' + error.message : 'Financial entry saved successfully.';
-$('saveLedger').disabled = false;
-if (!error) {
-$('ledgerAmount').value = '';
-$('ledgerCategory').value = '';
-$('ledgerDescription').value = '';
-$('ledgerReference').value = '';
-await loadDashboard();
-}
-};
-
-$('logoutBtn').onclick = async () => {
-await db.auth.signOut();
-window.location.href = 'member-portal.html';
-};
-
 let billingMembers = [];
 let billingRecords = [];
+let selectedBillingMember = null;
+
+
+/* =====================================
+   FINANCIAL DASHBOARD
+===================================== */
+
+async function loadDashboard() {
+
+  const {
+    data: payments,
+    error: paymentError
+  } = await db
+    .from('payment_submissions')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  const {
+    data: ledger,
+    error: ledgerError
+  } = await db
+    .from('finance_entries')
+    .select('*')
+    .order('transaction_date', { ascending: false });
+
+  if (paymentError) {
+
+    $('allPayments').textContent =
+      'Unable to load payment submissions: ' + paymentError.message;
+
+  } else {
+
+    $('allPayments').innerHTML = payments.length
+      ? payments.map(x => `
+        <div class="row">
+          <div>
+            <strong>
+              ${esc(x.payment_type)} · ${money(x.amount)}
+            </strong>
+            <br>
+            <span class="muted">
+              ${esc(x.payment_date)}
+              · Reference: ${esc(x.reference_number || 'None')}
+              · ${esc(x.status)}
+            </span>
+          </div>
+
+          ${
+            x.status === 'Pending'
+            ? `
+              <div>
+                <button data-verify="${esc(x.id)}">Verify</button>
+                <button class="secondary"
+                        data-reject="${esc(x.id)}">Reject</button>
+              </div>
+            `
+            : ''
+          }
+        </div>
+      `).join('')
+      : 'No payment submissions.';
+
+    $('allPayments').querySelectorAll('[data-verify]')
+      .forEach(button => {
+
+        button.onclick = async () => {
+
+          const item = payments.find(
+            x => String(x.id) === button.dataset.verify
+          );
+
+          if (!item || !confirm('Verify this payment submission?')) return;
+
+          button.disabled = true;
+
+          const insert = await db.from('finance_entries').insert({
+            entry_type: 'Income',
+            category: item.payment_type,
+            description: 'Verified member payment',
+            amount: item.amount,
+            transaction_date: item.payment_date,
+            member_user_id: item.submitted_by,
+            payment_submission_id: item.id,
+            reference_number: item.reference_number
+          });
+
+          if (insert.error && insert.error.code !== '23505') {
+            alert('Could not record payment: ' + insert.error.message);
+            button.disabled = false;
+            return;
+          }
+
+          const update = await db
+            .from('payment_submissions')
+            .update({
+              status: 'Verified',
+              reviewed_by: currentUser.id,
+              reviewed_at: new Date().toISOString()
+            })
+            .eq('id', item.id);
+
+          if (update.error) {
+            alert(update.error.message);
+            button.disabled = false;
+          } else {
+            await loadDashboard();
+          }
+        };
+      });
+
+    $('allPayments').querySelectorAll('[data-reject]')
+      .forEach(button => {
+
+        button.onclick = async () => {
+
+          const item = payments.find(
+            x => String(x.id) === button.dataset.reject
+          );
+
+          if (!item || !confirm('Reject this payment submission?')) return;
+
+          button.disabled = true;
+
+          const update = await db
+            .from('payment_submissions')
+            .update({
+              status: 'Rejected',
+              reviewed_by: currentUser.id,
+              reviewed_at: new Date().toISOString(),
+              reviewer_notes: 'Please contact the treasurer for details.'
+            })
+            .eq('id', item.id);
+
+          if (update.error) {
+            alert(update.error.message);
+            button.disabled = false;
+          } else {
+            await loadDashboard();
+          }
+        };
+      });
+  }
+
+  $('allLedger').innerHTML = ledgerError
+    ? esc(ledgerError.message)
+    : (ledger.length
+      ? ledger.map(x => `
+        <div class="row">
+          <div>
+            <strong>
+              ${esc(x.entry_type)} · ${esc(x.category)}
+            </strong>
+            <br>
+            <span class="muted">
+              ${esc(x.transaction_date)}
+              · ${esc(x.description)}
+              ${x.reference_number
+                ? ' · Ref: ' + esc(x.reference_number)
+                : ''}
+            </span>
+          </div>
+          <strong>${money(x.amount)}</strong>
+        </div>
+      `).join('')
+      : 'No financial entries recorded.');
+}
+
+
+/* =====================================
+   SAVE FINANCIAL LEDGER ENTRY
+===================================== */
+
+$('saveLedger').onclick = async () => {
+
+  const amount = Number($('ledgerAmount').value);
+  const category = $('ledgerCategory').value.trim();
+  const description = $('ledgerDescription').value.trim();
+
+  if (!category || !description || !Number.isFinite(amount) || amount <= 0) {
+    $('ledgerStatus').textContent =
+      'Enter a category, description, and valid amount.';
+    return;
+  }
+
+  $('saveLedger').disabled = true;
+  $('ledgerStatus').textContent = 'Saving financial entry...';
+
+  const { error } = await db.from('finance_entries').insert({
+    entry_type: $('ledgerType').value,
+    category,
+    description,
+    amount,
+    transaction_date:
+      $('ledgerDate').value || new Date().toISOString().slice(0, 10),
+    reference_number: $('ledgerReference').value.trim() || null
+  });
+
+  $('saveLedger').disabled = false;
+
+  if (error) {
+    $('ledgerStatus').textContent =
+      'Unable to save: ' + error.message;
+    return;
+  }
+
+  $('ledgerStatus').textContent =
+    'Financial entry saved successfully.';
+
+  $('ledgerAmount').value = '';
+  $('ledgerCategory').value = '';
+  $('ledgerDescription').value = '';
+  $('ledgerReference').value = '';
+
+  await loadDashboard();
+};
+
+
+/* =====================================
+   LOAD MEMBERS AND BILLING RECORDS
+===================================== */
 
 async function loadMemberBilling() {
+
   const message = $('billing-message');
-  message.textContent = 'Loading member billing records...';
+  const table = $('member-billing-list');
 
-  const [membersResult, billingResult] = await Promise.all([
-    db.from('members')
-      .select('id, full_name, member_code, position, status, user_id')
-      .order('full_name'),
+  message.textContent = 'Loading members and billing records...';
 
-    db.from('member_billing')
-      .select('*')
-      .order('created_at', { ascending: false })
-  ]);
+  table.innerHTML = `
+    <tr>
+      <td colspan="8">Loading member records...</td>
+    </tr>
+  `;
 
-  if (membersResult.error) {
-    message.textContent = 'Unable to load members: ' + membersResult.error.message;
-    return;
+  $('bulk-billing-btn').disabled = true;
+  $('individual-billing-btn').disabled = true;
+
+  try {
+
+    const [membersResult, billingResult] = await Promise.all([
+
+      db.from('members')
+        .select('id, full_name, member_code, position, status, user_id')
+        .order('full_name'),
+
+      db.from('member_billing')
+        .select('*')
+        .order('created_at', { ascending: false })
+
+    ]);
+
+    if (membersResult.error) {
+      throw new Error(
+        'Unable to load members: ' + membersResult.error.message
+      );
+    }
+
+    if (billingResult.error) {
+      throw new Error(
+        'Unable to load billing records: ' + billingResult.error.message
+      );
+    }
+
+    billingMembers = membersResult.data || [];
+    billingRecords = billingResult.data || [];
+
+    if (!billingMembers.length) {
+
+      table.innerHTML = `
+        <tr>
+          <td colspan="8">No member records found.</td>
+        </tr>
+      `;
+
+      message.textContent = 'No members were returned by the database.';
+      return;
+    }
+
+    renderBillingRecords();
+    message.textContent =
+      `${billingMembers.length} members loaded successfully. ` +
+      `${billingRecords.length} billing records found.`;
+
+  } catch (error) {
+
+    console.error('Member billing loading error:', error);
+
+    table.innerHTML = `
+      <tr>
+        <td colspan="8">
+          ${esc(error.message)}
+        </td>
+      </tr>
+    `;
+
+    message.textContent = error.message;
+
+  } finally {
+
+    $('bulk-billing-btn').disabled = false;
+    $('individual-billing-btn').disabled = false;
+
   }
+}
 
-  if (billingResult.error) {
-    message.textContent = 'Unable to load billing: ' + billingResult.error.message;
-    return;
-  }
 
-  billingMembers = membersResult.data || [];
-  billingRecords = billingResult.data || [];
+/* =====================================
+   DISPLAY MEMBER BILLING RECORDS
+===================================== */
 
-  const linkedMembers = billingMembers.filter(m => m.user_id);
+function renderBillingRecords() {
 
-  $('individual-billing-member').innerHTML =
-    '<option value="">Select member</option>' +
-    linkedMembers.map(m =>
-      `<option value="${esc(m.user_id)}">${esc(m.full_name)}${m.position ? ' — ' + esc(m.position) : ''}</option>`
-    ).join('');
+  const table = $('member-billing-list');
 
-  $('member-billing-list').innerHTML = billingMembers.map(member => {
+  table.innerHTML = billingMembers.map(member => {
+
     const records = billingRecords.filter(
-      b => b.member_user_id === member.user_id
+      b => String(b.member_user_id) === String(member.user_id)
     );
 
-    const billed = records.reduce((sum, b) => sum + Number(b.amount || 0), 0);
-    const paid = records.reduce((sum, b) => sum + Number(b.amount_paid || 0), 0);
-    const balance = billed - paid;
+    const billed = records.reduce(
+      (sum, b) => sum + Number(b.amount || 0), 0
+    );
+
+    const paid = records.reduce(
+      (sum, b) => sum + Number(b.amount_paid || 0), 0
+    );
+
+    const balance = Math.max(0, billed - paid);
 
     const dates = records
       .map(b => b.payment_date)
@@ -298,174 +845,475 @@ async function loadMemberBilling() {
       .sort()
       .reverse();
 
-    const paymentStatus = !records.length ? 'No billing'
-      : balance <= 0 ? 'Paid'
-      : paid > 0 ? 'Partially Paid'
-      : 'Unpaid';
+    let paymentStatus;
+    let statusClass = '';
+
+    if (!records.length) {
+      paymentStatus = 'No Billing';
+    } else if (balance <= 0) {
+      paymentStatus = 'Paid';
+      statusClass = 'paid';
+    } else if (paid > 0) {
+      paymentStatus = 'Partially Paid';
+      statusClass = 'partial';
+    } else {
+      paymentStatus = 'Unpaid';
+      statusClass = 'unpaid';
+    }
 
     return `
       <tr>
-        <td>${esc(member.full_name)}</td>
+        <td>
+          <strong>${esc(member.full_name)}</strong>
+          <br>
+          <span class="muted">${esc(member.member_code || '')}</span>
+        </td>
+
         <td>${esc(member.position || 'Member')}</td>
+
         <td>${esc(member.status || 'Unknown')}</td>
+
+        <td>
+          <span class="payment-status ${statusClass}">
+            ${paymentStatus}
+          </span>
+        </td>
+
         <td>${money(billed)}</td>
+
         <td>${money(paid)}</td>
-        <td>${money(balance)}</td>
+
+        <td><strong>${money(balance)}</strong></td>
+
         <td>${esc(dates[0] || '—')}</td>
       </tr>
     `;
-  }).join('');
 
-  message.textContent =
-    `${billingMembers.length} members loaded. ${linkedMembers.length} have linked accounts.`;
+  }).join('');
 }
 
+
+/* =====================================
+   SEARCH INDIVIDUAL MEMBER
+===================================== */
+
+$('individual-member-search').addEventListener('input', () => {
+
+  selectedBillingMember = null;
+
+  $('selected-member').textContent = 'No member selected.';
+
+  const search = $('individual-member-search')
+    .value.trim().toLowerCase();
+
+  const results = $('member-search-results');
+
+  if (search.length < 1) {
+    results.classList.add('hidden');
+    return;
+  }
+
+  const matches = billingMembers.filter(member => {
+
+    const name = String(member.full_name || '').toLowerCase();
+    const code = String(member.member_code || '').toLowerCase();
+    const position = String(member.position || '').toLowerCase();
+
+    return (
+      name.includes(search) ||
+      code.includes(search) ||
+      position.includes(search)
+    );
+
+  });
+
+  if (!matches.length) {
+
+    results.innerHTML = `
+      <div class="search-empty">No matching members found.</div>
+    `;
+
+    results.classList.remove('hidden');
+    return;
+  }
+
+  results.innerHTML = matches.slice(0, 20).map(member => `
+
+    <button
+      type="button"
+      class="search-result"
+      data-member-id="${esc(member.id)}">
+
+      <strong>${esc(member.full_name)}</strong>
+      <br>
+      <small>
+        ${esc(member.position || 'Member')}
+        · ${esc(member.member_code || 'No member code')}
+      </small>
+
+    </button>
+
+  `).join('');
+
+  results.classList.remove('hidden');
+
+});
+
+
+$('member-search-results').addEventListener('click', event => {
+
+  const button = event.target.closest('[data-member-id]');
+
+  if (!button) return;
+
+  const member = billingMembers.find(
+    m => String(m.id) === button.dataset.memberId
+  );
+
+  if (!member) return;
+
+  if (!member.user_id) {
+    $('individual-billing-message').textContent =
+      'This member does not have a linked account.';
+    return;
+  }
+
+  selectedBillingMember = member;
+
+  $('individual-member-search').value = member.full_name;
+
+  $('selected-member').textContent =
+    'Selected: ' + member.full_name +
+    ' — ' + (member.position || 'Member');
+
+  $('member-search-results').classList.add('hidden');
+
+  $('individual-billing-message').textContent = '';
+
+});
+
+
+document.addEventListener('click', event => {
+
+  if (
+    !event.target.closest('.search-container')
+  ) {
+    $('member-search-results').classList.add('hidden');
+  }
+
+});
+
+
+/* =====================================
+   ISSUE BULK BILLING
+===================================== */
+
 $('bulk-billing-btn').onclick = async () => {
+
   const chargeName = $('bulk-charge-name').value.trim();
   const amount = Number($('bulk-charge-amount').value);
   const dueDate = $('bulk-charge-due').value;
 
+  const message = $('bulk-billing-message');
+  const button = $('bulk-billing-btn');
+
   if (!chargeName || !Number.isFinite(amount) || amount <= 0) {
-    $('billing-message').textContent =
+
+    message.textContent =
       'Enter a billing description and a valid amount.';
+
     return;
   }
 
-  const activeMembers = billingMembers.filter(m =>
-    String(m.status || '').trim().toLowerCase() === 'active' && m.user_id
+  const activeMembers = billingMembers.filter(member =>
+
+    String(member.status || '').trim().toLowerCase() === 'active'
+    && member.user_id
+
   );
 
   if (!activeMembers.length) {
-    $('billing-message').textContent =
+
+    message.textContent =
       'No active members with linked accounts were found.';
+
     return;
   }
 
-  if (!confirm(
-    `Issue ${money(amount)} billing for "${chargeName}" to ${activeMembers.length} active members with linked accounts?`
-  )) return;
-
   const existing = new Set(
-    billingRecords.map(b => `${b.member_user_id}|${b.charge_name.toLowerCase()}`)
+    billingRecords.map(b =>
+      `${b.member_user_id}|${String(b.charge_name || '').toLowerCase()}`
+    )
   );
 
   const newRecords = activeMembers
-    .filter(m => !existing.has(`${m.user_id}|${chargeName.toLowerCase()}`))
-    .map(m => ({
-      member_user_id: m.user_id,
+    .filter(member =>
+      !existing.has(
+        `${member.user_id}|${chargeName.toLowerCase()}`
+      )
+    )
+    .map(member => ({
+
+      member_user_id: member.user_id,
       charge_name: chargeName,
       description: chargeName,
       amount,
       amount_paid: 0,
       due_date: dueDate || null
+
     }));
 
   if (!newRecords.length) {
-    $('billing-message').textContent =
-      'All selected active members already have this billing.';
+
+    message.textContent =
+      'All active members already have this billing.';
+
     return;
   }
 
-  $('bulk-billing-btn').disabled = true;
-  $('billing-message').textContent = 'Issuing billing...';
+  const confirmMessage =
+    `You are about to issue ${money(amount)} billing for ` +
+    `"${chargeName}" to ${newRecords.length} active members.\n\n` +
+    `Continue?`;
 
-  const { error } = await db.from('member_billing').insert(newRecords);
+  if (!confirm(confirmMessage)) return;
 
-  $('bulk-billing-btn').disabled = false;
+  button.disabled = true;
+  message.textContent = 'Issuing billing. Please wait...';
 
-  if (error) {
-    $('billing-message').textContent =
-      'Unable to issue billing: ' + error.message;
-    return;
+  try {
+
+    const { error } = await db
+      .from('member_billing')
+      .insert(newRecords);
+
+    if (error) {
+      throw error;
+    }
+
+    $('bulk-charge-name').value = '';
+    $('bulk-charge-amount').value = '';
+    $('bulk-charge-due').value = '';
+
+    await loadMemberBilling();
+
+    message.textContent =
+      `Successfully issued billing to ${newRecords.length} active members.`;
+
+  } catch (error) {
+
+    console.error('Bulk billing error:', error);
+
+    message.textContent =
+      'Unable to issue bulk billing: ' + error.message;
+
+  } finally {
+
+    button.disabled = false;
+
   }
-
-  $('bulk-charge-name').value = '';
-  $('bulk-charge-amount').value = '';
-  $('bulk-charge-due').value = '';
-
-  await loadMemberBilling();
-
-  $('billing-message').textContent =
-    `Billing successfully issued to ${newRecords.length} members.`;
 };
 
+
+/* =====================================
+   ISSUE OR UPDATE INDIVIDUAL BILLING
+===================================== */
+
 $('individual-billing-btn').onclick = async () => {
-  const memberUserId = $('individual-billing-member').value;
-  const chargeName = $('individual-charge-name').value.trim();
-  const amount = Number($('individual-charge-amount').value);
+
+  const message = $('individual-billing-message');
+  const button = $('individual-billing-btn');
+
+  const member = selectedBillingMember;
+
+  const chargeName = $('individual-charge-name')
+    .value.trim();
+
+  const amount = Number(
+    $('individual-charge-amount').value
+  );
+
   const dueDate = $('individual-charge-due').value;
 
-  if (!memberUserId || !chargeName || !Number.isFinite(amount) || amount <= 0) {
-    $('billing-message').textContent =
-      'Select a member and enter a billing description and valid amount.';
+  if (!member || !member.user_id) {
+
+    message.textContent =
+      'Search for and select a member first.';
+
+    return;
+  }
+
+  if (!chargeName || !Number.isFinite(amount) || amount <= 0) {
+
+    message.textContent =
+      'Enter a billing description and valid amount.';
+
     return;
   }
 
   const existing = billingRecords.find(b =>
-    b.member_user_id === memberUserId &&
-    b.charge_name.toLowerCase() === chargeName.toLowerCase()
+
+    String(b.member_user_id) === String(member.user_id) &&
+
+    String(b.charge_name || '').toLowerCase() ===
+    chargeName.toLowerCase()
+
   );
 
-  let result;
+  button.disabled = true;
+  message.textContent = 'Saving individual billing...';
 
-  if (existing) {
-    result = await db.from('member_billing')
-      .update({
-        description: chargeName,
-        amount,
-        due_date: dueDate || null
-      })
-      .eq('id', existing.id);
-  } else {
-    result = await db.from('member_billing').insert({
-      member_user_id: memberUserId,
-      charge_name: chargeName,
-      description: chargeName,
-      amount,
-      amount_paid: 0,
-      due_date: dueDate || null
-    });
+  try {
+
+    let result;
+
+    if (existing) {
+
+      result = await db
+        .from('member_billing')
+        .update({
+
+          description: chargeName,
+          amount,
+          due_date: dueDate || null
+
+        })
+        .eq('id', existing.id);
+
+    } else {
+
+      result = await db
+        .from('member_billing')
+        .insert({
+
+          member_user_id: member.user_id,
+          charge_name: chargeName,
+          description: chargeName,
+          amount,
+          amount_paid: 0,
+          due_date: dueDate || null
+
+        });
+
+    }
+
+    if (result.error) {
+      throw result.error;
+    }
+
+    $('individual-charge-name').value = '';
+    $('individual-charge-amount').value = '';
+    $('individual-charge-due').value = '';
+
+    await loadMemberBilling();
+
+    message.textContent = existing
+      ? 'Billing record successfully updated.'
+      : 'Individual billing successfully issued.';
+
+  } catch (error) {
+
+    console.error('Individual billing error:', error);
+
+    message.textContent =
+      'Unable to save billing: ' + error.message;
+
+  } finally {
+
+    button.disabled = false;
+
   }
+};
 
-  if (result.error) {
-    $('billing-message').textContent =
-      'Unable to save billing: ' + result.error.message;
-    return;
-  }
 
-  $('individual-charge-name').value = '';
-  $('individual-charge-amount').value = '';
-  $('individual-charge-due').value = '';
+/* =====================================
+   REFRESH BILLING
+===================================== */
+
+$('refresh-billing-btn').onclick = async () => {
+
+  $('billing-message').textContent = 'Refreshing records...';
 
   await loadMemberBilling();
 
-  $('billing-message').textContent =
-    existing ? 'Billing record updated.' : 'Individual billing successfully issued.';
 };
 
-async function initialize() {
-const { data:{session}, error } = await db.auth.getSession();
-if (error || !session) {
-window.location.href = 'member-portal.html';
-return;
-}
-currentUser = session.user;
-const { data:isTreasurer, error:roleError } = await db.rpc('is_sicc_frt_treasurer');
-if (roleError || isTreasurer !== true) {
-$('loadingPanel').innerHTML = '<h2>Access denied</h2><p>Your account is not authorized as Treasurer.</p><a href="member-portal.html">Return to Member Portal</a>';
-return;
-}
-$('identity').textContent = session.user.email;
-$('loadingPanel').classList.add('hidden');
-$('dashboard').classList.remove('hidden');
 
-await loadDashboard();
-await loadMemberBilling();
+/* =====================================
+   SIGN OUT
+===================================== */
+
+$('logoutBtn').onclick = async () => {
+
+  await db.auth.signOut();
+
+  window.location.href = 'member-portal.html';
+
+};
+
+
+/* =====================================
+   INITIALIZE TREASURER DASHBOARD
+===================================== */
+
+async function initialize() {
+
+  const {
+    data: { session },
+    error
+  } = await db.auth.getSession();
+
+  if (error || !session) {
+
+    window.location.href = 'member-portal.html';
+    return;
+
+  }
+
+  currentUser = session.user;
+
+  const {
+    data: isTreasurer,
+    error: roleError
+  } = await db.rpc('is_sicc_frt_treasurer');
+
+  if (roleError || isTreasurer !== true) {
+
+    $('loadingPanel').innerHTML = `
+      <h2>Access denied</h2>
+      <p>Your account is not authorized as Treasurer.</p>
+      <a href="member-portal.html">Return to Member Portal</a>
+    `;
+
+    return;
+  }
+
+  $('identity').textContent = session.user.email;
+
+  $('loadingPanel').classList.add('hidden');
+
+  $('dashboard').classList.remove('hidden');
+
+  await loadDashboard();
+
+  await loadMemberBilling();
+
 }
+
 
 initialize().catch(error => {
-$('loadingPanel').innerHTML = '<h2>Unable to load dashboard</h2><p>' + esc(error.message) + '</p>';
+
+  console.error('Dashboard initialization error:', error);
+
+  $('loadingPanel').innerHTML = `
+    <h2>Unable to load dashboard</h2>
+    <p>${esc(error.message)}</p>
+    <a href="member-portal.html">Return to Member Portal</a>
+  `;
+
 });
+
 </script>
+
 </body>
 </html>
