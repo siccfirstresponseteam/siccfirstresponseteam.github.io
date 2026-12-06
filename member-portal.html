@@ -321,106 +321,66 @@ if (p.data.photo_path) {
   await loadMyBilling();
  return true;
 }
-async function loadManager(){
- const [admin,treasurer]=await Promise.all([db.rpc('is_sicc_frt_admin'),db.rpc('is_sicc_frt_treasurer')]);
- const isAdmin=admin.data===true,isTreasurer=treasurer.data===true;
- if(!isAdmin&&!isTreasurer)return;
- $('managerPanel').classList.remove('hidden');
- if(isAdmin){$('reportManager').classList.remove('hidden');const {data,error}=await db.from('member_reports').select('*').order('created_at',{ascending:false});$('allReports').innerHTML=error?esc(error.message):(data.length?data.map(x=>'<div class="row"><div><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(x.report_type)+' · '+esc(x.created_at.slice(0,10))+' · '+esc(x.details)+'</span></div><div><span class="pill">'+esc(x.status)+'</span><br><button class="btn secondary" data-print-admin="'+esc(x.id)+'">Print</button> <button class="btn secondary" data-report="'+x.id+'">Mark resolved</button></div></div>').join(''):'No reports submitted.');$('allReports').querySelectorAll('[data-print-admin]').forEach(b=>b.onclick=()=>{const item=data.find(x=>String(x.id)===b.dataset.printAdmin);if(item)printIncidentReport(item);});$('allReports').querySelectorAll('[data-report]').forEach(b=>b.onclick=async()=>{const {error}=await db.from('member_reports').update({status:'Resolved'}).eq('id',b.dataset.report);if(error)alert(error.message);else await loadManager();});}
- if(isTreasurer){$('financeManager').classList.remove('hidden');const [payments,ledger]=await Promise.all([db.from('payment_submissions').select('*').order('created_at',{ascending:false}),db.from('finance_entries').select('*').order('transaction_date',{ascending:false})]);$('allPayments').innerHTML=payments.error?esc(payments.error.message):(payments.data.length?payments.data.map(x=>'<div class="row"><div><strong>'+esc(x.payment_type)+' · '+money(x.amount)+'</strong><br><span class="muted">'+esc(x.payment_date)+' · '+esc(x.reference_number||'No reference')+' · '+esc(x.status)+'</span></div>'+(x.status==='Pending'?'<div><button class="btn" data-verify="'+x.id+'">Verify</button> <button class="btn secondary" data-reject="'+x.id+'">Reject</button></div>':'')+'</div>').join(''):'No payment submissions.');$('allPayments').querySelectorAll('[data-verify]').forEach(b=>b.onclick=async()=>{const item=payments.data.find(x=>String(x.id)===b.dataset.verify);const ins=await db.from('finance_entries').insert({entry_type:'Income',category:item.payment_type,description:'Verified member payment',amount:item.amount,transaction_date:item.payment_date,member_user_id:item.submitted_by,payment_submission_id:item.id,reference_number:item.reference_number});if(ins.error&&ins.error.code!=='23505'){alert(ins.error.message);return;}const upd=await db.from('payment_submissions').update({status:'Verified',reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq('id',item.id);if(upd.error)alert(upd.error.message);await loadManager();});$('allPayments').querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{const upd=await db.from('payment_submissions').update({status:'Rejected',reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),reviewer_notes:'Please contact the treasurer for details.'}).eq('id',b.dataset.reject);if(upd.error)alert(upd.error.message);await loadManager();});$('allLedger').innerHTML=ledger.error?esc(ledger.error.message):(ledger.data.length?ledger.data.map(x=>'<div class="row"><div><strong>'+esc(x.entry_type)+' · '+esc(x.category)+'</strong><br><span class="muted">'+esc(x.transaction_date)+' · '+esc(x.description)+'</span></div><strong>'+money(x.amount)+'</strong></div>').join(''):'No finance entries recorded.');}
-}
-if ($('saveLedger')) {$('saveLedger').onclick=async()=>{const amount=Number($('ledgerAmount').value),category=$('ledgerCategory').value.trim(),description=$('ledgerDescription').value.trim();if(!category||!description||!Number.isFinite(amount)||amount<=0){say('ledgerStatus','Enter a category, description, and valid amount.');return;}const {error}=await db.from('finance_entries').insert({entry_type:$('ledgerType').value,category,description,amount,transaction_date:$('ledgerDate').value||new Date().toISOString().slice(0,10),reference_number:$('ledgerReference').value.trim()||null});say('ledgerStatus',error?error.message:'Financial entry saved.');if(!error){$('ledgerAmount').value='';$('ledgerDescription').value='';$('ledgerReference').value='';await loadManager();}};}
-async function enter(user) {
-  currentUser = user;
-  $('authPanel').classList.add('hidden');
-  $('portalPanel').classList.remove('hidden');
+async function loadManager() {
+  const { data: isAdmin, error } = await db.rpc('is_sicc_frt_admin');
 
-  if (await refresh()) {
-    await loadManager();
-    await loadMyDutyRecords();
-  }
-}
-  $('loginBtn').onclick = async () => {
-  const button = $('loginBtn');
-  const email = $('loginEmail').value.trim();
-  const password = $('loginPassword').value;
+  if (error || isAdmin !== true) return;
 
-  if (!email || !password) {
-    say('loginStatus', 'Enter your email address and password.');
-    return;
-  }
+  const managerPanel = $('managerPanel');
+  const reportManager = $('reportManager');
 
-  button.disabled = true;
-  say('loginStatus', 'Signing in...');
+  if (!managerPanel || !reportManager) return;
 
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
+  managerPanel.classList.remove('hidden');
+  reportManager.classList.remove('hidden');
 
-    if (error) {
-      say('loginStatus', error.message);
-      return;
-    }
+  const { data, error: reportError } = await db
+    .from('member_reports')
+    .select('*')
+    .order('created_at', { ascending: false });
 
-    await enter(data.user);
+  $('allReports').innerHTML = reportError
+    ? esc(reportError.message)
+    : (data.length
+      ? data.map(x => `
+        <div class="row">
+          <div>
+            <strong>${esc(x.title)}</strong><br>
+            <span class="muted">
+              ${esc(x.report_type)} · ${esc(x.created_at.slice(0, 10))} · ${esc(x.details)}
+            </span>
+          </div>
+          <div>
+            <span class="pill">${esc(x.status)}</span><br>
+            <button class="btn secondary" data-print-admin="${esc(x.id)}">Print</button>
+            <button class="btn secondary" data-report="${esc(x.id)}">Mark resolved</button>
+          </div>
+        </div>
+      `).join('')
+      : 'No reports submitted.');
 
-  } catch (error) {
-    say('loginStatus', 'Sign-in failed: ' + error.message);
-  } finally {
-    button.disabled = false;
-  }
-};
-  $('signupBtn').onclick=async()=>{
- const button=$('signupBtn');
- const nameInput = $('signupName');
-const full_name = nameInput.value.trim().replace(/\s+/g, ' ').toUpperCase();
-nameInput.value = full_name;
-
-const namePattern = /^[A-ZÑ]+(?:[ '-][A-ZÑ]+)* [A-ZÑ]\. [A-ZÑ]+(?:[ '-][A-ZÑ]+)*$/;
-
-if (!namePattern.test(full_name)) {
-  say('signupStatus', 'Invalid name format. Use UPPERCASE letters in this format: FIRST NAME M. LAST NAME (example: JUAN P. DELA CRUZ).');
-  return;
-}
- const email=$('signupEmail').value.trim();
- const password=$('signupPassword').value;
- if(!full_name||!email||password.length<8){
-  say('signupStatus','Enter your full name, a valid email address, and a password of at least 8 characters.');
-  return;
- }
- button.disabled=true;
- say('signupStatus','Creating your account…');
- try{
-  const {data,error}=await db.auth.signUp({
-   email,
-   password,
-   options:{
-   emailRedirectTo:"https://siccfirstresponseteam.github.io/member-portal.html",
-    data:{
-     full_name,
-     student_id:$('signupStudentId').value.trim(),
-     course:$('signupCourse').value.trim(),
-     year_level:$('signupYear').value.trim()
-    }
-   }
+  $('allReports').querySelectorAll('[data-print-admin]').forEach(button => {
+    button.onclick = () => {
+      const item = data.find(x => String(x.id) === button.dataset.printAdmin);
+      if (item) printIncidentReport(item);
+    };
   });
-  if(error){say('signupStatus','Account creation failed: '+error.message);return;}
-  if(data.session&&data.user){
-   say('signupStatus','Account created. Opening your member portal…');
-   await enter(data.user);
-  }else{
-   say('signupStatus','Account created. Check your inbox and spam folder for the confirmation link. Confirm your email before signing in.');
-  }
- }catch(err){
-  say('signupStatus','Could not complete registration. Please check your connection and try again.');
- }finally{
-  button.disabled=false;
- }
-};
 
+  $('allReports').querySelectorAll('[data-report]').forEach(button => {
+    button.onclick = async () => {
+      const { error } = await db
+        .from('member_reports')
+        .update({ status: 'Resolved' })
+        .eq('id', button.dataset.report);
 
+      if (error) {
+        alert(error.message);
+      } else {
+        await loadManager();
+      }
+    };
+  });
+}
 // PASSWORD RECOVERY HANDLER
 db.auth.onAuthStateChange((event, session) => {
   if (event !== 'PASSWORD_RECOVERY') return;
