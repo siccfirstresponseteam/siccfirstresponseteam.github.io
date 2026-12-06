@@ -101,6 +101,57 @@ h2,h3{color:var(--navy)}
 <div id="allLedger" class="muted">Loading financial records…</div>
 </div>
 </section>
+  <section class="card" id="member-billing-section">
+  <h2>Member Billing and Payment Status</h2>
+
+  <h3>Issue Billing to All Active Members</h3>
+  <div class="form-grid">
+    <input id="bulk-charge-name" type="text" placeholder="Billing description">
+    <input id="bulk-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
+    <input id="bulk-charge-due" type="date">
+  </div>
+  <button id="bulk-billing-btn" type="button">
+    Issue Billing to All Active Members
+  </button>
+
+  <hr>
+
+  <h3>Issue or Update Individual Billing</h3>
+  <div class="form-grid">
+    <select id="individual-billing-member">
+      <option value="">Select member</option>
+    </select>
+    <input id="individual-charge-name" type="text" placeholder="Billing description">
+    <input id="individual-charge-amount" type="number" min="0" step="0.01" placeholder="Amount">
+    <input id="individual-charge-due" type="date">
+  </div>
+  <button id="individual-billing-btn" type="button">
+    Save Individual Billing
+  </button>
+
+  <hr>
+
+  <h3>Member Billing Records</h3>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Position</th>
+          <th>Status</th>
+          <th>Total Billed</th>
+          <th>Amount Paid</th>
+          <th>Balance</th>
+          <th>Last Payment</th>
+        </tr>
+      </thead>
+      <tbody id="member-billing-list">
+        <tr><td colspan="7">Loading member records...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p id="billing-message"></p>
+</section>
 </main>
 
 <script type="module">
