@@ -1510,8 +1510,25 @@ $('adminMemberList').querySelectorAll('[data-mdel]').forEach(b => b.onclick = as
       { body: { memberId: Number(x.id) } }
     );
 
-    if (error) throw error;
-    if (!data?.success) throw new Error(data?.error || 'The account could not be deleted.');
+  if (error) {
+  let details = error.message;
+
+  try {
+    const response = error.context;
+    if (response) {
+      const body = await response.json();
+      details = body.error || body.message || details;
+    }
+  } catch (e) {
+    console.error('Could not read deletion error details:', e);
+  }
+
+  throw new Error(details);
+}
+
+if (!data?.success) {
+  throw new Error(data?.error || 'The account could not be deleted.');
+}
 
     status('memberStatus', 'Member record and linked sign-in account deleted successfully.');
     await adminLoad();
