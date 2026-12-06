@@ -1776,16 +1776,17 @@ $('individual-member-search').addEventListener('input', () => {
       position.includes(search);
   });
 
-  results.innerHTML = matches.length
+ results.innerHTML = matches.length
     ? matches.map(member => `
-        <button type="button" class="search-result"
-          data-member-id="${esc(member.id)}">
-          <strong>${esc(member.full_name)}</strong><br>
+        <div class="search-result"
+          data-member-id="${esc(member.id)}"
+          role="button"
+          tabindex="0">
+          <strong>${esc(member.full_name)}</strong>
           <small>${esc(member.position || 'Member')} · ${esc(member.member_code || 'No member code')}</small>
-        </button>
+        </div>
       `).join('')
     : '<div class="search-empty">No matching members found.</div>';
-
   results.classList.remove('hidden');
 });
 
