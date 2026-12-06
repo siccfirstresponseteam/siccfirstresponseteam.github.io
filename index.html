@@ -1580,12 +1580,18 @@ async function loadAdminTeams() {
   memberSearch.oninput = selectSearchedMember;
   memberSearch.onchange = selectSearchedMember;
   memberSearch.onblur = selectSearchedMember;
-  teamList.innerHTML = allTeams.length
+   teamList.innerHTML = allTeams.length
     ? allTeams.map(team => `
         <div class="admin-row">
           <div>
             <strong>${esc(team.team_name)}</strong><br>
             <span class="muted">${esc(team.description || 'No description')}</span>
+            <br>
+            <button class="btn ghost small"
+              type="button"
+              data-view-team="${team.id}">
+              View Team Members
+            </button>
           </div>
           <div class="admin-row-actions">
             <button class="btn ghost small"
