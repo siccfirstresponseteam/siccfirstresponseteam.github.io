@@ -1244,16 +1244,17 @@ teamGrid.querySelectorAll('[data-open-team]').forEach(button => {
     organization.classList.remove('hidden');
 
     organization.innerHTML = `
-      <div class="team-organization-header">
-        <div class="eyebrow">Team Organizational Structure</div>
-        <h2>${esc(team.team_name)}</h2>
-        <p>${esc(team.description || '')}</p>
-        <button type="button"
-          class="btn ghost small"
-          id="closeTeamOrganization">
-          Close Team Structure
-        </button>
-      </div>
+     <div class="team-organization-header">
+  <button type="button"
+    class="btn ghost small"
+    id="closeTeamOrganization">
+    Close Team Structure ✕
+  </button>
+
+  <div class="eyebrow">Team Organizational Structure</div>
+  <h2>${esc(team.team_name)}</h2>
+  <p>${esc(team.description || '')}</p>
+</div>
 
       <div class="team-org-chart">
 
