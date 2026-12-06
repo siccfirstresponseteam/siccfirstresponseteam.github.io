@@ -363,7 +363,38 @@ if (!namePattern.test(full_name)) {
 };
 
 $('loginBtn').onclick=async()=>{say('loginStatus','Signing in…');const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error){say('loginStatus',error.message);return;}await enter(data.user);};
-$('treasurerLoginBtn').onclick = async () => {
+$('forgotPasswordBtn')?.remove();
+
+const forgotBtn = document.createElement('button');
+forgotBtn.id = 'forgotPasswordBtn';
+forgotBtn.type = 'button';
+forgotBtn.textContent = 'Forgot Password?';
+forgotBtn.className = 'secondary';
+$('loginBtn').insertAdjacentElement('afterend', forgotBtn);
+
+forgotBtn.onclick = async () => {
+  const email = $('loginEmail').value.trim();
+
+  if (!email) {
+    say('loginStatus', 'Please enter your registered email address first.');
+    $('loginEmail').focus();
+    return;
+  }
+
+  say('loginStatus', 'Sending password reset email...');
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://siccfirstresponseteam.github.io/member-portal.html'
+  });
+
+  if (error) {
+    say('loginStatus', error.message);
+    return;
+  }
+
+  say('loginStatus', 'Password reset link sent. Please check your email.');
+};
+  $('treasurerLoginBtn').onclick = async () => {
   const passcode = prompt('Enter the Treasurer passcode:');
   if (passcode === null) return;
 
