@@ -1608,7 +1608,20 @@ async function loadAdminTeams() {
         </div>
       `).join('')
     : 'No teams created yet.';
+  teamList.querySelectorAll('[data-view-team]').forEach(button => {
+    button.onclick = async () => {
+      const teamId = button.dataset.viewTeam;
 
+      teamSelect.value = teamId;
+
+      await loadAdminTeamMembers(teamId);
+
+      $('adminTeamMembersList').scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest'
+      });
+    };
+  });
   teamList.querySelectorAll('[data-edit-team]').forEach(button => {
     button.onclick = () => {
       const team = allTeams.find(
