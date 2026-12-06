@@ -1254,6 +1254,46 @@ window.selectReceiptMember = selectReceiptMember;
 #receipt-member-results.hidden {
   display: none !important;
 }
+/* FORCE OFFICIAL RECEIPT SEARCH SUGGESTIONS */
+#receipt-member-results {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  margin-top: 5px !important;
+  background: #ffffff !important;
+  border: 1px solid #dce2e9 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+#receipt-member-results > button,
+#receipt-member-results .search-result {
+  display: block !important;
+  width: 100% !important;
+  padding: 12px 15px !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #263445 !important;
+  text-align: left !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  border: none !important;
+  border-bottom: 1px solid #e8edf2 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+#receipt-member-results > button:hover,
+#receipt-member-results .search-result:hover {
+  background: #f3f6fa !important;
+  color: #142b49 !important;
+}
+
+#receipt-member-results.hidden {
+  display: none !important;
+}
       </style>
     </head>
     <body>
