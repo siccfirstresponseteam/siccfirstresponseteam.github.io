@@ -167,7 +167,40 @@ const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g
 const say=(id,msg)=>$(id).textContent=msg;
 const money=v=>'₱'+Number(v||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 let currentUser=null;
-  
+$('loginBtn').addEventListener('click', async () => {
+  const button = $('loginBtn');
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+
+  if (!email || !password) {
+    say('loginStatus', 'Please enter your email address and password.');
+    return;
+  }
+
+  button.disabled = true;
+  say('loginStatus', 'Signing in...');
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      say('loginStatus', 'Sign-in failed: ' + error.message);
+      return;
+    }
+
+    await enter(data.user);
+
+  } catch (error) {
+    console.error('Member sign-in error:', error);
+    say('loginStatus', 'Sign-in error: ' + error.message);
+
+  } finally {
+    button.disabled = false;
+  }
+});
 async function loadMyBilling() {
   const list = $('billingList');
 
