@@ -462,7 +462,28 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
   <img src="779238206_2959343521070266_6796181507485187357_n.jpg" alt="SICC First Response Team members">
 </div><div class="about-copy"><div class="eyebrow">Who we are</div><h2>Service begins with preparedness.</h2><p class="muted">The Samal Island City College — First Response Team (SICC-FRT) is a student-led organization focused on strengthening emergency readiness and supporting safe, well-coordinated college activities.</p><p class="muted">Through capability-building, practical training, simulations, and event response, the team promotes a culture of safety, discipline, teamwork, and public service within the SICC community.</p><div class="value-grid"><div class="value"><strong>Preparedness</strong><span>Building knowledge and response skills</span></div><div class="value"><strong>Responsiveness</strong><span>Acting with care and coordination</span></div><div class="value"><strong>Discipline</strong><span>Following standards and protocols</span></div><div class="value"><strong>Service</strong><span>Putting community safety first</span></div></div></div></div></section>
 
-<section class="section band" id="members"><div class="container"><div class="section-head"><div class="eyebrow">The people behind the response</div><h2>Meet our team</h2><p>Our members work together to promote preparedness and provide assistance during college activities. Member portraits and names are displayed only with organizational approval.</p></div><h3 class="member-group-title">Officers</h3><div class="member-grid officer-scroll" id="officerGrid"><div class="empty-state">Officer profiles will appear here.</div></div><h3 class="member-group-title member-group-spaced">Members</h3><div class="member-grid" id="memberGrid"><div class="empty-state">Member profiles will appear here once the website is connected to Supabase.</div></div></div></section>
+
+<section class="section band" id="members">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">The people behind the response</div>
+      <h2>Our Teams</h2>
+      <p>
+        SICC-FRT is organized into teams that work together to promote
+        preparedness, coordination, and effective emergency response.
+        Select a team to view its organizational structure and members.
+      </p>
+    </div>
+
+    <div id="publicTeamGrid" class="public-team-grid">
+      <div class="empty-state">Teams will appear here.</div>
+    </div>
+
+    <div id="publicTeamOrganization" class="public-team-organization hidden">
+    </div>
+  </div>
+</section>
+
 
 <section class="section" id="activities"><div class="container"><div class="section-head"><div class="eyebrow">Training • Service • Engagement</div><h2>Activities and engagements</h2><p>Explore the trainings, simulations, and campus events where SICC-FRT members strengthen their readiness and serve the college community.</p></div><div class="activity-grid" id="activityGrid"><div class="empty-state">Published activities will appear here.</div></div></div></section>
 
@@ -507,7 +528,7 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
 <section id="adminPanel"><div class="container">
 <div id="loginView" class="login-card"><div class="eyebrow">Restricted access</div><h2>Administrator sign in</h2><p class="muted">Authorized administrators can manage member profiles, activities, event photographs, and announcements.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div><button class="btn" id="loginBtn">Sign in</button><div class="status" id="loginStatus"></div></div>
 <div id="dashboardView" class="admin-shell hidden"><div class="admin-head"><div><div class="eyebrow">Content management</div><h2>Website dashboard</h2><div class="muted" id="adminIdentity"></div></div><button class="btn ghost" id="logoutBtn">Sign out</button></div>
-<div class="admin-tabs"><button class="btn ghost small active" data-tab="membersTab">Members</button><button class="btn ghost small" data-tab="activitiesTab">Activities & photos</button>
+<div class="admin-tabs"><button class="btn ghost small active" data-tab="membersTab">Members</button><button class="btn ghost small" data-tab="teamManagementTab">Team Management</button><button class="btn ghost small" data-tab="activitiesTab">Activities & photos</button>
 <button class="btn ghost small" data-tab="galleryManagementTab">Gallery Management</button>
 <button class="btn ghost small" data-tab="announcementsTab">Announcements</button><button class="btn ghost small" data-tab="customizationTab">Website customization</button><button class="btn ghost small" data-tab="reportFormatTab">Printable report format</button><button class="btn ghost small" data-tab="memberReportsTab">Member's Report</button><button class="btn ghost small" data-tab="dutyAttendanceTab">Duty Attendance</button></div>
 <div id="membersTab" class="admin-content"><div class="admin-grid"><div class="admin-box"><h3 id="memberFormTitle">Add member profile</h3><input type="hidden" id="memberEditId">
@@ -516,7 +537,84 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
   <label>Full name *</label>
   <input id="mName" maxlength="120" required>
 </div><div class="field"><label>Position / designation</label><input id="mPosition" maxlength="100"></div><div class="field"><label>Trainings undergone (one per line)</label><textarea id="mTrainings" maxlength="5000" placeholder="Basic Life Support&#10;Standard First Aid"></textarea></div><div class="field"><label>Member ID (private)</label><input id="mCode" maxlength="40"></div><div class="field"><label>Contact number (private)</label><input id="mContact" maxlength="40"></div><div class="field"><label>Email address (private)</label><input id="mEmail" type="email" maxlength="160"></div><div class="field"><label>Portrait (JPG, PNG, WEBP; max 10 MB)</label><input id="mPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="checkline"><input id="mActive" type="checkbox" checked> Show as active member on public website</label><div class="admin-row-actions"><button class="btn" id="saveMemberBtn">Save member</button><button class="btn ghost" id="clearMemberBtn">Clear</button></div><div class="status" id="memberStatus"></div></div><div class="admin-box"><h3>Member records</h3><p class="muted">Private contact fields are visible only to authorized administrators.</p><div id="adminMemberList" class="admin-list">Loading…</div></div></div></div>
-<div id="activitiesTab" class="admin-content hidden"><div class="admin-grid"><div class="admin-box"><h3 id="activityFormTitle">Add activity</h3><input type="hidden" id="activityEditId"><div class="field"><label>Activity title *</label><input id="aTitle" maxlength="160"></div><div class="field"><label>Category</label><input id="aCategory" placeholder="Training, Event Response, Simulation…"></div><div class="field"><label>Date</label><input id="aDate" type="date"></div><div class="field"><label>Location</label><input id="aLocation" maxlength="160"></div><div class="field"><label>Description</label><textarea id="aDescription" maxlength="3000"></textarea></div><div class="field"><label>Cover photograph</label><input id="aCover" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Additional event photographs (select multiple)</label><input id="aPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><label class="checkline"><input id="aPublished" type="checkbox"> Publish this activity on the website</label><button class="btn" id="saveActivityBtn">Save activity</button><button class="btn ghost" id="clearActivityBtn">Clear</button><div class="status" id="activityStatus"></div></div><div class="admin-box"><h3>Activity records</h3><div id="adminActivityList" class="admin-list">Loading…</div></div></div></div>
+<div id="teamManagementTab" class="admin-content hidden">
+  <div class="admin-grid">
+
+    <div class="admin-box">
+      <h3 id="teamFormTitle">Create Team</h3>
+
+      <input type="hidden" id="teamEditId">
+
+      <div class="field">
+        <label>Team Name *</label>
+        <input id="teamName" maxlength="120"
+          placeholder="Enter team name">
+      </div>
+
+      <div class="field">
+        <label>Team Description</label>
+        <textarea id="teamDescription" maxlength="1000"
+          placeholder="Describe the team's responsibilities"></textarea>
+      </div>
+
+      <div class="admin-row-actions">
+        <button class="btn" id="saveTeamBtn" type="button">
+          Save Team
+        </button>
+        <button class="btn ghost" id="clearTeamBtn" type="button">
+          Clear
+        </button>
+      </div>
+
+      <div class="status" id="teamStatus"></div>
+
+      <h3 style="margin-top:25px">Existing Teams</h3>
+      <div id="adminTeamList" class="admin-list">
+        No teams loaded.
+      </div>
+    </div>
+
+    <div class="admin-box">
+      <h3>Assign Team Members</h3>
+
+      <div class="field">
+        <label>Select Team *</label>
+        <select id="assignTeamSelect">
+          <option value="">Select a team</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Select Member *</label>
+        <select id="assignMemberSelect">
+          <option value="">Select a member</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Team Position *</label>
+        <select id="assignTeamRole">
+          <option value="Team Leader">Team Leader</option>
+          <option value="Assistant Team Leader">Assistant Team Leader</option>
+          <option value="Member" selected>Team Member</option>
+        </select>
+      </div>
+
+      <button class="btn" id="assignTeamMemberBtn" type="button">
+        Assign Member
+      </button>
+
+      <div class="status" id="teamAssignmentStatus"></div>
+
+      <h3 style="margin-top:25px">Assigned Members</h3>
+      <div id="adminTeamMembersList" class="admin-list">
+        Select a team to view its members.
+      </div>
+    </div>
+
+  </div>
+</div>
+  <div id="activitiesTab" class="admin-content hidden"><div class="admin-grid"><div class="admin-box"><h3 id="activityFormTitle">Add activity</h3><input type="hidden" id="activityEditId"><div class="field"><label>Activity title *</label><input id="aTitle" maxlength="160"></div><div class="field"><label>Category</label><input id="aCategory" placeholder="Training, Event Response, Simulation…"></div><div class="field"><label>Date</label><input id="aDate" type="date"></div><div class="field"><label>Location</label><input id="aLocation" maxlength="160"></div><div class="field"><label>Description</label><textarea id="aDescription" maxlength="3000"></textarea></div><div class="field"><label>Cover photograph</label><input id="aCover" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Additional event photographs (select multiple)</label><input id="aPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><label class="checkline"><input id="aPublished" type="checkbox"> Publish this activity on the website</label><button class="btn" id="saveActivityBtn">Save activity</button><button class="btn ghost" id="clearActivityBtn">Clear</button><div class="status" id="activityStatus"></div></div><div class="admin-box"><h3>Activity records</h3><div id="adminActivityList" class="admin-list">Loading…</div></div></div></div>
 <div id="galleryManagementTab" class="admin-content hidden">
   <div class="admin-grid">
 
@@ -744,11 +842,13 @@ async function loadPublicGallery(){
 }
   async function loadPublic(){
  if(!db){setPublicError('Website setup is not complete yet. Supabase connection details must be added before live content can load.');return;}
- const [m,a,n]=await Promise.all([
+const [m,a,n,t,tm]=await Promise.all([
   db.from('public_members').select('id,full_name,position,profile_photo_url,trainings').order('full_name'),
   db.from('activities').select('id,title,category,event_date,location,description,cover_image_url').eq('published',true).order('event_date',{ascending:false}),
-  db.from('announcements').select('id,title,body,announcement_date').eq('published',true).order('announcement_date',{ascending:false})
- ]);
+  db.from('announcements').select('id,title,body,announcement_date').eq('published',true).order('announcement_date',{ascending:false}),
+  db.from('teams').select('*').order('display_order').order('team_name'),
+  db.from('team_members').select('*').order('display_order')
+]);
 const getOfficerRank = (position) => {
   const p = (position || '')
     .toLowerCase()
@@ -778,17 +878,180 @@ const getOfficerRank = (position) => {
 
   return 90;
 };
-const officers = (m.data || [])
-  .filter(x =>
-   /president|secretary|treasurer|auditor|pio|public information|public relations|\bpro\b|protocol|sergeant|officer|chairperson|chairman|chairwoman|coordinator/i.test(x.position || '')
-  )
-  .sort((a, b) =>
-    getOfficerRank(a.position) - getOfficerRank(b.position)
+
+// ========================================
+// PUBLIC TEAM CARDS AND ORGANIZATIONAL CHART
+// ========================================
+
+const publicMembers = m.data || [];
+const publicTeams = t.data || [];
+const teamAssignments = tm.data || [];
+
+const teamGrid = $('publicTeamGrid');
+const organization = $('publicTeamOrganization');
+
+if (m.error || t.error || tm.error) {
+  teamGrid.innerHTML = empty(
+    'Team information could not be loaded. Please check the Supabase connection and permissions.'
   );
- const members=(m.data||[]).filter(x=>!officers.includes(x));
- const memberCard=x=>'<article class="member-card"><button type="button" class="member-profile-trigger" data-profile-member="'+esc(x.id)+'" aria-label="View profile and trainings of '+esc(x.full_name)+'">'+(x.profile_photo_url?'<img class="avatar" src="'+esc(x.profile_photo_url)+'" alt="'+esc(x.full_name)+'" loading="lazy" decoding="async">':'<div class="avatar avatar-placeholder">'+esc(initials(x.full_name))+'</div>')+'</button><h3>'+esc(x.full_name)+'</h3><div class="member-role">'+esc(x.position||'SICC-FRT Member')+'</div></article>';
- if(m.error){$('officerGrid').innerHTML=empty('Member profiles could not be loaded. Check the Supabase setup.');$('memberGrid').innerHTML=empty('Member profiles could not be loaded. Check the Supabase setup.');}
- else {$('officerGrid').innerHTML=officers.length?officers.map(memberCard).join(''):empty('No officer profiles are listed yet.');$('memberGrid').innerHTML=members.length?members.map(memberCard).join(''):empty('No general member profiles are listed yet.');document.querySelectorAll('[data-profile-member]').forEach(b=>b.onclick=()=>{const x=(m.data||[]).find(z=>String(z.id)===b.dataset.profileMember);if(x)showMemberProfile(x);});}
+} else if (!publicTeams.length) {
+  teamGrid.innerHTML = empty('No teams have been created yet.');
+} else {
+  teamGrid.innerHTML = publicTeams.map(team => {
+    const count = teamAssignments.filter(
+      assignment => String(assignment.team_id) === String(team.id)
+    ).length;
+
+    return `
+      <button type="button"
+        class="public-team-card"
+        data-open-team="${esc(team.id)}">
+        <span class="team-card-icon">SICC-FRT</span>
+        <strong>${esc(team.team_name)}</strong>
+        <span>${esc(team.description || 'SICC-FRT operational team')}</span>
+        <small>${count} ${count === 1 ? 'Member' : 'Members'}</small>
+        <span class="team-card-link">View Team Structure →</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderTeamPerson(member, role) {
+  return `
+    <button type="button"
+      class="team-person-card"
+      data-team-profile="${esc(member.id)}">
+      ${
+        member.profile_photo_url
+          ? `<img src="${esc(member.profile_photo_url)}"
+              alt="${esc(member.full_name)}"
+              class="team-person-photo"
+              loading="lazy">`
+          : `<div class="team-person-photo avatar-placeholder">
+              ${esc(initials(member.full_name))}
+            </div>`
+      }
+      <strong>${esc(member.full_name)}</strong>
+      <span>${esc(role)}</span>
+    </button>
+  `;
+}
+
+teamGrid.querySelectorAll('[data-open-team]').forEach(button => {
+  button.onclick = () => {
+    const team = publicTeams.find(
+      item => String(item.id) === button.dataset.openTeam
+    );
+
+    if (!team) return;
+
+    const assignments = teamAssignments
+      .filter(item => String(item.team_id) === String(team.id))
+      .sort((a, b) => {
+        const order = {
+          'Team Leader': 1,
+          'Assistant Team Leader': 2,
+          'Member': 3
+        };
+
+        return (order[a.team_role] || 3) -
+          (order[b.team_role] || 3) ||
+          (a.display_order || 0) - (b.display_order || 0);
+      });
+
+    const getMember = assignment =>
+      publicMembers.find(
+        member => String(member.id) === String(assignment.member_id)
+      );
+
+    const leader = assignments.find(
+      item => item.team_role === 'Team Leader'
+    );
+
+    const assistant = assignments.find(
+      item => item.team_role === 'Assistant Team Leader'
+    );
+
+    const regularMembers = assignments.filter(
+      item => item.team_role === 'Member'
+    );
+
+    organization.classList.remove('hidden');
+
+    organization.innerHTML = `
+      <div class="team-organization-header">
+        <div class="eyebrow">Team Organizational Structure</div>
+        <h2>${esc(team.team_name)}</h2>
+        <p>${esc(team.description || '')}</p>
+        <button type="button"
+          class="btn ghost small"
+          id="closeTeamOrganization">
+          Close Team Structure
+        </button>
+      </div>
+
+      <div class="team-org-chart">
+
+        <div class="team-org-level">
+          ${
+            leader && getMember(leader)
+              ? renderTeamPerson(getMember(leader), 'Team Leader')
+              : '<div class="team-position-vacant">Team Leader Position Vacant</div>'
+          }
+        </div>
+
+        <div class="team-org-connector"></div>
+
+        <div class="team-org-level">
+          ${
+            assistant && getMember(assistant)
+              ? renderTeamPerson(getMember(assistant), 'Assistant Team Leader')
+              : '<div class="team-position-vacant">Assistant Team Leader Position Vacant</div>'
+          }
+        </div>
+
+        <div class="team-org-connector"></div>
+
+        <div class="team-org-members-title">TEAM MEMBERS</div>
+
+        <div class="team-org-members">
+          ${
+            regularMembers.length
+              ? regularMembers.map(item => {
+                  const member = getMember(item);
+                  return member
+                    ? renderTeamPerson(member, 'Team Member')
+                    : '';
+                }).join('')
+              : '<div class="empty-state">No team members assigned yet.</div>'
+          }
+        </div>
+
+      </div>
+    `;
+
+    $('closeTeamOrganization').onclick = () => {
+      organization.classList.add('hidden');
+      organization.innerHTML = '';
+    };
+
+    organization.querySelectorAll('[data-team-profile]').forEach(profileButton => {
+      profileButton.onclick = () => {
+        const member = publicMembers.find(
+          item => String(item.id) === profileButton.dataset.teamProfile
+        );
+
+        if (member) showMemberProfile(member);
+      };
+    });
+
+    organization.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  };
+});
+
  if(a.error)$('activityGrid').innerHTML=empty('Activities could not be loaded.');
  else $('activityGrid').innerHTML=(a.data||[]).length
 ?(a.data||[]).map(x=>
@@ -919,6 +1182,294 @@ $('adminMemberList').querySelectorAll('[data-mdel]').forEach(b => b.onclick = as
  $('adminAnnouncementList').querySelectorAll('[data-nedit]').forEach(b=>b.onclick=()=>{const x=adminAnnouncements.find(z=>z.id==b.dataset.nedit);$('announcementEditId').value=x.id;$('nTitle').value=x.title;$('nDate').value=x.announcement_date;$('nBody').value=x.body;$('nPublished').checked=x.published;$('announcementFormTitle').textContent='Edit announcement';});
  $('adminAnnouncementList').querySelectorAll('[data-ndel]').forEach(b=>b.onclick=async()=>{const x=adminAnnouncements.find(z=>z.id==b.dataset.ndel);if(confirm('Delete announcement "'+x.title+'"?')){const r=await db.from('announcements').delete().eq('id',x.id);status('announcementStatus',r.error?.message||'Announcement deleted.');await adminLoad();await loadPublic();}});
 }
+  
+// ========================================
+// ADMIN: TEAM MANAGEMENT
+// ========================================
+
+async function loadAdminTeams() {
+  const teamList = $('adminTeamList');
+  const teamSelect = $('assignTeamSelect');
+  const memberSelect = $('assignMemberSelect');
+
+  teamList.textContent = 'Loading teams...';
+
+  const { data: teams, error } = await db
+    .from('teams')
+    .select('*')
+    .order('display_order')
+    .order('team_name');
+
+  if (error) {
+    teamList.textContent = 'Unable to load teams: ' + error.message;
+    return;
+  }
+
+  const allTeams = teams || [];
+
+  teamSelect.innerHTML =
+    '<option value="">Select a team</option>' +
+    allTeams.map(team =>
+      `<option value="${team.id}">${esc(team.team_name)}</option>`
+    ).join('');
+
+  memberSelect.innerHTML =
+    '<option value="">Select a member</option>' +
+    (adminMembers || [])
+      .filter(member => member.status === 'Active')
+      .sort((a, b) => a.full_name.localeCompare(b.full_name))
+      .map(member =>
+        `<option value="${member.id}">${esc(member.full_name)}</option>`
+      ).join('');
+
+  teamList.innerHTML = allTeams.length
+    ? allTeams.map(team => `
+        <div class="admin-row">
+          <div>
+            <strong>${esc(team.team_name)}</strong><br>
+            <span class="muted">${esc(team.description || 'No description')}</span>
+          </div>
+          <div class="admin-row-actions">
+            <button class="btn ghost small"
+              data-edit-team="${team.id}">Edit</button>
+            <button class="btn danger small"
+              data-delete-team="${team.id}">Delete</button>
+          </div>
+        </div>
+      `).join('')
+    : 'No teams created yet.';
+
+  teamList.querySelectorAll('[data-edit-team]').forEach(button => {
+    button.onclick = () => {
+      const team = allTeams.find(
+        item => String(item.id) === button.dataset.editTeam
+      );
+
+      if (!team) return;
+
+      $('teamEditId').value = team.id;
+      $('teamName').value = team.team_name;
+      $('teamDescription').value = team.description || '';
+      $('teamFormTitle').textContent = 'Edit Team';
+    };
+  });
+
+  teamList.querySelectorAll('[data-delete-team]').forEach(button => {
+    button.onclick = async () => {
+      const team = allTeams.find(
+        item => String(item.id) === button.dataset.deleteTeam
+      );
+
+      if (!team) return;
+
+      if (!confirm(
+        `Delete "${team.team_name}" and all its member assignments?`
+      )) return;
+
+      const { error } = await db
+        .from('teams')
+        .delete()
+        .eq('id', team.id);
+
+      if (error) {
+        status('teamStatus', 'Unable to delete team: ' + error.message);
+        return;
+      }
+
+      status('teamStatus', 'Team deleted successfully.');
+      clearTeamForm();
+      await loadAdminTeams();
+    };
+  });
+
+  if (teamSelect.value) {
+    await loadAdminTeamMembers(teamSelect.value);
+  } else {
+    $('adminTeamMembersList').textContent =
+      'Select a team to view its members.';
+  }
+}
+
+function clearTeamForm() {
+  $('teamEditId').value = '';
+  $('teamName').value = '';
+  $('teamDescription').value = '';
+  $('teamFormTitle').textContent = 'Create Team';
+}
+
+$('saveTeamBtn').onclick = async () => {
+  const id = $('teamEditId').value;
+  const name = $('teamName').value.trim();
+
+  if (!name) {
+    status('teamStatus', 'Enter a team name.');
+    return;
+  }
+
+  const payload = {
+    team_name: name,
+    description: $('teamDescription').value.trim() || null
+  };
+
+  status('teamStatus', 'Saving team...');
+
+  const result = id
+    ? await db.from('teams').update(payload).eq('id', id)
+    : await db.from('teams').insert(payload);
+
+  if (result.error) {
+    status('teamStatus', 'Unable to save team: ' + result.error.message);
+    return;
+  }
+
+  status('teamStatus', 'Team saved successfully.');
+  clearTeamForm();
+  await loadAdminTeams();
+};
+
+$('clearTeamBtn').onclick = clearTeamForm;
+
+$('assignTeamSelect').onchange = async () => {
+  const teamId = $('assignTeamSelect').value;
+
+  if (!teamId) {
+    $('adminTeamMembersList').textContent =
+      'Select a team to view its members.';
+    return;
+  }
+
+  await loadAdminTeamMembers(teamId);
+};
+
+async function loadAdminTeamMembers(teamId) {
+  const container = $('adminTeamMembersList');
+
+  container.textContent = 'Loading assigned members...';
+
+  const { data, error } = await db
+    .from('team_members')
+    .select('*')
+    .eq('team_id', teamId)
+    .order('display_order');
+
+  if (error) {
+    container.textContent =
+      'Unable to load assigned members: ' + error.message;
+    return;
+  }
+
+  const assignments = data || [];
+
+  const roleOrder = {
+    'Team Leader': 1,
+    'Assistant Team Leader': 2,
+    'Member': 3
+  };
+
+  assignments.sort((a, b) =>
+    (roleOrder[a.team_role] || 3) -
+    (roleOrder[b.team_role] || 3) ||
+    (a.display_order || 0) - (b.display_order || 0)
+  );
+
+  if (!assignments.length) {
+    container.textContent = 'No members assigned to this team yet.';
+    return;
+  }
+
+  container.innerHTML = assignments.map(assignment => {
+    const member = (adminMembers || []).find(
+      item => String(item.id) === String(assignment.member_id)
+    );
+
+    return `
+      <div class="admin-row">
+        <div>
+          <strong>${esc(member?.full_name || 'Unknown member')}</strong><br>
+          <span class="muted">${esc(assignment.team_role)}</span>
+        </div>
+        <div class="admin-row-actions">
+          <button class="btn danger small"
+            data-remove-team-member="${assignment.id}">
+            Remove
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('[data-remove-team-member]').forEach(button => {
+    button.onclick = async () => {
+      if (!confirm('Remove this member from the selected team?')) return;
+
+      const { error } = await db
+        .from('team_members')
+        .delete()
+        .eq('id', button.dataset.removeTeamMember);
+
+      if (error) {
+        status('teamAssignmentStatus',
+          'Unable to remove member: ' + error.message);
+        return;
+      }
+
+      status('teamAssignmentStatus', 'Member removed from team.');
+      await loadAdminTeamMembers(teamId);
+    };
+  });
+}
+
+$('assignTeamMemberBtn').onclick = async () => {
+  const teamId = $('assignTeamSelect').value;
+  const memberId = $('assignMemberSelect').value;
+  const role = $('assignTeamRole').value;
+
+  if (!teamId || !memberId) {
+    status('teamAssignmentStatus',
+      'Select both a team and a member.');
+    return;
+  }
+
+  status('teamAssignmentStatus', 'Assigning member...');
+
+  try {
+    // Only one Team Leader and one Assistant Team Leader per team.
+    if (role === 'Team Leader' ||
+        role === 'Assistant Team Leader') {
+
+      const { error: demoteError } = await db
+        .from('team_members')
+        .update({ team_role: 'Member' })
+        .eq('team_id', teamId)
+        .eq('team_role', role)
+        .neq('member_id', memberId);
+
+      if (demoteError) throw demoteError;
+    }
+
+    const { error } = await db
+      .from('team_members')
+      .upsert({
+        team_id: Number(teamId),
+        member_id: Number(memberId),
+        team_role: role
+      }, {
+        onConflict: 'team_id,member_id'
+      });
+
+    if (error) throw error;
+
+    status('teamAssignmentStatus',
+      'Member successfully assigned to the team.');
+
+    await loadAdminTeamMembers(teamId);
+
+  } catch (error) {
+    status('teamAssignmentStatus',
+      'Unable to assign member: ' + error.message);
+  }
+};
+
 $('saveMemberBtn').onclick=async()=>{if(!db)return;const id=$('memberEditId').value;const name=$('mName').value.trim();if(!name){status('memberStatus','Enter the member name.');return;}status('memberStatus','Saving member…');try{let photo=null;if($('mPhoto').files[0])photo=await upload($('mPhoto').files[0],'portraits');const payload={full_name:name,position:$('mPosition').value.trim()||null,trainings:$('mTrainings').value.trim()||null,member_code:$('mCode').value.trim()||null,contact_number:$('mContact').value.trim()||null,email_address:$('mEmail').value.trim()||null,status:$('mActive').checked?'Active':'Inactive'};if(photo)payload.profile_photo_url=photo;const r=id?await db.from('members').update(payload).eq('id',id):await db.from('members').insert(payload);if(r.error)throw r.error;clearMember();status('memberStatus','Member saved.');await adminLoad();await loadPublic();}catch(e){status('memberStatus',e.message);}};
 $('saveActivityBtn').onclick=async()=>{if(!db)return;const id=$('activityEditId').value;const title=$('aTitle').value.trim();if(!title){status('activityStatus','Enter an activity title.');return;}status('activityStatus','Saving activity and uploading photos…');try{let cover=null;if($('aCover').files[0])cover=await upload($('aCover').files[0],'activities');const payload={title,category:$('aCategory').value.trim()||null,event_date:$('aDate').value||null,location:$('aLocation').value.trim()||null,description:$('aDescription').value.trim()||null,published:$('aPublished').checked};if(cover)payload.cover_image_url=cover;let result;if(id)result=await db.from('activities').update(payload).eq('id',id).select('id').single();else result=await db.from('activities').insert(payload).select('id').single();if(result.error)throw result.error;const aid=id||result.data.id;const files=[...$('aPhotos').files];for(const file of files){const url=await upload(file,'activities');const p=await db.from('activity_photos').insert({activity_id:aid,image_url:url});if(p.error)throw p.error;}clearActivity();status('activityStatus','Activity saved.');await adminLoad();await loadPublic();}catch(e){status('activityStatus',e.message);}};
 $('saveAnnouncementBtn').onclick=async()=>{if(!db)return;const id=$('announcementEditId').value;const title=$('nTitle').value.trim(),body=$('nBody').value.trim();if(!title||!body){status('announcementStatus','Enter both a title and announcement details.');return;}status('announcementStatus','Saving announcement…');const payload={title,body,announcement_date:$('nDate').value||new Date().toISOString().slice(0,10),published:$('nPublished').checked};const r=id?await db.from('announcements').update(payload).eq('id',id):await db.from('announcements').insert(payload);if(r.error){status('announcementStatus',r.error.message);return;}clearAnnouncement();status('announcementStatus','Announcement saved.');await adminLoad();await loadPublic();};
@@ -1053,7 +1604,17 @@ body.querySelectorAll('[data-delete-report]').forEach(button => {
   w.document.close();w.focus();w.print();
  });
 }
-function showDashboard(user){$('loginView').classList.add('hidden');$('dashboardView').classList.remove('hidden');$('adminIdentity').textContent=user.email||'Authorized administrator';adminLoad();loadBranding().then(fillCustomizationForm);}
+async function showDashboard(user){
+  $('loginView').classList.add('hidden');
+  $('dashboardView').classList.remove('hidden');
+  $('adminIdentity').textContent=user.email||'Authorized administrator';
+
+  await adminLoad();
+  await loadAdminTeams();
+
+  loadBranding().then(fillCustomizationForm);
+}
+
 function showLogin(){ $('dashboardView').classList.add('hidden');$('loginView').classList.remove('hidden');}
 async function verifyAdmin(user){const check=await db.rpc('is_sicc_frt_admin');if(check.error){console.error('Administrator verification failed:',check.error);status('loginStatus','Could not verify administrator access: '+check.error.message+' (code: '+(check.error.code||'unknown')+'). Check that the latest schema.sql has been run in Supabase.');await db.auth.signOut();return false;}if(check.data!==true){status('loginStatus','This signed-in account is not listed in public.admins. Verify that its exact Supabase User UID is registered.');await db.auth.signOut();return false;}showDashboard(user);return true;}
 $('loginBtn').onclick=async()=>{if(!db){status('loginStatus','Supabase is not connected yet. Add the project URL and public key to index.html.');return;}status('loginStatus','Signing in…');const r=await db.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(r.error){status('loginStatus',r.error.message);return;}await verifyAdmin(r.data.user);};
