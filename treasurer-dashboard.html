@@ -1192,93 +1192,87 @@ async function loadReceiptHistory() {
     const issued = (data || []).filter(r => r.status === 'issued');
     const voided = (data || []).filter(r => r.status === 'voided');
 
-    function renderReceiptGroups(records, isVoided) {
-      if (!records.length) {
-        return isVoided
-          ? '<p>No voided receipts.</p>'
-          : '<p>No receipts have been issued yet.</p>';
-      }
+    
+function renderReceiptGroups(records, isVoided) {
+  if (!records.length) {
+    return isVoided
+      ? '<p>No voided receipts.</p>'
+      : '<p>No receipts have been issued yet.</p>';
+  }
 
-      const groups = {};
+  const groups = {};
 
-      records.forEach(receipt => {
-        const key = receipt.billing_group_id || 'other';
+  records.forEach(receipt => {
+    const key = receipt.billing_group_id || 'other';
 
-        if (!groups[key]) {
-          groups[key] = {
-            description: receipt.billing_description || 'Other Receipts',
-            receipts: []
-          };
-        }
+    if (!groups[key]) {
+      groups[key] = {
+        description: receipt.billing_description || 'Other Receipts',
+        receipts: []
+      };
+    }
 
-        groups[key].receipts.push(receipt);
-      });
+    groups[key].receipts.push(receipt);
+  });
 
-      return Object.entries(groups).map(([groupId, group]) => `
-        <div class="billing-folder">
-          <h4>${esc(group.description)}</h4>
-          <p>${group.receipts.length} receipt(s)</p>
+  return Object.entries(groups).map(([groupId, group]) => `
+    <div class="billing-folder">
+      <h4>${esc(group.description)}</h4>
+      <p>${group.receipts.length} receipt(s)</p>
 
       ${!isVoided ? `
-  <button
-    type="button"
-    class="search-result"
-    onclick="printBillingReceipts('${groupId}')">
-    Print All Receipts
-  </button>
-` : ''}
-${groupId !== 'other' ? `
-  <button
-    type="button"
-    class="search-result"
-    onclick="window.deleteBillingFolder('${groupId}')">
-    Delete Billing Folder
-  </button>
-` : ''}
+        <button
+          type="button"
+          class="search-result"
+          onclick="printBillingReceipts('${groupId}')">
+          Print All Receipts
+        </button>
+      ` : ''}
 
-${groupId !== 'other' ? `
-  <button
-    type="button"
-    class="search-result"
-    onclick="window.deleteBillingFolder('${groupId}')">
-    Delete Billing Folder
-  </button>
-` : ''}
-</button>
+      ${groupId !== 'other' ? `
+        <button
+          type="button"
+          class="search-result"
+          onclick="window.deleteBillingFolder('${groupId}')">
+          Delete Billing Folder
+        </button>
+      ` : ''}
 
-          ${group.receipts.map(receipt => `
-            <div class="billing-history-item">
-              <strong>${esc(receipt.control_number)}</strong>
-              <span>${esc(receipt.received_from)}</span>
-              <span>₱${Number(receipt.amount).toFixed(2)}</span>
-              <span>${new Date(receipt.issued_at).toLocaleDateString()}</span>
+      ${group.receipts.map(receipt => `
+        <div class="billing-history-item">
+          <strong>${esc(receipt.control_number)}</strong>
+          <span>${esc(receipt.received_from)}</span>
+          <span>₱${Number(receipt.amount).toFixed(2)}</span>
+          <span>${new Date(receipt.issued_at).toLocaleDateString()}</span>
 
-              <button
-                type="button"
-                class="search-result"
-                onclick="viewReceipt('${receipt.id}')">
-                View / Print
-              </button>
+          <button
+            type="button"
+            class="search-result"
+            onclick="viewReceipt('${receipt.id}')">
+            View / Print
+          </button>
 
-              ${!isVoided ? `
-              <button
-  type="button"
-  class="search-result"
-  onclick="window.voidReceipt('${receipt.id}')">
-  Void Receipt
-</button>
-              ` : ''}
-<button
-  type="button"
-  class="search-result"
-  onclick="window.deleteReceipt('${receipt.id}')">
-  Delete Receipt
-</button>
-            </div>
-          `).join('')}
+          ${!isVoided ? `
+            <button
+              type="button"
+              class="search-result"
+              onclick="window.voidReceipt('${receipt.id}')">
+              Void Receipt
+            </button>
+          ` : ''}
+
+          <button
+            type="button"
+            class="search-result"
+            onclick="window.deleteReceipt('${receipt.id}')">
+            Delete Receipt
+          </button>
         </div>
-      `).join('');
-    }
+      `).join('')}
+    </div>
+  `).join('');
+}
+
 
     container.innerHTML = renderReceiptGroups(issued, false);
     voidedContainer.innerHTML = renderReceiptGroups(voided, true);
