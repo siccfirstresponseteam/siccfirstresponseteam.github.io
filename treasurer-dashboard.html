@@ -1333,26 +1333,6 @@ function renderReceiptGroups(records, isVoided) {
           size: 4in 3in;
           margin: 0;
         }
-        @media print {
-  @page {
-    size: 4in 3in;
-    margin: 0;
-  }
-
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 4in !important;
-    height: 3in !important;
-  }
-
-  .receipt {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    margin: 0 !important;
-  }
-}
 
         * {
           box-sizing: border-box;
@@ -1666,7 +1646,26 @@ function printBillingReceipts(billingGroupId) {
           size: 4in 3in;
           margin: 0;
         }
+@media print {
+  @page {
+    size: 4in 3in;
+    margin: 0;
+  }
 
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 4in !important;
+    height: 3in !important;
+  }
+
+  .receipt {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 0 !important;
+  }
+}
         * {
           box-sizing: border-box;
         }
