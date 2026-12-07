@@ -1964,9 +1964,16 @@ function renderBillingFolders() {
                 ${summary.members} members · ${money(summary.total)} · ${summary.status}
               </span>
             </div>
-            <button type="button" data-open-billing="${esc(group.id)}">
-              Open
-            </button>
+           <button type="button" data-open-billing="${esc(group.id)}">
+  Open
+</button>
+
+<button
+  type="button"
+  class="search-result"
+  data-delete-billing-group="${esc(group.id)}">
+  Delete Billing Group
+</button>
           </div>
         `;
       }).join('')}
@@ -1976,6 +1983,36 @@ function renderBillingFolders() {
   container.querySelectorAll('[data-open-billing]').forEach(button => {
     button.onclick = () => openBillingGroup(button.dataset.openBilling);
   });
+  container.querySelectorAll('[data-delete-billing-group]').forEach(button => {
+  button.onclick = async () => {
+    const groupId = button.dataset.deleteBillingGroup;
+
+    const confirmed = confirm(
+      'PERMANENT DELETION\n\n' +
+      'This will permanently delete this billing issuance, all associated member billing records, and all issued and voided receipts.\n\n' +
+      'This action cannot be undone. Continue?'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const { error } = await db.rpc('delete_frt_billing_group', {
+        p_billing_group_id: groupId
+      });
+
+      if (error) throw error;
+
+      alert('Billing group and associated records permanently deleted.');
+
+      await loadMemberBilling();
+      await loadReceiptHistory();
+
+    } catch (error) {
+      console.error(error);
+      alert('Unable to delete billing group: ' + error.message);
+    }
+  };
+});
 }
 
 
