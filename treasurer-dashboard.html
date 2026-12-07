@@ -548,72 +548,6 @@ td { vertical-align: middle; }
 
 </section>
 </main>
-
-<script type="module">
-
-import {
-  createClient
-} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const SUPABASE_URL =
-  'https://vvtkkvhcevzxibvedhdr.supabase.co';
-
-const SUPABASE_ANON_KEY =
-  'sb_publishable_kY4N6Zyeb56m3kX6VcBnpQ_Y1eG3SpH';
-
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const $ = id => document.getElementById(id);
-  
-function openTreasurerPanel(panelId) {
-  $('treasurer-menu').classList.add('hidden');
-
-  [
-    'bulk-billing-panel',
-    'individual-billing-panel',
-    'receipt-management-panel'
-  ].forEach(id => $(id).classList.add('hidden'));
-
-  $(panelId).classList.remove('hidden');
-
-  if (panelId === 'receipt-management-panel') {
-    loadReceiptHistory();
-  }
-}
-
-function backToTreasurerMenu() {
-  [
-    'bulk-billing-panel',
-    'individual-billing-panel',
-    'receipt-management-panel'
-  ].forEach(id => $(id).classList.add('hidden'));
-
-  $('treasurer-menu').classList.remove('hidden');
-}
-window.openTreasurerPanel = openTreasurerPanel;
-window.backToTreasurerMenu = backToTreasurerMenu;
-
-const money = value =>
-  '₱' + Number(value || 0).toLocaleString('en-PH', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-
-const esc = value =>
-  String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-
-let currentUser = null;
-let billingMembers = [];
-let billingRecords = [];
-let selectedBillingMember = null;
-  let selectedReceiptMember = null;
-
   <!-- FINANCIAL LEDGER -->
 
   <div class="panel">
@@ -680,6 +614,70 @@ let selectedBillingMember = null;
       Loading financial records…
     </div>
   </div>
+<script type="module">
+
+import {
+  createClient
+} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL =
+  'https://vvtkkvhcevzxibvedhdr.supabase.co';
+
+const SUPABASE_ANON_KEY =
+  'sb_publishable_kY4N6Zyeb56m3kX6VcBnpQ_Y1eG3SpH';
+
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+  
+function openTreasurerPanel(panelId) {
+  $('treasurer-menu').classList.add('hidden');
+
+  [
+    'bulk-billing-panel',
+    'individual-billing-panel',
+    'receipt-management-panel'
+  ].forEach(id => $(id).classList.add('hidden'));
+
+  $(panelId).classList.remove('hidden');
+
+  if (panelId === 'receipt-management-panel') {
+    loadReceiptHistory();
+  }
+}
+
+function backToTreasurerMenu() {
+  [
+    'bulk-billing-panel',
+    'individual-billing-panel',
+    'receipt-management-panel'
+  ].forEach(id => $(id).classList.add('hidden'));
+
+  $('treasurer-menu').classList.remove('hidden');
+}
+window.openTreasurerPanel = openTreasurerPanel;
+window.backToTreasurerMenu = backToTreasurerMenu;
+
+const money = value =>
+  '₱' + Number(value || 0).toLocaleString('en-PH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+const esc = value =>
+  String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+
+let currentUser = null;
+let billingMembers = [];
+let billingRecords = [];
+let selectedBillingMember = null;
+  let selectedReceiptMember = null;
 
 
 /* =====================================
