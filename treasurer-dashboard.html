@@ -1173,7 +1173,7 @@ async function loadReceiptHistory() {
                 <button
                   type="button"
                   class="search-result"
-                  onclick="voidReceipt('${receipt.id}')">
+                  onclick="window.voidReceipt('${receipt.id}')"
                   Void Receipt
                 </button>
               ` : ''}
