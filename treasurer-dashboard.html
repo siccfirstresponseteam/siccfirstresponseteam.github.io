@@ -1697,7 +1697,7 @@ function printBillingReceipts(billingGroupId) {
 }
 
 window.printBillingReceipts = printBillingReceipts;
-window.voidReceipt = voidReceipt;
+
   
 window.viewReceipt = viewReceipt;
   function numberToWords(amount) {
@@ -2134,7 +2134,7 @@ async function voidReceipt(receiptId) {
     alert('Unable to void receipt: ' + error.message);
   }
 }
-
+window.voidReceipt = voidReceipt;
 window.voidReceipt = voidReceipt;
 
 }
