@@ -1145,7 +1145,35 @@ window.selectReceiptMember = selectReceiptMember;
     button.textContent = 'Issue Official Receipt';
   }
 }
-  
+ async function deleteBillingFolder(groupId) {
+  if (!groupId || groupId === 'other') return;
+
+  const confirmed = confirm(
+    'PERMANENT DELETION\n\n' +
+    'This will permanently delete this billing folder, all associated billing records, and all issued and voided receipts.\n\n' +
+    'This action cannot be undone. Continue?'
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const { error } = await db.rpc('delete_frt_billing_group', {
+      p_billing_group_id: groupId
+    });
+
+    if (error) throw error;
+
+    alert('Billing folder and its associated records were permanently deleted.');
+
+    await loadReceiptHistory();
+
+  } catch (error) {
+    console.error(error);
+    alert('Unable to delete billing folder: ' + error.message);
+  }
+}
+
+window.deleteBillingFolder = deleteBillingFolder; 
 async function loadReceiptHistory() {
   const container = $('receipt-history-list');
   const voidedContainer = $('voided-receipt-list');
@@ -1191,14 +1219,24 @@ async function loadReceiptHistory() {
           <h4>${esc(group.description)}</h4>
           <p>${group.receipts.length} receipt(s)</p>
 
-          ${!isVoided ? `
-            <button
-              type="button"
-              class="search-result"
-              onclick="printBillingReceipts('${groupId}')">
-              Print All Receipts
-            </button>
-          ` : ''}
+      ${!isVoided ? `
+  <button
+    type="button"
+    class="search-result"
+    onclick="printBillingReceipts('${groupId}')">
+    Print All Receipts
+  </button>
+` : ''}
+
+${groupId !== 'other' ? `
+  <button
+    type="button"
+    class="search-result"
+    onclick="window.deleteBillingFolder('${groupId}')">
+    Delete Billing Folder
+  </button>
+` : ''}
+</button>
 
           ${group.receipts.map(receipt => `
             <div class="billing-history-item">
@@ -1227,7 +1265,12 @@ async function loadReceiptHistory() {
         </div>
       `).join('');
     }
-
+<button
+  type="button"
+  class="search-result"
+  onclick="window.deleteReceipt('${receipt.id}')">
+  Delete Receipt
+</button>
     container.innerHTML = renderReceiptGroups(issued, false);
     voidedContainer.innerHTML = renderReceiptGroups(voided, true);
 
@@ -2180,6 +2223,34 @@ async function voidReceipt(receiptId) {
     alert('Unable to void receipt: ' + error.message);
   }
 }
+  async function deleteReceipt(receiptId) {
+  const confirmed = confirm(
+    'PERMANENT DELETION\n\n' +
+    'This will permanently delete this receipt. ' +
+    'If it is still issued, its recorded payment will also be reversed.\n\n' +
+    'This action cannot be undone. Continue?'
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const { error } = await db.rpc('delete_frt_receipt', {
+      p_receipt_id: receiptId
+    });
+
+    if (error) throw error;
+
+    alert('Receipt permanently deleted.');
+
+    await loadReceiptHistory();
+
+  } catch (error) {
+    console.error(error);
+    alert('Unable to delete receipt: ' + error.message);
+  }
+}
+
+window.deleteReceipt = deleteReceipt;
 window.voidReceipt = voidReceipt;
 
 
