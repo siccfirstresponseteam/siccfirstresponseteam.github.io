@@ -115,13 +115,11 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
   gap: 18px;
 }
 #teamManagementTab .admin-grid {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
 }
-
-#teamManagementTab .admin-grid > .admin-box {
-  width: 100%;
 }
 .admin-box {
   min-width: 0;
@@ -913,13 +911,12 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
       <div class="status" id="teamAssignmentStatus"></div>
 
       <h3 style="margin-top:25px">Assigned Members</h3>
-           <div id="adminTeamMembersList" class="admin-list">
-        Select a team to view its members.
-      </div>
-    </div>
+          <div id="adminTeamMembersList" class="admin-list">
+  Select a team to view its members.
+</div>
 
-    <div class="admin-box">
-      <h3>Unassigned Members</h3>
+<div style="margin-top:25px;padding-top:18px;border-top:1px solid var(--line);">
+  <h3>Unassigned Members</h3>
       <p class="muted">
         Active members who have not yet been assigned to a team.
       </p>
@@ -930,12 +927,12 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
         placeholder="Search unassigned members..."
         style="width:100%;margin:12px 0;"
       >
-
       <div id="unassignedMembersList" class="admin-list">
         Loading unassigned members...
       </div>
-    </div>
+</div>
 
+    </div>
   </div>
 </div>
   <div id="activitiesTab" class="admin-content hidden"><div class="admin-grid"><div class="admin-box"><h3 id="activityFormTitle">Add activity</h3><input type="hidden" id="activityEditId"><div class="field"><label>Activity title *</label><input id="aTitle" maxlength="160"></div><div class="field"><label>Category</label><input id="aCategory" placeholder="Training, Event Response, Simulation…"></div><div class="field"><label>Date</label><input id="aDate" type="date"></div><div class="field"><label>Location</label><input id="aLocation" maxlength="160"></div><div class="field"><label>Description</label><textarea id="aDescription" maxlength="3000"></textarea></div><div class="field"><label>Cover photograph</label><input id="aCover" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Additional event photographs (select multiple)</label><input id="aPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><label class="checkline"><input id="aPublished" type="checkbox"> Publish this activity on the website</label><button class="btn" id="saveActivityBtn">Save activity</button><button class="btn ghost" id="clearActivityBtn">Clear</button><div class="status" id="activityStatus"></div></div><div class="admin-box"><h3>Activity records</h3><div id="adminActivityList" class="admin-list">Loading…</div></div></div></div>
