@@ -530,8 +530,14 @@ td { vertical-align: middle; }
 
   <hr>
 
-  <h3>Issued Receipts</h3>
-  <div id="receipt-history-list">Loading receipts...</div>
+<h3>Issued Receipts</h3>
+<div id="receipt-history-list">Loading receipts...</div>
+
+<hr>
+
+<h3>Voided Receipts</h3>
+<p class="muted">Receipts that have been voided are retained here for reference.</p>
+<div id="voided-receipt-list">Loading voided receipts...</div>
 </div>
 
 <p id="billing-message" class="status"></p>
@@ -1092,9 +1098,13 @@ window.selectReceiptMember = selectReceiptMember;
     button.textContent = 'Issue Official Receipt';
   }
 }
-  async function loadReceiptHistory() {
+  
+async function loadReceiptHistory() {
   const container = $('receipt-history-list');
+  const voidedContainer = $('voided-receipt-list');
+
   container.textContent = 'Loading receipts...';
+  voidedContainer.textContent = 'Loading voided receipts...';
 
   try {
     const { data, error } = await db
@@ -1104,57 +1114,85 @@ window.selectReceiptMember = selectReceiptMember;
 
     if (error) throw error;
 
-    if (!data || !data.length) {
-      container.innerHTML = '<p>No receipts have been issued yet.</p>';
-      return;
-    }
+    const issued = (data || []).filter(r => r.status === 'issued');
+    const voided = (data || []).filter(r => r.status === 'voided');
 
-    
-    const groups = {};
-
-    data.forEach(receipt => {
-      const key = receipt.billing_group_id || 'other';
-
-      if (!groups[key]) {
-        groups[key] = {
-          description: receipt.billing_description || 'Other Receipts',
-          receipts: []
-        };
+    function renderReceiptGroups(records, isVoided) {
+      if (!records.length) {
+        return isVoided
+          ? '<p>No voided receipts.</p>'
+          : '<p>No receipts have been issued yet.</p>';
       }
 
-      groups[key].receipts.push(receipt);
-    });
+      const groups = {};
 
-    container.innerHTML = Object.values(groups).map(group => `
-      <div class="billing-folder">
-        <h4>${esc(group.description)}</h4>
-        <p>${group.receipts.length} receipt(s)</p>
+      records.forEach(receipt => {
+        const key = receipt.billing_group_id || 'other';
 
-        ${group.receipts.map(receipt => `
-          <div class="billing-history-item">
-            <strong>${esc(receipt.control_number)}</strong>
-            <span>${esc(receipt.received_from)}</span>
-            <span>₱${Number(receipt.amount).toFixed(2)}</span>
-            <span>${new Date(receipt.issued_at).toLocaleDateString()}</span>
+        if (!groups[key]) {
+          groups[key] = {
+            description: receipt.billing_description || 'Other Receipts',
+            receipts: []
+          };
+        }
+
+        groups[key].receipts.push(receipt);
+      });
+
+      return Object.entries(groups).map(([groupId, group]) => `
+        <div class="billing-folder">
+          <h4>${esc(group.description)}</h4>
+          <p>${group.receipts.length} receipt(s)</p>
+
+          ${!isVoided ? `
             <button
               type="button"
-          class="search-result"
-              onclick="viewReceipt('${receipt.id}')"
-            >
-              View / Print
+              class="search-result"
+              onclick="printBillingReceipts('${groupId}')">
+              Print All Receipts
             </button>
-          </div>
-        `).join('')}
-      </div>
-    `).join('');
+          ` : ''}
 
-    window.receiptRecords = data;
+          ${group.receipts.map(receipt => `
+            <div class="billing-history-item">
+              <strong>${esc(receipt.control_number)}</strong>
+              <span>${esc(receipt.received_from)}</span>
+              <span>₱${Number(receipt.amount).toFixed(2)}</span>
+              <span>${new Date(receipt.issued_at).toLocaleDateString()}</span>
+
+              <button
+                type="button"
+                class="search-result"
+                onclick="viewReceipt('${receipt.id}')">
+                View / Print
+              </button>
+
+              ${!isVoided ? `
+                <button
+                  type="button"
+                  class="search-result"
+                  onclick="voidReceipt('${receipt.id}')">
+                  Void Receipt
+                </button>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    container.innerHTML = renderReceiptGroups(issued, false);
+    voidedContainer.innerHTML = renderReceiptGroups(voided, true);
+
+    window.receiptRecords = data || [];
 
   } catch (error) {
     console.error(error);
     container.textContent = 'Unable to load receipts: ' + error.message;
+    voidedContainer.textContent = 'Unable to load voided receipts.';
   }
 }
+
   function viewReceipt(receiptId) {
   const receipt = (window.receiptRecords || []).find(
     item => item.id === receiptId
@@ -1407,6 +1445,256 @@ window.selectReceiptMember = selectReceiptMember;
 
   printWindow.document.close();
 }
+
+function printBillingReceipts(billingGroupId) {
+  const records = (window.receiptRecords || []).filter(receipt =>
+    receipt.status === 'issued' &&
+    (receipt.billing_group_id || 'other') === billingGroupId
+  );
+
+  if (!records.length) {
+    alert('No issued receipts found in this billing folder.');
+    return;
+  }
+
+  const logoURL = 'https://raw.githubusercontent.com/siccfirstresponseteam/siccfirstresponseteam.github.io/main/LOGO%20FINAL.png';
+
+  const formatDate = value => new Date(value).toLocaleDateString(
+    'en-US',
+    {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+      timeZone: 'Asia/Manila'
+    }
+  ).toUpperCase();
+
+  const printWindow = window.open('', '_blank', 'width=700,height=700');
+
+  if (!printWindow) {
+    alert('Please allow pop-ups to print receipts.');
+    return;
+  }
+
+  const receiptPages = records.map(receipt => `
+    <div class="receipt">
+      <div class="header">
+        <img src="${logoURL}" class="logo" alt="SICC-FRT Logo">
+        <div>
+          <div class="organization">SICC – FIRST RESPONSE TEAM</div>
+          <div class="school">Samal Island City College</div>
+          <div class="heading">OFFICIAL RECEIPT</div>
+        </div>
+      </div>
+
+      <div class="details">
+        <div>Control No.: <strong>${esc(receipt.control_number)}</strong></div>
+        <div class="date">${formatDate(receipt.issued_at)}</div>
+      </div>
+
+      <div class="content">
+        <div>
+          <div class="field">
+            <div class="label">Received From</div>
+            <div class="value">${esc(receipt.received_from)}</div>
+          </div>
+          <div class="field">
+            <div class="label">Payment For / Billing</div>
+            <div class="value">${esc(receipt.billing_description)}</div>
+          </div>
+          <div class="field">
+            <div class="label">Amount in Words</div>
+            <div class="value">${esc(numberToWords(receipt.amount))}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="amount-box">
+            <div class="label">Cash Received</div>
+            <strong>₱${Number(receipt.cash_received).toFixed(2)}</strong>
+          </div>
+          <div class="amount-box">
+            <div class="label">Change</div>
+            <strong>₱${Number(receipt.change_amount).toFixed(2)}</strong>
+          </div>
+          <div class="field">
+            <div class="label">Payment Amount</div>
+            <strong>₱${Number(receipt.amount).toFixed(2)}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="issuer">
+        <div class="issuer-name">${esc(receipt.issuer_name)}</div>
+        <div class="designation">TREASURER / AUTHORIZED OFFICER</div>
+      </div>
+
+      <div class="footer">Thank you for your contribution!</div>
+    </div>
+  `).join('');
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Billing Receipts</title>
+      <style>
+        @page {
+          size: 4in 3in;
+          margin: 0;
+        }
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          padding: 0;
+          font-family: Arial, sans-serif;
+          color: #142b49;
+        }
+
+        .receipt {
+          width: 4in;
+          height: 3in;
+          padding: 0.12in;
+          overflow: hidden;
+          border: 1px solid #142b49;
+          page-break-after: always;
+          break-after: page;
+        }
+
+        .receipt:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+
+        .header {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          text-align: center;
+          border-bottom: 1.5px solid #142b49;
+          padding-bottom: 5px;
+        }
+
+        .logo {
+          display: block;
+          width: 0.55in;
+          height: 0.55in;
+          object-fit: contain;
+          margin: 0 auto 5px;
+        }
+
+        .organization {
+          font-size: 8px;
+          font-weight: bold;
+        }
+
+        .school {
+          font-size: 7px;
+        }
+
+        .heading {
+          font-size: 12px;
+          font-weight: bold;
+          letter-spacing: 1px;
+          margin-top: 2px;
+        }
+
+        .details {
+          display: flex;
+          justify-content: space-between;
+          font-size: 8px;
+          margin: 6px 0;
+        }
+
+        .date {
+          font-weight: bold;
+          font-size: 9px;
+        }
+
+        .content {
+          display: grid;
+          grid-template-columns: 1.55fr 1fr;
+          gap: 8px;
+          font-size: 8px;
+        }
+
+        .field {
+          margin-bottom: 6px;
+        }
+
+        .label {
+          font-size: 7px;
+          color: #555;
+          text-transform: uppercase;
+        }
+
+        .value {
+          font-weight: bold;
+          border-bottom: 1px solid #9aa4b2;
+          min-height: 13px;
+          padding-top: 2px;
+        }
+
+        .amount-box {
+          border: 1px solid #142b49;
+          padding: 7px 4px;
+          margin-bottom: 6px;
+          text-align: center;
+        }
+
+        .amount-box strong {
+          font-size: 13px;
+        }
+
+        .issuer {
+          text-align: center;
+          margin-top: 8px;
+          font-size: 8px;
+        }
+
+        .issuer-name {
+          font-weight: bold;
+          font-size: 9px;
+          display: inline-block;
+          min-width: 1.5in;
+          padding-top: 3px;
+          text-transform: uppercase;
+        }
+
+        .designation {
+          font-size: 7px;
+        }
+
+        .footer {
+          text-align: center;
+          font-size: 7px;
+          margin-top: 5px;
+          font-style: italic;
+        }
+      </style>
+    </head>
+    <body>
+      ${receiptPages}
+
+      <script>
+        window.onload = () => {
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+window.printBillingReceipts = printBillingReceipts;
 
 window.viewReceipt = viewReceipt;
   function numberToWords(amount) {
@@ -1819,6 +2107,33 @@ await loadReceiptHistory();
   if (group?.billing_group_id) {
     openBillingGroup(group.billing_group_id);
   }
+  
+async function voidReceipt(receiptId) {
+  const confirmed = confirm(
+    'Are you sure you want to void this receipt? The payment will be reversed, but the original receipt information will be retained.'
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const { error } = await db.rpc('void_frt_receipt', {
+      p_receipt_id: receiptId
+    });
+
+    if (error) throw error;
+
+    alert('Receipt successfully voided. The payment has been reversed.');
+
+    await loadReceiptHistory();
+
+  } catch (error) {
+    console.error(error);
+    alert('Unable to void receipt: ' + error.message);
+  }
+}
+
+window.voidReceipt = voidReceipt;
+
 }
 
 
