@@ -256,8 +256,20 @@ async function loadMyBilling() {
             </span>
             <br>
             <span class="muted">
-              Receipt number: ${esc(item.receipt_number || 'Not issued')}
-            </span>
+  Receipt number: ${esc(item.receipt_number || 'Not issued')}
+</span>
+<br>
+<span class="muted">
+  Payment date: ${
+    item.payment_date
+      ? new Date(item.payment_date + 'T00:00:00').toLocaleDateString('en-PH', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        })
+      : 'No payment recorded'
+  }
+</span>
           </div>
           <div style="text-align:right">
             <strong>${money(amount)}</strong>
