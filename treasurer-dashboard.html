@@ -1341,17 +1341,16 @@ function renderReceiptGroups(records, isVoided) {
 html, body {
   margin: 0 !important;
   padding: 0 !important;
-  width: 8.27in !important;
-  min-height: 11.69in !important;
+  width: 11.69in !important;
+  min-height: 8.27in !important;
   font-family: Arial, sans-serif;
   color: #142b49;
 }
-
 .receipt {
-  position: absolute;
-  top: 0;
-  left: 0;
-  margin: 0;
+  position: absolute !important;
+  top: 0.20in !important;
+  left: 0.25in !important;
+  margin: 0 !important;
   width: 4in;
   height: 3in;
   padding: 0.12in;
@@ -1639,10 +1638,6 @@ function printBillingReceipts(billingGroupId) {
       <title>Billing Receipts</title>
       <style>
         @page {
-          size: 4in 3in;
-          margin: 0;
-        }
-@page {
   size: A4 landscape;
   margin: 0;
 }
