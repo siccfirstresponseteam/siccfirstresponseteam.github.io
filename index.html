@@ -905,8 +905,26 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
       <div class="status" id="teamAssignmentStatus"></div>
 
       <h3 style="margin-top:25px">Assigned Members</h3>
-      <div id="adminTeamMembersList" class="admin-list">
+           <div id="adminTeamMembersList" class="admin-list">
         Select a team to view its members.
+      </div>
+    </div>
+
+    <div class="admin-box">
+      <h3>Unassigned Members</h3>
+      <p class="muted">
+        Active members who have not yet been assigned to a team.
+      </p>
+
+      <input
+        type="search"
+        id="unassignedMemberSearch"
+        placeholder="Search unassigned members..."
+        style="width:100%;margin:12px 0;"
+      >
+
+      <div id="unassignedMembersList" class="admin-list">
+        Loading unassigned members...
       </div>
     </div>
 
@@ -1890,10 +1908,67 @@ $('teamMemberSearch').value = '';
 $('assignMemberSelect').value = '';
 
 await loadAdminTeamMembers(teamId);
+await loadUnassignedMembers();
     };
   });
 }
+async function loadUnassignedMembers() {
+  const container = $('unassignedMembersList');
 
+  container.textContent = 'Loading unassigned members...';
+
+  const { data, error } = await db
+    .from('team_members')
+    .select('member_id');
+
+  if (error) {
+    container.textContent =
+      'Unable to load unassigned members: ' + error.message;
+    return;
+  }
+
+  const assignedIds = new Set(
+    (data || []).map(x => String(x.member_id))
+  );
+
+  const searchInput = $('unassignedMemberSearch');
+  const searchTerm = (searchInput?.value || '').trim().toLowerCase();
+
+  const unassigned = (adminMembers || []).filter(member =>
+    String(member.status).toLowerCase() === 'active' &&
+    !assignedIds.has(String(member.id))
+  );
+
+  const filtered = unassigned.filter(member =>
+    [
+      member.full_name,
+      member.position,
+      member.member_code
+    ].join(' ').toLowerCase().includes(searchTerm)
+  );
+
+  if (!filtered.length) {
+    container.textContent = searchTerm
+      ? 'No matching unassigned members found.'
+      : 'All active members have been assigned to teams.';
+    return;
+  }
+
+  container.innerHTML = filtered.map(member => `
+    <div class="admin-row">
+      <div>
+        <strong>${esc(member.full_name)}</strong><br>
+        <span class="muted">
+          ${esc(member.position || 'Member')}
+        </span>
+      </div>
+    </div>
+  `).join('');
+}
+
+$('unassignedMemberSearch').addEventListener('input', () => {
+  loadUnassignedMembers();
+});
 $('assignTeamMemberBtn').onclick = async () => {
   const teamId = $('assignTeamSelect').value;
   const memberId = $('assignMemberSelect').value;
@@ -1937,7 +2012,8 @@ $('assignTeamMemberBtn').onclick = async () => {
     status('teamAssignmentStatus',
       'Member successfully assigned to the team.');
 
-    await loadAdminTeamMembers(teamId);
+     await loadAdminTeamMembers(teamId);
+    await loadUnassignedMembers();
 
   } catch (error) {
     status('teamAssignmentStatus',
@@ -1965,7 +2041,10 @@ document.querySelectorAll('.admin-tabs button').forEach(b => {
 
     if (b.dataset.tab === 'memberReportsTab') loadAdminReports();
     if (b.dataset.tab === 'reportFormatTab') loadReportFormat();
-    if (b.dataset.tab === 'teamManagementTab') loadAdminTeams();
+    if (b.dataset.tab === 'teamManagementTab') {
+  loadAdminTeams();
+  loadUnassignedMembers();
+}
   };
 });
 
