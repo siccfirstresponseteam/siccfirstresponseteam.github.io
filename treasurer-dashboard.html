@@ -290,6 +290,51 @@ td { vertical-align: middle; }
 #receipt-member-results.hidden {
   display: none !important;
 }
+
+.treasurer-menu-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 120px;
+  padding: 20px;
+  text-align: left;
+  background: #ffffff;
+  color: #142b49;
+  border: 1px solid #dce3ec;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.treasurer-menu-btn:hover {
+  border-color: #a92f25;
+  background: #f8fafc;
+  transform: translateY(-2px);
+}
+
+.treasurer-menu-btn strong {
+  font-size: 15px;
+}
+
+.treasurer-menu-btn small {
+  color: #687589;
+  font-size: 12px;
+  font-weight: normal;
+}
+
+#treasurer-menu .grid {
+  margin-top: 20px;
+}
+
+#bulk-billing-panel,
+#individual-billing-panel,
+#receipt-management-panel {
+  margin-top: 10px;
+}
+
 </style>
 </head>
 
