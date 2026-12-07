@@ -1348,9 +1348,12 @@ html, body {
 }
 
 .receipt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
   width: 4in;
   height: 3in;
-  margin: 0;
   padding: 0.12in;
   overflow: hidden;
   border: 1px solid #142b49;
@@ -1654,16 +1657,18 @@ function printBillingReceipts(billingGroupId) {
           color: #142b49;
         }
 
-        .receipt {
-          width: 4in;
-          height: 3in;
-          padding: 0.12in;
-          overflow: hidden;
-          border: 1px solid #142b49;
-          page-break-after: always;
-          break-after: page;
-        }
-
+      .receipt {
+  display: block;
+  position: relative;
+  width: 4in;
+  height: 3in;
+  margin: 0;
+  padding: 0.12in;
+  overflow: hidden;
+  border: 1px solid #142b49;
+  page-break-after: always;
+  break-after: page;
+}
         .receipt:last-child {
           page-break-after: auto;
           break-after: auto;
