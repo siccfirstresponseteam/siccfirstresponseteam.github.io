@@ -399,6 +399,38 @@ td { vertical-align: middle; }
   <p class="muted">Issue, organize, monitor, and manage member billing.</p>
 
   <hr>
+ 
+<!-- TREASURER MANAGEMENT MENU -->
+<div id="treasurer-menu">
+  <h2>Treasurer Management</h2>
+  <p class="muted">Select the task you want to manage.</p>
+
+  <div class="grid">
+    <button type="button" class="treasurer-menu-btn"
+      onclick="openTreasurerPanel('bulk-billing-panel')">
+      <strong>Issue Billing to All Active Members</strong>
+      <small>Issue a billing to all active members.</small>
+    </button>
+
+    <button type="button" class="treasurer-menu-btn"
+      onclick="openTreasurerPanel('individual-billing-panel')">
+      <strong>Issue or Update Individual Billing</strong>
+      <small>Manage billing for an individual member.</small>
+    </button>
+
+    <button type="button" class="treasurer-menu-btn"
+      onclick="openTreasurerPanel('receipt-management-panel')">
+      <strong>Official Receipt Management</strong>
+      <small>Issue receipts and review issued receipts.</small>
+    </button>
+  </div>
+</div>
+
+<!-- BULK BILLING PANEL -->
+<div id="bulk-billing-panel" class="hidden">
+  <button type="button" class="secondary"
+    onclick="backToTreasurerMenu()">← Back to Menu</button>
+
   <h3>Issue Billing to All Active Members</h3>
 
   <div class="grid">
@@ -420,6 +452,31 @@ td { vertical-align: middle; }
   <p id="bulk-billing-message" class="status"></p>
 
   <hr>
+
+  <h3>Billing Folders</h3>
+  <p class="muted">Billing is organized by description and issuance.</p>
+
+  <button class="secondary" id="refresh-billing-btn" type="button">Refresh</button>
+
+  <div id="billing-folder-list">Loading billing folders...</div>
+
+  <div id="billing-detail-panel" class="hidden">
+    <hr>
+    <button class="secondary" id="back-to-folders" type="button">← Back to Folders</button>
+    <div id="billing-detail-content"></div>
+  </div>
+
+  <hr>
+  <h3>Billing History</h3>
+  <p class="muted">Review previous billing issuances, including their dates, totals, and payment status.</p>
+  <div id="billing-history-list">Loading billing history...</div>
+</div>
+
+<!-- INDIVIDUAL BILLING PANEL -->
+<div id="individual-billing-panel" class="hidden">
+  <button type="button" class="secondary"
+    onclick="backToTreasurerMenu()">← Back to Menu</button>
+
   <h3>Issue or Update Individual Billing</h3>
 
   <div class="field">
@@ -450,82 +507,64 @@ td { vertical-align: middle; }
 
   <button id="individual-billing-btn" type="button">Save Individual Billing</button>
   <p id="individual-billing-message" class="status"></p>
-
-  <hr>
-  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
-    <div>
-      <h3>Billing Folders</h3>
-      <p class="muted">Billing is organized by description and issuance.</p>
-    </div>
-    <button class="secondary" id="refresh-billing-btn" type="button">Refresh</button>
-  </div>
-
-  <div id="billing-folder-list">Loading billing folders...</div>
-
-  <div id="billing-detail-panel" class="hidden">
-    <hr>
-    <button class="secondary" id="back-to-folders" type="button">← Back to Folders</button>
-    <div id="billing-detail-content"></div>
-  </div>
-
-  <hr>
-  <h3>Billing History</h3>
-  <p class="muted">Review previous billing issuances, including their dates, totals, and payment status.</p>
- <div id="billing-history-list">Loading billing history...</div>
-
-<hr>
-
-<h3>Official Receipt Management</h3>
-<p class="muted">
-  Issue and manage official receipts for member payments.
-</p>
-
-<div class="form-grid">
-  <div>
-    <label for="receipt-member-search">Search Member</label>
-    <input
-      type="text"
-      id="receipt-member-search"
-      placeholder="Enter member name or member code"
-    >
-    <div id="receipt-member-results"></div>
-  </div>
-
-  <div>
-    <label for="receipt-billing-record">Select Billing</label>
-    <select id="receipt-billing-record">
-      <option value="">Select a member first</option>
-    </select>
-  </div>
-
-  <div>
-    <label for="receipt-amount">Payment Amount</label>
-    <input type="number" id="receipt-amount" min="0.01" step="0.01">
-  </div>
-
-  <div>
-    <label for="receipt-cash">Cash Received</label>
-    <input type="number" id="receipt-cash" min="0.01" step="0.01">
-  </div>
 </div>
 
-<div id="receipt-selected-member" class="muted"></div>
+<!-- OFFICIAL RECEIPT PANEL -->
+<div id="receipt-management-panel" class="hidden">
+  <button type="button" class="secondary"
+    onclick="backToTreasurerMenu()">← Back to Menu</button>
 
-<button type="button" class="btn" id="issue-receipt-btn">
-  Issue Official Receipt
-</button>
+  <h3>Official Receipt Management</h3>
+  <p class="muted">Issue and manage official receipts for member payments.</p>
 
-<p id="receipt-status" class="status"></p>
+  <div class="form-grid">
+    <div>
+      <label for="receipt-member-search">Search Member</label>
+      <input type="text" id="receipt-member-search"
+        placeholder="Enter member name or member code">
+      <div id="receipt-member-results"></div>
+    </div>
 
-<hr>
+    <div>
+      <label for="receipt-billing-record">Select Billing</label>
+      <select id="receipt-billing-record">
+        <option value="">Select a member first</option>
+      </select>
+    </div>
 
-<h3>Issued Receipts</h3>
+    <div>
+      <label for="receipt-amount">Payment Amount</label>
+      <input type="number" id="receipt-amount" min="0.01" step="0.01">
+    </div>
 
-<div id="receipt-history-list">
-  Loading receipts...
+    <div>
+      <label for="receipt-cash">Cash Received</label>
+      <input type="number" id="receipt-cash" min="0.01" step="0.01">
+    </div>
+  </div>
+
+  <div id="receipt-selected-member" class="muted"></div>
+
+  <button type="button" class="btn" id="issue-receipt-btn">
+    Issue Official Receipt
+  </button>
+
+  <p id="receipt-status" class="status"></p>
+
+  <hr>
+
+  <h3>Issued Receipts</h3>
+  <div id="receipt-history-list">Loading receipts...</div>
 </div>
 
 <p id="billing-message" class="status"></p>
+</div>
+</section>
+</main>
+
+</section>
+</main>
+
 </div>
 </section>
 </main>
@@ -548,6 +587,33 @@ const SUPABASE_ANON_KEY =
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
+  
+function openTreasurerPanel(panelId) {
+  $('treasurer-menu').classList.add('hidden');
+
+  [
+    'bulk-billing-panel',
+    'individual-billing-panel',
+    'receipt-management-panel'
+  ].forEach(id => $(id).classList.add('hidden'));
+
+  $(panelId).classList.remove('hidden');
+
+  if (panelId === 'receipt-management-panel') {
+    loadReceiptHistory();
+  }
+}
+
+function backToTreasurerMenu() {
+  [
+    'bulk-billing-panel',
+    'individual-billing-panel',
+    'receipt-management-panel'
+  ].forEach(id => $(id).classList.add('hidden'));
+
+  $('treasurer-menu').classList.remove('hidden');
+}
+
 
 const money = value =>
   '₱' + Number(value || 0).toLocaleString('en-PH', {
