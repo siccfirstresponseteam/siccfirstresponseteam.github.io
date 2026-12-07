@@ -804,7 +804,30 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
 <div class="field">
   <label>Full name *</label>
   <input id="mName" maxlength="120" required>
-</div><div class="field"><label>Position / designation</label><input id="mPosition" maxlength="100"></div><div class="field"><label>Trainings undergone (one per line)</label><textarea id="mTrainings" maxlength="5000" placeholder="Basic Life Support&#10;Standard First Aid"></textarea></div><div class="field"><label>Member ID (private)</label><input id="mCode" maxlength="40"></div><div class="field"><label>Contact number (private)</label><input id="mContact" maxlength="40"></div><div class="field"><label>Email address (private)</label><input id="mEmail" type="email" maxlength="160"></div><div class="field"><label>Portrait (JPG, PNG, WEBP; max 10 MB)</label><input id="mPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="checkline"><input id="mActive" type="checkbox" checked> Show as active member on public website</label><div class="admin-row-actions"><button class="btn" id="saveMemberBtn">Save member</button><button class="btn ghost" id="clearMemberBtn">Clear</button></div><div class="status" id="memberStatus"></div></div><div class="admin-box"><h3>Member records</h3><p class="muted">Private contact fields are visible only to authorized administrators.</p><div id="adminMemberList" class="admin-list">Loading…</div></div></div></div>
+</div><div class="field"><label>Position / designation</label><input id="mPosition" maxlength="100"></div><div class="field"><label>Trainings undergone (one per line)</label><textarea id="mTrainings" maxlength="5000" placeholder="Basic Life Support&#10;Standard First Aid"></textarea></div><div class="field"><label>Member ID (private)</label><input id="mCode" maxlength="40"></div><div class="field"><label>Contact number (private)</label><input id="mContact" maxlength="40"></div><div class="field"><label>Email address (private)</label><input id="mEmail" type="email" maxlength="160"></div><div class="field"><label>Portrait (JPG, PNG, WEBP; max 10 MB)</label><input id="mPhoto" type="file" accept="image/jpeg,image/png,image/webp"></div><label class="checkline"><input id="mActive" type="checkbox" checked> Show as active member on public website</label><div class="admin-row-actions"><button class="btn" id="saveMemberBtn">Save member</button><button class="btn ghost" id="clearMemberBtn">Clear</button></div><div class="status" id="memberStatus"></div></div><div class="admin-box"><details class="admin-box" id="memberRecordsPanel">
+  <summary style="cursor:pointer;font-weight:700;font-size:17px;">
+    Member Records
+    <span class="muted" style="font-size:12px;"> — Click to expand or collapse</span>
+  </summary>
+
+  <p class="muted">
+    Private contact fields are visible only to authorized administrators.
+  </p>
+
+  <input
+    type="search"
+    id="memberRecordsSearch"
+    placeholder="Search by member name, position, or member code..."
+    style="width:100%;margin:12px 0;"
+  >
+
+  <div id="adminMemberList"
+       class="admin-list"
+       style="max-height:480px;overflow-y:auto;padding-right:8px;">
+    Loading…
+  </div>
+</details>
+</div></div>
 <div id="teamManagementTab" class="admin-content hidden">
   <div class="admin-grid">
 
@@ -1442,10 +1465,44 @@ async function adminLoad(){
  status('memberStatus',m.error?'Members could not be loaded: '+m.error.message:'');
  status('activityStatus',a.error?'Activities could not be loaded: '+a.error.message:'');
  status('announcementStatus',n.error?'Announcements could not be loaded: '+n.error.message:'');
- $('adminMemberList').innerHTML=m.error?empty('Could not load member records: '+esc(m.error.message)):adminMembers.length?adminMembers.map(x=>'<div class="admin-row"><div><strong>'+esc(x.full_name)+'</strong><br><span class="muted">'+esc(x.position||'Member')+' · '+(x.status==='Active'?'Public':'Hidden')+'</span></div><div class="admin-row-actions"><button class="btn ghost small" data-medit="'+x.id+'">Edit</button><button class="btn danger small" data-mreset="'+x.id+'">Reset Password</button><button class="btn danger small" data-mdel="'+x.id+'">Delete</button></div></div>').join(''):empty('No member records yet.');
+ const memberSearch = $('memberRecordsSearch');
+const searchTerm = (memberSearch?.value || '').trim().toLowerCase();
+
+const filteredMembers = adminMembers.filter(x => {
+  const searchable = [
+    x.full_name,
+    x.position,
+    x.member_code,
+    x.email_address
+  ].join(' ').toLowerCase();
+
+  return searchable.includes(searchTerm);
+});
+
+$('adminMemberList').innerHTML = m.error
+  ? empty('Could not load member records: ' + esc(m.error.message))
+  : filteredMembers.length
+    ? filteredMembers.map(x =>
+        '<div class="admin-row">' +
+          '<div><strong>' + esc(x.full_name) + '</strong><br>' +
+          '<span class="muted">' + esc(x.position || 'Member') +
+          ' · ' + (x.status === 'Active' ? 'Public' : 'Hidden') +
+          '</span></div>' +
+          '<div class="admin-row-actions">' +
+            '<button class="btn ghost small" data-medit="' + x.id + '">Edit</button>' +
+            '<button class="btn danger small" data-mreset="' + x.id + '">Reset Password</button>' +
+            '<button class="btn danger small" data-mdel="' + x.id + '">Delete</button>' +
+          '</div>' +
+        '</div>'
+      ).join('')
+    : empty(searchTerm ? 'No matching members found.' : 'No member records yet.');
  $('adminActivityList').innerHTML=a.error?empty('Could not load activities: '+esc(a.error.message)):adminActivities.length?adminActivities.map(x=>'<div class="admin-row"><div><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(dateFmt(x.event_date))+' · '+(x.published?'Published':'Draft')+'</span></div><div class="admin-row-actions"><button class="btn ghost small" data-aedit="'+x.id+'">Edit</button><button class="btn danger small" data-adel="'+x.id+'">Delete</button></div></div>').join(''):empty('No activity records yet.');
  $('adminAnnouncementList').innerHTML=n.error?empty('Could not load announcements: '+esc(n.error.message)):adminAnnouncements.length?adminAnnouncements.map(x=>'<div class="admin-row"><div><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(dateFmt(x.announcement_date))+' · '+(x.published?'Published':'Draft')+'</span></div><div class="admin-row-actions"><button class="btn ghost small" data-nedit="'+x.id+'">Edit</button><button class="btn danger small" data-ndel="'+x.id+'">Delete</button></div></div>').join(''):empty('No announcements yet.');
- $('adminMemberList').querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>{const x=adminMembers.find(z=>z.id==b.dataset.medit);$('memberEditId').value=x.id;$('mName').value=x.full_name;$('mPosition').value=x.position||'';$('mTrainings').value=x.trainings||'';$('mCode').value=x.member_code||'';$('mContact').value=x.contact_number||'';$('mEmail').value=x.email_address||'';$('mActive').checked=x.status==='Active';$('memberFormTitle').textContent='Edit member profile';});
+ if (memberSearch && !memberSearch.dataset.searchBound) {
+  memberSearch.dataset.searchBound = 'true';
+  memberSearch.addEventListener('input', () => adminLoad());
+}
+  $('adminMemberList').querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>{const x=adminMembers.find(z=>z.id==b.dataset.medit);$('memberEditId').value=x.id;$('mName').value=x.full_name;$('mPosition').value=x.position||'';$('mTrainings').value=x.trainings||'';$('mCode').value=x.member_code||'';$('mContact').value=x.contact_number||'';$('mEmail').value=x.email_address||'';$('mActive').checked=x.status==='Active';$('memberFormTitle').textContent='Edit member profile';});
  
 $('adminMemberList').querySelectorAll('[data-mreset]').forEach(b=>b.onclick=async()=>{
   const x=adminMembers.find(z=>z.id==b.dataset.mreset);
