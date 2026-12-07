@@ -1497,6 +1497,7 @@ $('adminMemberList').querySelectorAll('[data-mreset]').forEach(b=>b.onclick=asyn
 
 $('adminMemberList').querySelectorAll('[data-mdel]').forEach(b => b.onclick = async () => {
   const x = adminMembers.find(z => z.id == b.dataset.mdel);
+  console.log('Member ID:', x?.id, 'Type:', typeof x?.id);
   if (!x) return;
 
   if (!confirm('Permanently delete ' + x.full_name + ' and their linked sign-in account? This cannot be undone. They will need to register again.')) return;
