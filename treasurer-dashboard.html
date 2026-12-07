@@ -369,75 +369,7 @@ td { vertical-align: middle; }
     </div>
     <div id="pageStatus" class="status"></div>
   </div>
-
-  <!-- FINANCIAL LEDGER -->
-
-  <div class="panel">
-    <h3>Record Income or Expense</h3>
-
-    <div class="grid">
-      <div>
-        <div class="field">
-          <label>Entry type</label>
-          <select id="ledgerType">
-            <option>Income</option>
-            <option>Expense</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Category</label>
-          <input id="ledgerCategory"
-                 placeholder="Membership dues, supplies, training…">
-        </div>
-
-        <div class="field">
-          <label>Description</label>
-          <input id="ledgerDescription" maxlength="250">
-        </div>
-      </div>
-
-      <div>
-        <div class="field">
-          <label>Amount (PHP)</label>
-          <input id="ledgerAmount" type="number" min="0.01" step="0.01">
-        </div>
-
-        <div class="field">
-          <label>Transaction date</label>
-          <input id="ledgerDate" type="date">
-        </div>
-
-        <div class="field">
-          <label>Reference number (optional)</label>
-          <input id="ledgerReference">
-        </div>
-      </div>
-    </div>
-
-    <button id="saveLedger">Save Ledger Entry</button>
-    <div id="ledgerStatus" class="status"></div>
-  </div>
-
-  <!-- PAYMENT VERIFICATION -->
-
-  <div class="panel">
-    <h3>Payment Claims for Verification</h3>
-    <div id="allPayments" class="muted">
-      Loading payment submissions…
-    </div>
-  </div>
-
-  <!-- ORGANIZATION LEDGER -->
-
-  <div class="panel">
-    <h3>Organization Financial Ledger</h3>
-    <div id="allLedger" class="muted">
-      Loading financial records…
-    </div>
-  </div>
-
-<!-- MEMBER BILLING -->
+  <!-- MEMBER BILLING -->
 
 <div class="panel" id="member-billing-section">
   <h2>Member Billing Management</h2>
@@ -681,6 +613,73 @@ let billingMembers = [];
 let billingRecords = [];
 let selectedBillingMember = null;
   let selectedReceiptMember = null;
+
+  <!-- FINANCIAL LEDGER -->
+
+  <div class="panel">
+    <h3>Record Income or Expense</h3>
+
+    <div class="grid">
+      <div>
+        <div class="field">
+          <label>Entry type</label>
+          <select id="ledgerType">
+            <option>Income</option>
+            <option>Expense</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <input id="ledgerCategory"
+                 placeholder="Membership dues, supplies, training…">
+        </div>
+
+        <div class="field">
+          <label>Description</label>
+          <input id="ledgerDescription" maxlength="250">
+        </div>
+      </div>
+
+      <div>
+        <div class="field">
+          <label>Amount (PHP)</label>
+          <input id="ledgerAmount" type="number" min="0.01" step="0.01">
+        </div>
+
+        <div class="field">
+          <label>Transaction date</label>
+          <input id="ledgerDate" type="date">
+        </div>
+
+        <div class="field">
+          <label>Reference number (optional)</label>
+          <input id="ledgerReference">
+        </div>
+      </div>
+    </div>
+
+    <button id="saveLedger">Save Ledger Entry</button>
+    <div id="ledgerStatus" class="status"></div>
+  </div>
+
+  <!-- PAYMENT VERIFICATION -->
+
+  <div class="panel">
+    <h3>Payment Claims for Verification</h3>
+    <div id="allPayments" class="muted">
+      Loading payment submissions…
+    </div>
+  </div>
+
+  <!-- ORGANIZATION LEDGER -->
+
+  <div class="panel">
+    <h3>Organization Financial Ledger</h3>
+    <div id="allLedger" class="muted">
+      Loading financial records…
+    </div>
+  </div>
 
 
 /* =====================================
