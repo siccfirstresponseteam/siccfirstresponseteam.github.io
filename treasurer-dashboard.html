@@ -1227,6 +1227,14 @@ async function loadReceiptHistory() {
     Print All Receipts
   </button>
 ` : ''}
+${groupId !== 'other' ? `
+  <button
+    type="button"
+    class="search-result"
+    onclick="window.deleteBillingFolder('${groupId}')">
+    Delete Billing Folder
+  </button>
+` : ''}
 
 ${groupId !== 'other' ? `
   <button
