@@ -881,26 +881,32 @@ function selectReceiptMember(userId) {
   results.innerHTML = '';
   results.classList.add('hidden');
 
-  const records = billingRecords.filter(
-    record => record.member_user_id === userId
-  );
+const records = billingRecords.filter(
+  record => String(record.member_user_id) === String(userId)
+);
 
-  $('receipt-billing-record').innerHTML =
-    '<option value="">Select a billing record</option>' +
-    records.map(record => `
-      <option value="${record.id}">
+$('receipt-billing-record').innerHTML =
+  '<option value="">Select a billing record</option>' +
+  records.map(record => {
+    const total = Number(record.amount || 0);
+    const paid = Number(record.amount_paid || 0);
+    const balance = Math.max(0, total - paid);
+
+    return `
+      <option value="${esc(record.id)}" ${balance <= 0 ? 'disabled' : ''}>
         ${esc(record.charge_name || record.description || 'Member Billing')}
-        — Balance: ₱${(
-          Number(record.amount || 0) -
-          Number(record.amount_paid || 0)
-        ).toFixed(2)}
+        — Total: ${money(total)}
+        — Paid: ${money(paid)}
+        — Balance: ${money(balance)}
+        ${balance <= 0 ? '(Fully Paid)' : ''}
       </option>
-    `).join('');
+    `;
+  }).join('');
 
-  if (!records.length) {
-    $('receipt-billing-record').innerHTML =
-      '<option value="">No billing records found</option>';
-  }
+if (!records.length) {
+  $('receipt-billing-record').innerHTML =
+    '<option value="">No billing records found</option>';
+}
 }
   $('receipt-member-search').addEventListener(
   'input',
