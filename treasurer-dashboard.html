@@ -1260,17 +1260,18 @@ ${groupId !== 'other' ? `
   Void Receipt
 </button>
               ` : ''}
-            </div>
-          `).join('')}
-        </div>
-      `).join('');
-    }
 <button
   type="button"
   class="search-result"
   onclick="window.deleteReceipt('${receipt.id}')">
   Delete Receipt
 </button>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
     container.innerHTML = renderReceiptGroups(issued, false);
     voidedContainer.innerHTML = renderReceiptGroups(voided, true);
 
