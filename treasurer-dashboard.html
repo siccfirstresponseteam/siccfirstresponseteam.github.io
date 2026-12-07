@@ -2107,10 +2107,11 @@ await loadReceiptHistory();
     r => String(r.id) === String(recordId)
   );
 
-  if (group?.billing_group_id) {
+   if (group?.billing_group_id) {
     openBillingGroup(group.billing_group_id);
   }
-  
+}
+
 async function voidReceipt(receiptId) {
   const confirmed = confirm(
     'Are you sure you want to void this receipt? The payment will be reversed, but the original receipt information will be retained.'
