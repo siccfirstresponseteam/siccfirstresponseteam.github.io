@@ -2629,20 +2629,14 @@ async function initialize() {
   currentUser = session.user;
 
   const {
-    data: isTreasurer,
-    error: roleError
-  } = await db.rpc('is_sicc_frt_treasurer');
+  data: hasAccess,
+  error: accessError
+} = await db.rpc('has_treasurer_dashboard_access');
 
-  if (roleError || isTreasurer !== true) {
-
-    $('loadingPanel').innerHTML = `
-      <h2>Access denied</h2>
-      <p>Your account is not authorized as Treasurer.</p>
-      <a href="member-portal.html">Return to Member Portal</a>
-    `;
-
-    return;
-  }
+if (accessError || hasAccess !== true) {
+  window.location.href = 'member-portal.html';
+  return;
+}
 
   $('identity').textContent = session.user.email;
 
