@@ -379,6 +379,7 @@ if (p.data.photo_path) {
     await loadMyDutyRecords();
   }
 }
+
 $('treasurerLoginBtn').onclick = async () => {
   const button = $('treasurerLoginBtn');
   const status = $('treasurerLoginStatus');
@@ -389,12 +390,12 @@ $('treasurerLoginBtn').onclick = async () => {
   }
 
   button.disabled = true;
-  status.textContent = 'Verifying Treasurer Dashboard access...';
+  status.textContent = 'Verifying account access...';
 
   try {
     const { data, error } = await db
       .from('members')
-      .select('position,status')
+      .select('position')
       .eq('user_id', currentUser.id)
       .maybeSingle();
 
@@ -415,7 +416,33 @@ $('treasurerLoginBtn').onclick = async () => {
     ];
 
     if (!allowed.includes(position)) {
-      status.textContent = 'Access denied. You are not authorized to access the Treasurer Dashboard.';
+      status.textContent = 'Access denied. You are not authorized.';
+      return;
+    }
+
+    const password = prompt('Enter the shared Treasurer Dashboard password:');
+
+    if (password === null) {
+      status.textContent = 'Login cancelled.';
+      return;
+    }
+
+    if (!password.trim()) {
+      status.textContent = 'Please enter the dashboard password.';
+      return;
+    }
+
+    status.textContent = 'Verifying dashboard password...';
+
+    const { data: verified, error: verifyError } = await db.rpc(
+      'verify_treasurer_dashboard_password',
+      { p_password: password }
+    );
+
+    if (verifyError) throw verifyError;
+
+    if (verified !== true) {
+      status.textContent = 'Incorrect password or access denied.';
       return;
     }
 
@@ -427,6 +454,7 @@ $('treasurerLoginBtn').onclick = async () => {
     button.disabled = false;
   }
 };
+
   async function loadManager() {
   const { data: isAdmin, error } = await db.rpc('is_sicc_frt_admin');
 
