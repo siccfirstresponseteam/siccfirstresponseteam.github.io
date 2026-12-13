@@ -1291,13 +1291,39 @@ async function loadPublicGallery(){
 }
   async function loadPublic(){
  if(!db){setPublicError('Website setup is not complete yet. Supabase connection details must be added before live content can load.');return;}
-const [m,a,n,t,tm]=await Promise.all([
+const [m,a,n,t,tm,fv]=await Promise.all([
   db.from('public_members').select('id,full_name,position,profile_photo_url,trainings').order('full_name'),
   db.from('activities').select('id,title,category,event_date,location,description,cover_image_url').eq('published',true).order('event_date',{ascending:false}),
   db.from('announcements').select('id,title,body,announcement_date').eq('published',true).order('announcement_date',{ascending:false}),
   db.from('teams').select('*').order('display_order').order('team_name'),
-  db.from('team_members').select('*').order('display_order')
+  db.from('team_members').select('*').order('display_order'),
+  db.from('featured_video').select('title,description,video_url').eq('id',1).maybeSingle()
 ]);
+    // ========================================
+// PUBLIC FEATURED VIDEO
+// ========================================
+
+const featuredSection = $('featured-video');
+const featuredPlayer = $('publicFeaturedVideoPlayer');
+
+if (fv.error) {
+  console.error('Featured video could not be loaded:', fv.error);
+  featuredSection.style.display = 'none';
+} else if (fv.data && fv.data.video_url) {
+  $('publicFeaturedVideoTitle').textContent =
+    fv.data.title || 'Featured Video';
+
+  $('publicFeaturedVideoDescription').textContent =
+    fv.data.description || '';
+
+  featuredPlayer.src = fv.data.video_url;
+
+  featuredSection.style.display = 'block';
+} else {
+  featuredSection.style.display = 'none';
+  featuredPlayer.removeAttribute('src');
+  featuredPlayer.load();
+}
 const getOfficerRank = (position) => {
   const p = (position || '')
     .toLowerCase()
