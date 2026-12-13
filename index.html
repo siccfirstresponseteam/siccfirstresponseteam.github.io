@@ -848,7 +848,9 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
 <div id="dashboardView" class="admin-shell hidden"><div class="admin-head"><div><div class="eyebrow">Content management</div><h2>Website dashboard</h2><div class="muted" id="adminIdentity"></div></div><button class="btn ghost" id="logoutBtn">Sign out</button></div>
 <div class="admin-tabs"><button class="btn ghost small active" data-tab="membersTab">Members</button><button class="btn ghost small" data-tab="teamManagementTab">Team Management</button><button class="btn ghost small" data-tab="activitiesTab">Activities & photos</button>
 <button class="btn ghost small" data-tab="galleryManagementTab">Gallery Management</button>
-<button class="btn ghost small" data-tab="announcementsTab">Announcements</button><button class="btn ghost small" data-tab="customizationTab">Website customization</button><button class="btn ghost small" data-tab="reportFormatTab">Printable report format</button><button class="btn ghost small" data-tab="memberReportsTab">Member's Report</button><button class="btn ghost small" data-tab="dutyAttendanceTab">Duty Attendance</button></div>
+<button class="btn ghost small" data-tab="announcementsTab">Announcements</button>
+  <button class="btn ghost small" data-tab="featuredVideoTab">Featured Video</button>
+  <button class="btn ghost small" data-tab="customizationTab">Website customization</button><button class="btn ghost small" data-tab="reportFormatTab">Printable report format</button><button class="btn ghost small" data-tab="memberReportsTab">Member's Report</button><button class="btn ghost small" data-tab="dutyAttendanceTab">Duty Attendance</button></div>
 <div id="membersTab" class="admin-content"><div class="admin-grid"><div class="admin-box"><h3 id="memberFormTitle">Add member profile</h3><input type="hidden" id="memberEditId">
 
 <div class="field">
@@ -979,6 +981,66 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
     </div>
   </div>
 </div>
+  
+<div id="featuredVideoTab" class="admin-content hidden">
+  <div class="admin-grid">
+    <div class="admin-box">
+      <h3>Manage Featured Video</h3>
+
+      <p class="muted">
+        Upload one video to be displayed and played on the public SICC-FRT website.
+        Uploading a new video will replace the existing featured video.
+      </p>
+
+      <div class="field">
+        <label>Video title</label>
+        <input
+          type="text"
+          id="featuredVideoTitle"
+          maxlength="160"
+          placeholder="Enter video title">
+      </div>
+
+      <div class="field">
+        <label>Video description</label>
+        <textarea
+          id="featuredVideoDescription"
+          maxlength="1000"
+          placeholder="Enter a short description"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Select video (MP4)</label>
+        <input
+          type="file"
+          id="featuredVideoFile"
+          accept="video/mp4">
+      </div>
+
+      <div id="featuredVideoPreview" style="margin-top:15px;"></div>
+
+      <div class="admin-row-actions">
+        <button class="btn" id="uploadFeaturedVideoBtn" type="button">
+          Upload Featured Video
+        </button>
+
+        <button class="btn ghost" id="deleteFeaturedVideoBtn" type="button">
+          Remove Featured Video
+        </button>
+      </div>
+
+      <div class="status" id="featuredVideoStatus"></div>
+    </div>
+
+    <div class="admin-box">
+      <h3>Current Featured Video</h3>
+      <div id="adminCurrentFeaturedVideo">
+        Loading featured video...
+      </div>
+    </div>
+  </div>
+</div>
+
   <div id="activitiesTab" class="admin-content hidden"><div class="admin-grid"><div class="admin-box"><h3 id="activityFormTitle">Add activity</h3><input type="hidden" id="activityEditId"><div class="field"><label>Activity title *</label><input id="aTitle" maxlength="160"></div><div class="field"><label>Category</label><input id="aCategory" placeholder="Training, Event Response, Simulation…"></div><div class="field"><label>Date</label><input id="aDate" type="date"></div><div class="field"><label>Location</label><input id="aLocation" maxlength="160"></div><div class="field"><label>Description</label><textarea id="aDescription" maxlength="3000"></textarea></div><div class="field"><label>Cover photograph</label><input id="aCover" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Additional event photographs (select multiple)</label><input id="aPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><label class="checkline"><input id="aPublished" type="checkbox"> Publish this activity on the website</label><button class="btn" id="saveActivityBtn">Save activity</button><button class="btn ghost" id="clearActivityBtn">Clear</button><div class="status" id="activityStatus"></div></div><div class="admin-box"><h3>Activity records</h3><div id="adminActivityList" class="admin-list">Loading…</div></div></div></div>
 <div id="galleryManagementTab" class="admin-content hidden">
   <div class="admin-grid">
@@ -2096,6 +2158,185 @@ $('assignTeamMemberBtn').onclick = async () => {
 
 $('saveMemberBtn').onclick=async()=>{if(!db)return;const id=$('memberEditId').value;const name=$('mName').value.trim();if(!name){status('memberStatus','Enter the member name.');return;}status('memberStatus','Saving member…');try{let photo=null;if($('mPhoto').files[0])photo=await upload($('mPhoto').files[0],'portraits');const payload={full_name:name,position:$('mPosition').value.trim()||null,trainings:$('mTrainings').value.trim()||null,member_code:$('mCode').value.trim()||null,contact_number:$('mContact').value.trim()||null,email_address:$('mEmail').value.trim()||null,status:$('mActive').checked?'Active':'Inactive'};if(photo)payload.profile_photo_url=photo;const r=id?await db.from('members').update(payload).eq('id',id):await db.from('members').insert(payload);if(r.error)throw r.error;clearMember();status('memberStatus','Member saved.');await adminLoad();await loadPublic();}catch(e){status('memberStatus',e.message);}};
 $('saveActivityBtn').onclick=async()=>{if(!db)return;const id=$('activityEditId').value;const title=$('aTitle').value.trim();if(!title){status('activityStatus','Enter an activity title.');return;}status('activityStatus','Saving activity and uploading photos…');try{let cover=null;if($('aCover').files[0])cover=await upload($('aCover').files[0],'activities');const payload={title,category:$('aCategory').value.trim()||null,event_date:$('aDate').value||null,location:$('aLocation').value.trim()||null,description:$('aDescription').value.trim()||null,published:$('aPublished').checked};if(cover)payload.cover_image_url=cover;let result;if(id)result=await db.from('activities').update(payload).eq('id',id).select('id').single();else result=await db.from('activities').insert(payload).select('id').single();if(result.error)throw result.error;const aid=id||result.data.id;const files=[...$('aPhotos').files];for(const file of files){const url=await upload(file,'activities');const p=await db.from('activity_photos').insert({activity_id:aid,image_url:url});if(p.error)throw p.error;}clearActivity();status('activityStatus','Activity saved.');await adminLoad();await loadPublic();}catch(e){status('activityStatus',e.message);}};
+  
+// =====================================
+// FEATURED VIDEO MANAGEMENT
+// =====================================
+
+const FEATURED_VIDEO_BUCKET = 'featured-videos';
+const FEATURED_VIDEO_PATH = 'featured-video.mp4';
+
+// Load current featured video in admin dashboard
+async function loadFeaturedVideoAdmin() {
+  const result = await db
+    .from('featured_video')
+    .select('*')
+    .eq('id', 1)
+    .maybeSingle();
+
+  if (result.error) throw result.error;
+
+  const current = $('adminCurrentFeaturedVideo');
+
+  if (!result.data) {
+    current.innerHTML = '<p class="muted">No featured video uploaded yet.</p>';
+    return;
+  }
+
+  current.innerHTML = `
+    <h4>${esc(result.data.title || 'Featured Video')}</h4>
+    <video controls playsinline preload="metadata"
+      style="width:100%;max-height:300px;background:#000;border-radius:10px;"
+      src="${esc(result.data.video_url)}"></video>
+    <p class="muted">${esc(result.data.description || '')}</p>
+  `;
+}
+
+// Preview selected video before uploading
+$('featuredVideoFile').onchange = () => {
+  const file = $('featuredVideoFile').files[0];
+  const preview = $('featuredVideoPreview');
+
+  if (!file) {
+    preview.innerHTML = '';
+    return;
+  }
+
+  if (file.type !== 'video/mp4') {
+    preview.innerHTML = '<p class="status">Please select an MP4 video.</p>';
+    $('featuredVideoFile').value = '';
+    return;
+  }
+
+  const localURL = URL.createObjectURL(file);
+
+  preview.innerHTML = `
+    <p><strong>Video preview:</strong></p>
+    <video controls playsinline
+      style="width:100%;max-height:300px;background:#000;border-radius:10px;"
+      src="${localURL}"></video>
+  `;
+};
+
+// Upload or replace featured video
+$('uploadFeaturedVideoBtn').onclick = async () => {
+  if (!db) return;
+
+  const file = $('featuredVideoFile').files[0];
+  const title = $('featuredVideoTitle').value.trim() || 'Featured Video';
+  const description = $('featuredVideoDescription').value.trim();
+
+  if (!file) {
+    status('featuredVideoStatus', 'Please select an MP4 video.');
+    return;
+  }
+
+  if (file.type !== 'video/mp4') {
+    status('featuredVideoStatus', 'Only MP4 videos are accepted.');
+    return;
+  }
+
+  const button = $('uploadFeaturedVideoBtn');
+  button.disabled = true;
+
+  status('featuredVideoStatus', 'Uploading featured video...');
+
+  try {
+    const uploadResult = await db.storage
+      .from(FEATURED_VIDEO_BUCKET)
+      .upload(FEATURED_VIDEO_PATH, file, {
+        upsert: true,
+        contentType: 'video/mp4',
+        cacheControl: '0'
+      });
+
+    if (uploadResult.error) throw uploadResult.error;
+
+    const publicResult = db.storage
+      .from(FEATURED_VIDEO_BUCKET)
+      .getPublicUrl(FEATURED_VIDEO_PATH);
+
+    const videoURL = publicResult.data.publicUrl + '?v=' + Date.now();
+
+    const saveResult = await db
+      .from('featured_video')
+      .upsert({
+        id: 1,
+        title: title,
+        description: description,
+        video_url: videoURL,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: 'id'
+      });
+
+    if (saveResult.error) throw saveResult.error;
+
+    status('featuredVideoStatus', 'Featured video uploaded successfully.');
+
+    $('featuredVideoFile').value = '';
+    $('featuredVideoPreview').innerHTML = '';
+
+    await loadFeaturedVideoAdmin();
+
+  } catch (error) {
+    console.error('Featured video upload error:', error);
+    status('featuredVideoStatus', error.message || 'Video upload failed.');
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// Delete featured video
+$('deleteFeaturedVideoBtn').onclick = async () => {
+  if (!db) return;
+
+  if (!confirm('Are you sure you want to remove the featured video?')) {
+    return;
+  }
+
+  const button = $('deleteFeaturedVideoBtn');
+  button.disabled = true;
+
+  status('featuredVideoStatus', 'Removing featured video...');
+
+  try {
+    const removeResult = await db.storage
+      .from(FEATURED_VIDEO_BUCKET)
+      .remove([FEATURED_VIDEO_PATH]);
+
+    if (removeResult.error) throw removeResult.error;
+
+    const deleteResult = await db
+      .from('featured_video')
+      .delete()
+      .eq('id', 1);
+
+    if (deleteResult.error) throw deleteResult.error;
+
+    $('featuredVideoPreview').innerHTML = '';
+    $('featuredVideoFile').value = '';
+    $('featuredVideoTitle').value = '';
+    $('featuredVideoDescription').value = '';
+
+    status('featuredVideoStatus', 'Featured video removed successfully.');
+
+    await loadFeaturedVideoAdmin();
+
+  } catch (error) {
+    console.error('Featured video deletion error:', error);
+    status('featuredVideoStatus', error.message || 'Unable to remove video.');
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// Load existing video when opening the admin dashboard
+loadFeaturedVideoAdmin().catch(error => {
+  console.error('Unable to load featured video:', error);
+  status('featuredVideoStatus', error.message);
+});
+
 $('saveAnnouncementBtn').onclick=async()=>{if(!db)return;const id=$('announcementEditId').value;const title=$('nTitle').value.trim(),body=$('nBody').value.trim();if(!title||!body){status('announcementStatus','Enter both a title and announcement details.');return;}status('announcementStatus','Saving announcement…');const payload={title,body,announcement_date:$('nDate').value||new Date().toISOString().slice(0,10),published:$('nPublished').checked};const r=id?await db.from('announcements').update(payload).eq('id',id):await db.from('announcements').insert(payload);if(r.error){status('announcementStatus',r.error.message);return;}clearAnnouncement();status('announcementStatus','Announcement saved.');await adminLoad();await loadPublic();};
 
 document.querySelectorAll('.admin-tabs button').forEach(b => {
