@@ -13,10 +13,13 @@
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
+
 <style>
 :root {
   --navy:#142b49;
+  --navy-light:#1d3b60;
   --red:#a92f25;
+  --red-light:#c74430;
   --orange:#f08a3c;
   --paper:#f4f6f9;
   --white:#fff;
@@ -24,98 +27,336 @@
   --muted:#718096;
   --line:#e1e7ee;
   --green:#198754;
+  --sidebar-width:260px;
 }
-* { box-sizing:border-box; }
+
+* {
+  box-sizing:border-box;
+}
+
 body {
   margin:0;
   background:var(--paper);
   color:var(--text);
   font-family:'DM Sans',sans-serif;
 }
-header {
+
+button, input, select, textarea {
+  font:inherit;
+}
+
+button {
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s ease;
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.btn-primary {
+  background:var(--red);
+  color:white;
+}
+
+.btn-primary:hover {
+  background:var(--red-light);
+}
+
+.btn-secondary {
+  background:#e8edf3;
+  color:var(--navy);
+}
+
+.btn-danger {
+  background:#a92f25;
+  color:white;
+}
+
+.btn-success {
+  background:#e3f4ea;
+  color:#176b3b;
+}
+
+.hidden {
+  display:none !important;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.status {
+  font-size:13px;
+  margin-top:12px;
+}
+
+#loginPanel {
+  max-width:430px;
+  margin:70px auto;
+}
+
+.login-panel {
+  padding:30px;
+}
+
+.field {
+  margin:16px 0;
+}
+
+.field label {
+  display:block;
+  font-weight:700;
+  font-size:13px;
+  margin-bottom:7px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  outline:none;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color:var(--navy);
+}
+
+.command-layout {
+  min-height:100vh;
+  display:flex;
+}
+
+.sidebar {
+  width:var(--sidebar-width);
   background:var(--navy);
   color:white;
-  padding:22px 5%;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:1000;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+}
+
+.sidebar-brand {
+  padding:25px 20px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+
+.sidebar-brand h2 {
+  font-family:Manrope,sans-serif;
+  font-size:17px;
+  margin:0;
+  line-height:1.4;
+}
+
+.sidebar-brand p {
+  color:#cbd6e4;
+  font-size:11px;
+  margin:6px 0 0;
+  letter-spacing:1px;
+}
+
+.sidebar-label {
+  padding:22px 20px 9px;
+  color:#91a6bd;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+
+.sidebar-nav {
+  padding:0 11px;
+}
+
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:13px 14px;
+  margin:3px 0;
+  border-radius:8px;
+  background:transparent;
+  color:#dce5ef;
+  text-align:left;
+  font-size:13px;
+  font-weight:600;
+}
+
+.nav-item:hover {
+  background:rgba(255,255,255,.09);
+}
+
+.nav-item.active {
+  background:var(--red);
+  color:white;
+}
+
+.nav-icon {
+  width:22px;
+  text-align:center;
+  font-size:16px;
+}
+
+.sidebar-footer {
+  margin-top:auto;
+  padding:18px;
+  border-top:1px solid rgba(255,255,255,.12);
+}
+
+.sidebar-footer p {
+  margin:0 0 10px;
+  color:#dce5ef;
+  font-size:12px;
+}
+
+.sidebar-footer button {
+  width:100%;
+}
+
+.command-main {
+  margin-left:var(--sidebar-width);
+  width:calc(100% - var(--sidebar-width));
+  min-width:0;
+}
+
+.topbar {
+  background:white;
+  border-bottom:1px solid var(--line);
+  min-height:76px;
+  padding:15px 28px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.topbar h1 {
+  font-family:Manrope,sans-serif;
+  font-size:20px;
+  color:var(--navy);
+  margin:0;
+}
+
+.topbar p {
+  font-size:12px;
+  color:var(--muted);
+  margin:4px 0 0;
+}
+
+.topbar-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.command-content {
+  padding:25px 28px;
+  max-width:1600px;
+  margin:auto;
+}
+
+.page-section {
+  display:none;
+}
+
+.page-section.active {
+  display:block;
+}
+
+.page-heading {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:16px;
+  gap:15px;
   flex-wrap:wrap;
+  margin-bottom:20px;
 }
-header h1 {
-  font-family:Manrope,sans-serif;
-  font-size:21px;
+
+.page-heading h2 {
   margin:0;
+  font-family:Manrope,sans-serif;
+  font-size:23px;
+  color:var(--navy);
 }
-header p {
-  margin:5px 0 0;
-  color:#d6dfeb;
+
+.page-heading p {
+  margin:6px 0 0;
+  color:var(--muted);
   font-size:13px;
 }
-button {
-  border:0;
-  border-radius:7px;
-  padding:11px 16px;
-  font-family:inherit;
-  font-weight:700;
-  cursor:pointer;
-}
-button:disabled { opacity:.6; cursor:not-allowed; }
-.btn-primary { background:var(--red); color:white; }
-.btn-secondary { background:#e8edf3; color:var(--navy); }
-.btn-respond { background:#e3f4ea; color:#176b3b; }
-.btn-not-respond { background:#fff0df; color:#94500c; }
-main {
-  width:min(1200px,92%);
-  margin:28px auto;
-}
+
 .panel {
   background:white;
   border:1px solid var(--line);
   border-radius:12px;
   padding:20px;
   margin-bottom:20px;
+  min-width:0;
 }
-.hidden { display:none !important; }
-.muted { color:var(--muted); font-size:13px; }
-.status { font-size:13px; margin-top:12px; }
-.login-panel {
-  max-width:420px;
-  margin:55px auto;
+
+.panel h3 {
+  color:var(--navy);
+  font-family:Manrope,sans-serif;
+  margin:0 0 12px;
+  font-size:16px;
 }
-.field { margin:15px 0; }
-.field label {
-  display:block;
-  font-weight:700;
-  font-size:13px;
-  margin-bottom:6px;
-}
-.field input {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--line);
-  border-radius:7px;
-  font:inherit;
-}
+
 .metrics {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:14px;
-  margin:18px 0;
+  gap:15px;
+  margin:20px 0;
 }
+
 .metric {
   background:white;
-  padding:18px;
+  padding:20px;
   border:1px solid var(--line);
-  border-radius:10px;
+  border-radius:11px;
+  border-left:4px solid var(--navy);
 }
-.metric span { display:block; color:var(--muted); font-size:12px; }
+
+.metric span {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+}
+
 .metric strong {
   display:block;
-  font-size:27px;
+  font-family:Manrope,sans-serif;
+  font-size:28px;
   color:var(--navy);
-  margin-top:7px;
+  margin-top:8px;
 }
+
+.metric.red {
+  border-left-color:var(--red);
+}
+
+.metric.orange {
+  border-left-color:var(--orange);
+}
+
+.metric.green {
+  border-left-color:var(--green);
+}
+
 #operationalGpsMap {
   width:100%;
   height:460px;
@@ -124,135 +365,446 @@ main {
   background:#e9eef3;
   z-index:1;
 }
+
+.lists {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+
 .member-row {
   padding:14px 0;
   border-top:1px solid var(--line);
 }
-.member-row:first-child { border-top:0; }
-.member-row h4 { margin:0 0 5px; }
-.member-row .muted { margin:4px 0; }
+
+.member-row:first-child {
+  border-top:0;
+}
+
+.member-row h4 {
+  margin:0 0 5px;
+  color:var(--navy);
+}
+
+.member-row .muted {
+  margin:4px 0;
+}
+
 .member-actions {
   display:flex;
   gap:8px;
   flex-wrap:wrap;
   margin-top:9px;
 }
-.member-actions button { font-size:12px; }
-.lists {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:18px;
+
+.member-actions button {
+  font-size:12px;
 }
+
 #dashboardStatus {
   padding:12px;
   border-radius:8px;
   background:#edf2f7;
 }
-@media(max-width:750px) {
-  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .lists { grid-template-columns:1fr; }
-  #operationalGpsMap { height:360px; }
+
+.mobile-menu-btn {
+  display:none;
+  background:#e8edf3;
+  color:var(--navy);
+  font-size:18px;
+  padding:9px 12px;
 }
+
+@media(max-width:950px) {
+  :root {
+    --sidebar-width:230px;
+  }
+
+  .command-content {
+    padding:20px;
+  }
+
+  .metrics {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    transform:translateX(-100%);
+    transition:transform .25s ease;
+    width:270px;
+  }
+
+  .sidebar.open {
+    transform:translateX(0);
+  }
+
+  .command-main {
+    margin-left:0;
+    width:100%;
+  }
+
+  .mobile-menu-btn {
+    display:inline-block;
+  }
+
+  .topbar {
+    padding:13px 15px;
+  }
+
+  .topbar h1 {
+    font-size:16px;
+  }
+
+  .command-content {
+    padding:16px;
+  }
+
+  .lists {
+    grid-template-columns:1fr;
+  }
+
+  #operationalGpsMap {
+    height:360px;
+  }
+}
+
 @media(max-width:420px) {
-  .metrics { grid-template-columns:1fr 1fr; gap:8px; }
-  .metric { padding:12px; }
-  .metric strong { font-size:22px; }
+  .metrics {
+    gap:8px;
+  }
+
+  .metric {
+    padding:12px;
+  }
+
+  .metric strong {
+    font-size:22px;
+  }
+
+  .panel {
+    padding:15px;
+  }
+
+  .topbar-actions button {
+    padding:9px 10px;
+    font-size:12px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<header>
+
+<header id="loginHeader">
   <div>
     <h1>SICC — FIRST RESPONSE TEAM</h1>
     <p>INCIDENT COMMANDER DASHBOARD</p>
   </div>
-  <button id="logoutBtn" class="btn-secondary hidden">Sign Out</button>
 </header>
 
 <main>
+  <section id="loginPanel" class="panel login-panel">
+    <h2>Command Personnel Login</h2>
+    <p class="muted">Sign in using your existing SICC-FRT Member Portal account.</p>
 
-<section id="loginPanel" class="panel login-panel">
-  <h2>Command Personnel Login</h2>
-  <p class="muted">Sign in using your existing SICC-FRT Member Portal account.</p>
-
-  <div class="field">
-    <label for="loginEmail">Email Address</label>
-    <input id="loginEmail" type="email" autocomplete="username">
-  </div>
-
-  <div class="field">
-    <label for="loginPassword">Password</label>
-    <input id="loginPassword" type="password" autocomplete="current-password">
-  </div>
-
-  <button id="loginBtn" class="btn-primary" style="width:100%">Sign In</button>
-  <p id="loginStatus" class="status"></p>
-</section>
-
-<section id="dashboardPanel" class="hidden">
-
-  <div class="panel">
-    <h2>Operational Command Center</h2>
-    <p class="muted">Centralized monitoring of on-duty SICC-FRT personnel and operational response assignments.</p>
-    <div id="dashboardStatus" class="status">Initializing command center...</div>
-  </div>
-
-  <div class="metrics">
-    <div class="metric">
-      <span>Total On-Duty Members</span>
-      <strong id="monitorTotalMembers">0</strong>
+    <div class="field">
+      <label for="loginEmail">Email Address</label>
+      <input id="loginEmail" type="email" autocomplete="username">
     </div>
-    <div class="metric">
-      <span>Responding</span>
-      <strong id="monitorRespondingCount">0</strong>
-    </div>
-    <div class="metric">
-      <span>Not Responding</span>
-      <strong id="monitorNotRespondingCount">0</strong>
-    </div>
-    <div class="metric">
-      <span>With GPS Location</span>
-      <strong id="monitorLocatedCount">0</strong>
-    </div>
-  </div>
 
-  <section class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <div>
-        <h3>Live GPS Monitoring</h3>
-        <p class="muted">Locations of members with active duty sessions.</p>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password">
+    </div>
+
+    <button id="loginBtn" class="btn-primary" style="width:100%">Sign In</button>
+    <p id="loginStatus" class="status"></p>
+  </section>
+
+  <section id="dashboardPanel" class="hidden">
+    <div class="command-layout">
+
+      <aside id="commandSidebar" class="sidebar">
+        <div class="sidebar-brand">
+          <h2>SICC — FIRST RESPONSE TEAM</h2>
+          <p>INCIDENT COMMAND SYSTEM</p>
+        </div>
+
+        <div class="sidebar-label">Command Center</div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-page="overviewPage">
+            <span class="nav-icon">▦</span> Overview
+          </button>
+
+          <button class="nav-item" data-page="gpsPage">
+            <span class="nav-icon">⌖</span> Live GPS Monitoring
+          </button>
+
+          <button class="nav-item" data-page="incidentsPage">
+            <span class="nav-icon">⚠</span> Incident Management
+          </button>
+        </nav>
+
+        <div class="sidebar-label">Communications</div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item" data-page="directoryPage">
+            <span class="nav-icon">♙</span> Member Directory
+          </button>
+
+          <button class="nav-item" data-page="agencyPage">
+            <span class="nav-icon">☎</span> Inter-Agency Communication
+          </button>
+
+          <button class="nav-item" data-page="callHistoryPage">
+            <span class="nav-icon">◷</span> Call History
+          </button>
+        </nav>
+
+        <div class="sidebar-label">Administration</div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item" data-page="reportsPage">
+            <span class="nav-icon">▤</span> Reports
+          </button>
+
+          <button class="nav-item" data-page="settingsPage">
+            <span class="nav-icon">⚙</span> System Settings
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p>Authorized Command Personnel</p>
+          <button id="logoutBtn" class="btn-secondary">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="command-main">
+
+        <div class="topbar">
+          <div style="display:flex;align-items:center;gap:12px">
+            <button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
+            <div>
+              <h1 id="currentPageTitle">Operational Overview</h1>
+              <p>SICC-FRT Emergency Operations Center</p>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <span id="commandAccessLabel" class="muted">COMMAND ACCESS</span>
+            <button id="refreshBtn" class="btn-secondary">Refresh</button>
+          </div>
+        </div>
+
+        <div class="command-content">
+
+          <div id="dashboardStatus" class="status">
+            Initializing command center...
+          </div>
+
+          <!-- OVERVIEW PAGE -->
+          <section id="overviewPage" class="page-section active">
+            <div class="page-heading">
+              <div>
+                <h2>Operational Overview</h2>
+                <p>Current SICC-FRT personnel monitoring and response status.</p>
+              </div>
+            </div>
+
+            <div class="metrics">
+              <div class="metric">
+                <span>Total On-Duty Members</span>
+                <strong id="monitorTotalMembers">0</strong>
+              </div>
+
+              <div class="metric green">
+                <span>Responding</span>
+                <strong id="monitorRespondingCount">0</strong>
+              </div>
+
+              <div class="metric red">
+                <span>Not Responding</span>
+                <strong id="monitorNotRespondingCount">0</strong>
+              </div>
+
+              <div class="metric orange">
+                <span>With GPS Location</span>
+                <strong id="monitorLocatedCount">0</strong>
+              </div>
+            </div>
+
+            <section class="panel">
+              <h3>Live Campus Monitoring</h3>
+              <p class="muted">Current operational locations within and outside the SICC campus geofence.</p>
+              <div id="overviewMapPlaceholder" class="muted">
+                Open Live GPS Monitoring to view the operational map.
+              </div>
+            </section>
+
+            <section class="panel">
+              <h3>Command Center Status</h3>
+              <p class="muted">Use the navigation menu to access personnel monitoring, incident management, and communications.</p>
+            </section>
+          </section>
+
+          <!-- LIVE GPS PAGE -->
+          <section id="gpsPage" class="page-section">
+            <div class="page-heading">
+              <div>
+                <h2>Live GPS Monitoring</h2>
+                <p>Live member locations and duty response assignments.</p>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div id="operationalGpsMap"></div>
+              <p class="muted">Select a marker to view member location information.</p>
+            </section>
+
+            <div class="lists">
+              <section class="panel">
+                <h3>Responding Members</h3>
+                <div id="respondingMembersList">Loading...</div>
+              </section>
+
+              <section class="panel">
+                <h3>Other On-Duty Members</h3>
+                <div id="notRespondingMembersList">Loading...</div>
+              </section>
+            </div>
+          </section>
+
+          <!-- INCIDENT MANAGEMENT PAGE -->
+          <section id="incidentsPage" class="page-section">
+            <div class="page-heading">
+              <div>
+                <h2>Incident Management</h2>
+                <p>Incident reporting, dispatch, and response coordination.</p>
+              </div>
+            </div>
+
+            <section class="panel">
+              <h3>Incident Management System</h3>
+              <p class="muted">Incident reporting, incident records, response coordination, and operational status management will be integrated here.</p>
+              <div id="incidentManagementPlaceholder" class="status">
+                Incident Management System setup pending.
+              </div>
+            </section>
+          </section>
+
+          <!-- MEMBER DIRECTORY PAGE -->
+          <section id="directoryPage" class="page-section">
+            <div class="page-heading">
+              <div>
+                <h2>Member Directory</h2>
+                <p>Authorized directory of SICC-FRT personnel and mobile contact information.</p>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="field">
+                <label for="memberSearchInput">Search Members</label>
+                <input id="memberSearchInput" type="search" placeholder="Search by name, position, or member code">
+              </div>
+
+              <div id="memberDirectoryList">
+                <p class="muted">Member directory will load here.</p>
+              </div>
+            </section>
+          </section>
+
+          <!-- INTER-AGENCY COMMUNICATION PAGE -->
+          <section id="agencyPage" class="page-section">
+            <div class="page-heading">
+              <div>
+                <h2>Inter-Agency Communication</h2>
+                <p>Emergency coordination and communication with partner agencies.</p>
+              </div>
+            </div>
+
+            <div class="metrics">
+              <div class="metric">
+                <span>Agency</span>
+                <strong style="font-size:19px">BFP</strong>
+              </div>
+
+              <div class="metric">
+                <span>Agency</span>
+                <strong style="font-size:19px">PNP</strong>
+              </div>
+
+              <div class="metric">
+                <span>Agency</span>
+                <strong style="font-size:19px">CDRRMO</strong>
+              </div>
+            </div>
+
+            <section class="panel">
+              <h3>Agency Contact Directory</h3>
+              <p class="muted">Official agency telephone numbers must be configured before calling can be enabled.</p>
+
+              <div id="agencyDirectoryList">
+                <p class="muted">Agency contact configuration pending.</p>
+              </div>
+            </section>
+          </section>
+
+          <!-- CALL HISTORY PAGE -->
+          <section id="callHistoryPage" class="page-section">
+            <div class="page-heading">
+              <div>
+                <h2>Call History</h2>
+                <p>Records of outbound member and agency calls.</p>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div id="callHistoryList">
+                <p class="muted">Call history integration pending.</p>
+              </div>
+            </section>
+          </section>
+
+          <!-- REPORTS PAGE -->
+          <section id="reportsPage" class="page-section">
+            <div class="page-heading">
+              <div>
+                <h2>Operational Reports</h2>
+                <p>Monitoring, incident, and response documentation.</p>
+              </div>
+            </div>
+
+            <section class="panel">
+              <p class="muted">Operational reporting functions will be integrated here.</p>
+            </section>
+          </section>
+
+          <!-- SYSTEM SETTINGS PAGE -->
+          <section id="settingsPage" class="page-section">
+            <div class="page-heading">
+              <div>
+                <h2>System Settings</h2>
+                <p>Incident command dashboard configuration.</p>
+              </div>
+            </div>
+
+            <section class="panel">
+              <h3>Campus Operational Coverage</h3>
+              <p class="muted">The official SICC campus geofence is stored in Supabase.</p>
+              <p class="muted">GPS tracking remains active outside the campus boundary; the geofence only identifies whether a location is inside or outside campus.</p>
+            </section>
+          </section>
+
+        </div>
       </div>
-      <button id="refreshBtn" class="btn-secondary">Refresh Locations</button>
-    </div>
-
-    <div id="operationalGpsMap"></div>
-    <p class="muted">Select a map marker to view the member's information.</p>
-  </section>
-
-  <div class="lists">
-    <section class="panel">
-      <h3>Responding Members</h3>
-      <div id="respondingMembersList">Loading...</div>
-    </section>
-
-    <section class="panel">
-      <h3>Other On-Duty Members</h3>
-      <div id="notRespondingMembersList">Loading...</div>
-    </section>
-  </div>
-
-  <section class="panel">
-    <h3>Incident Management System</h3>
-    <p class="muted">Incident reporting, incident records, response coordination, and operational status management will be integrated here.</p>
-    <div id="incidentManagementPlaceholder" class="status">
-      Incident Management System setup pending.
     </div>
   </section>
-
-</section>
 </main>
+
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
@@ -271,13 +823,130 @@ let operationalMap = null;
 let operationalMarkers = null;
 let operationalMonitoringTimer = null;
 let monitoringRows = [];
+let memberDirectoryRows = [];
+  let callHistoryRows = [];
 
+function recordCallAttempt(name, phone, category) {
+  const record = {
+    name,
+    phone,
+    category,
+    timestamp: new Date().toISOString()
+  };
+
+  callHistoryRows.unshift(record);
+
+  renderCallHistory();
+}
+
+function renderCallHistory() {
+  const container = $('callHistoryList');
+
+  if (!container) return;
+
+  if (!callHistoryRows.length) {
+    container.innerHTML = '<p class="muted">No call activity recorded in this session.</p>';
+    return;
+  }
+
+  container.innerHTML = callHistoryRows.map(record => `
+    <div class="member-row">
+      <h4>${escapeHtml(record.name)}</h4>
+      <p class="muted">${escapeHtml(record.category)}</p>
+      <p class="muted">Number: ${escapeHtml(record.phone)}</p>
+      <p class="muted">Attempted: ${escapeHtml(new Date(record.timestamp).toLocaleString())}</p>
+    </div>
+  `).join('');
+}
+  const agencyDirectory = [
+  {
+    name: 'Bureau of Fire Protection',
+    acronym: 'BFP',
+    phone: '',
+    description: 'Fire suppression and rescue services'
+  },
+  {
+    name: 'Philippine National Police',
+    acronym: 'PNP',
+    phone: '',
+    description: 'Police assistance and public safety'
+  },
+  {
+    name: 'City Disaster Risk Reduction and Management Office',
+    acronym: 'CDRRMO',
+    phone: '',
+    description: 'Disaster response and coordination'
+  }
+];
 let campusGeofenceLayer = null;
 let campusGeofenceCoordinates = [];
 
 function say(id, message) {
   $(id).textContent = message;
 }
+
+const pageTitles = {
+  overviewPage: 'Operational Overview',
+  gpsPage: 'Live GPS Monitoring',
+  incidentsPage: 'Incident Management',
+  directoryPage: 'Member Directory',
+  agencyPage: 'Inter-Agency Communication',
+  callHistoryPage: 'Call History',
+  reportsPage: 'Operational Reports',
+  settingsPage: 'System Settings'
+};
+
+async function showDashboardPage(pageId) {
+  const target = $(pageId);
+
+  if (!target) return;
+
+  document.querySelectorAll('.page-section').forEach(page => {
+    page.classList.remove('active');
+  });
+
+  target.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.page === pageId
+    );
+  });
+
+  $('currentPageTitle').textContent =
+    pageTitles[pageId] || 'Operational Command Center';
+
+  $('commandSidebar').classList.remove('open');
+
+  if (pageId === 'gpsPage') {
+    await initializeOperationalMap();
+    await loadOperationalMonitoring();
+
+    setTimeout(() => {
+      operationalMap?.invalidateSize();
+    }, 200);
+  }
+  if (pageId === 'agencyPage') {
+  renderAgencyDirectory();
+}
+  if (pageId === 'callHistoryPage') {
+  renderCallHistory();
+}
+  if (pageId === 'directoryPage') {
+  await loadMemberDirectory();
+}
+}
+
+document.querySelectorAll('.nav-item[data-page]').forEach(button => {
+  button.addEventListener('click', () => {
+    showDashboardPage(button.dataset.page);
+  });
+});
+
+$('mobileMenuBtn').addEventListener('click', () => {
+  $('commandSidebar').classList.toggle('open');
+});
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -558,6 +1227,174 @@ function renderMemberList(containerId, members) {
   });
 }
 
+async function loadMemberDirectory() {
+  const container = $('memberDirectoryList');
+
+  container.innerHTML =
+    '<p class="muted">Loading member records...</p>';
+
+  try {
+    const { data, error } = await db
+      .from('members')
+      .select(`
+        id,
+        full_name,
+        member_code,
+        position,
+        contact_number,
+        email_address,
+        status
+      `)
+      .order('full_name', { ascending: true });
+
+    if (error) throw error;
+
+    memberDirectoryRows = data || [];
+
+    renderMemberDirectory();
+
+  } catch (error) {
+    console.error('Member directory error:', error);
+
+    container.innerHTML =
+      '<p class="muted">Unable to load member directory: ' +
+      escapeHtml(error.message) +
+      '</p>';
+  }
+}
+
+function renderMemberDirectory() {
+  const container = $('memberDirectoryList');
+
+  const search = $('memberSearchInput')
+    .value.trim().toLowerCase();
+
+  const filtered = memberDirectoryRows.filter(member => {
+    const searchable = [
+      member.full_name,
+      member.position,
+      member.member_code,
+      member.contact_number
+    ].join(' ').toLowerCase();
+
+    return searchable.includes(search);
+  });
+
+  if (!filtered.length) {
+    container.innerHTML =
+      '<p class="muted">No matching members found.</p>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(member => {
+    const phone = String(member.contact_number || '')
+      .replace(/[^\d+]/g, '');
+
+    return `
+      <div class="member-row">
+        <h4>${escapeHtml(member.full_name || 'Unnamed Member')}</h4>
+
+        <p class="muted">
+          ${escapeHtml(member.position || 'Member')}
+          · ${escapeHtml(member.member_code || 'No member code')}
+        </p>
+
+        <p class="muted">
+          Mobile: ${escapeHtml(member.contact_number || 'Not provided')}
+        </p>
+
+        <p class="muted">
+          Email: ${escapeHtml(member.email_address || 'Not provided')}
+        </p>
+
+        <p class="muted">
+          Membership Status: ${escapeHtml(member.status || 'Unknown')}
+        </p>
+
+        <div class="member-actions">
+          <button
+            class="btn-primary"
+            data-call-number="${escapeHtml(phone)}"
+            ${phone ? '' : 'disabled'}
+          >
+            Call Member
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('button[data-call-number]').forEach(button => {
+   button.addEventListener('click', () => {
+  const number = button.dataset.callNumber;
+  if (!number) return;
+
+  const member = memberDirectoryRows.find(row => {
+    return String(row.contact_number || '').replace(/[^\d+]/g, '') === number;
+  });
+
+  recordCallAttempt(
+    member?.full_name || 'FRT Member',
+    number,
+    'FRT Member'
+  );
+
+  window.location.href = 'tel:' + number;
+});
+  });
+}
+
+$('memberSearchInput').addEventListener('input', () => {
+  renderMemberDirectory();
+});
+function renderAgencyDirectory() {
+  const container = $('agencyDirectoryList');
+
+  if (!container) return;
+
+  container.innerHTML = agencyDirectory.map(agency => {
+    const phone = String(agency.phone || '').replace(/[^\d+]/g, '');
+
+    return `
+      <div class="member-row">
+        <h4>${escapeHtml(agency.name)}</h4>
+        <p class="muted">${escapeHtml(agency.acronym)}</p>
+        <p class="muted">${escapeHtml(agency.description)}</p>
+        <p class="muted">
+          Contact Number: ${phone ? escapeHtml(phone) : 'Not configured'}
+        </p>
+        <div class="member-actions">
+          <button
+            class="btn-primary"
+            data-agency-call="${escapeHtml(phone)}"
+            ${phone ? '' : 'disabled'}>
+            Call ${escapeHtml(agency.acronym)}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('button[data-agency-call]').forEach(button => {
+    button.addEventListener('click', () => {
+  const number = button.dataset.agencyCall;
+
+  if (!number) return;
+
+  const agency = agencyDirectory.find(item => {
+    return String(item.phone || '').replace(/[^\d+]/g, '') === number;
+  });
+
+  recordCallAttempt(
+    agency?.name || 'Partner Agency',
+    number,
+    'Partner Agency'
+  );
+
+  window.location.href = 'tel:' + number;
+});
+  });
+}
 async function updateResponseStatus(sessionId, status, button) {
   button.disabled = true;
 
