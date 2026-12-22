@@ -1,1 +1,556 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b49">
+<title>SICC-FRT Incident Commander Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+<style>
+:root {
+  --navy:#142b49;
+  --red:#a92f25;
+  --orange:#f08a3c;
+  --paper:#f4f6f9;
+  --white:#fff;
+  --text:#263445;
+  --muted:#718096;
+  --line:#e1e7ee;
+  --green:#198754;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--paper);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:22px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+header h1 {
+  font-family:Manrope,sans-serif;
+  font-size:21px;
+  margin:0;
+}
+header p {
+  margin:5px 0 0;
+  color:#d6dfeb;
+  font-size:13px;
+}
+button {
+  border:0;
+  border-radius:7px;
+  padding:11px 16px;
+  font-family:inherit;
+  font-weight:700;
+  cursor:pointer;
+}
+button:disabled { opacity:.6; cursor:not-allowed; }
+.btn-primary { background:var(--red); color:white; }
+.btn-secondary { background:#e8edf3; color:var(--navy); }
+.btn-respond { background:#e3f4ea; color:#176b3b; }
+.btn-not-respond { background:#fff0df; color:#94500c; }
+main {
+  width:min(1200px,92%);
+  margin:28px auto;
+}
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:20px;
+}
+.hidden { display:none !important; }
+.muted { color:var(--muted); font-size:13px; }
+.status { font-size:13px; margin-top:12px; }
+.login-panel {
+  max-width:420px;
+  margin:55px auto;
+}
+.field { margin:15px 0; }
+.field label {
+  display:block;
+  font-weight:700;
+  font-size:13px;
+  margin-bottom:6px;
+}
+.field input {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  font:inherit;
+}
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin:18px 0;
+}
+.metric {
+  background:white;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.metric span { display:block; color:var(--muted); font-size:12px; }
+.metric strong {
+  display:block;
+  font-size:27px;
+  color:var(--navy);
+  margin-top:7px;
+}
+#operationalGpsMap {
+  width:100%;
+  height:460px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:#e9eef3;
+  z-index:1;
+}
+.member-row {
+  padding:14px 0;
+  border-top:1px solid var(--line);
+}
+.member-row:first-child { border-top:0; }
+.member-row h4 { margin:0 0 5px; }
+.member-row .muted { margin:4px 0; }
+.member-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:9px;
+}
+.member-actions button { font-size:12px; }
+.lists {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+#dashboardStatus {
+  padding:12px;
+  border-radius:8px;
+  background:#edf2f7;
+}
+@media(max-width:750px) {
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .lists { grid-template-columns:1fr; }
+  #operationalGpsMap { height:360px; }
+}
+@media(max-width:420px) {
+  .metrics { grid-template-columns:1fr 1fr; gap:8px; }
+  .metric { padding:12px; }
+  .metric strong { font-size:22px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>SICC — FIRST RESPONSE TEAM</h1>
+    <p>INCIDENT COMMANDER DASHBOARD</p>
+  </div>
+  <button id="logoutBtn" class="btn-secondary hidden">Sign Out</button>
+</header>
+
+<main>
+
+<section id="loginPanel" class="panel login-panel">
+  <h2>Command Personnel Login</h2>
+  <p class="muted">Sign in using your existing SICC-FRT Member Portal account.</p>
+
+  <div class="field">
+    <label for="loginEmail">Email Address</label>
+    <input id="loginEmail" type="email" autocomplete="username">
+  </div>
+
+  <div class="field">
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password">
+  </div>
+
+  <button id="loginBtn" class="btn-primary" style="width:100%">Sign In</button>
+  <p id="loginStatus" class="status"></p>
+</section>
+
+<section id="dashboardPanel" class="hidden">
+
+  <div class="panel">
+    <h2>Operational Command Center</h2>
+    <p class="muted">Centralized monitoring of on-duty SICC-FRT personnel and operational response assignments.</p>
+    <div id="dashboardStatus" class="status">Initializing command center...</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <span>Total On-Duty Members</span>
+      <strong id="monitorTotalMembers">0</strong>
+    </div>
+    <div class="metric">
+      <span>Responding</span>
+      <strong id="monitorRespondingCount">0</strong>
+    </div>
+    <div class="metric">
+      <span>Not Responding</span>
+      <strong id="monitorNotRespondingCount">0</strong>
+    </div>
+    <div class="metric">
+      <span>With GPS Location</span>
+      <strong id="monitorLocatedCount">0</strong>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3>Live GPS Monitoring</h3>
+        <p class="muted">Locations of members with active duty sessions.</p>
+      </div>
+      <button id="refreshBtn" class="btn-secondary">Refresh Locations</button>
+    </div>
+
+    <div id="operationalGpsMap"></div>
+    <p class="muted">Select a map marker to view the member's information.</p>
+  </section>
+
+  <div class="lists">
+    <section class="panel">
+      <h3>Responding Members</h3>
+      <div id="respondingMembersList">Loading...</div>
+    </section>
+
+    <section class="panel">
+      <h3>Other On-Duty Members</h3>
+      <div id="notRespondingMembersList">Loading...</div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h3>Incident Management System</h3>
+    <p class="muted">Incident reporting, incident records, response coordination, and operational status management will be integrated here.</p>
+    <div id="incidentManagementPlaceholder" class="status">
+      Incident Management System setup pending.
+    </div>
+  </section>
+
+</section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://vvtkkvhcevzxibvedhdr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_kY4N6Zyeb56m3kX6VcBnpQ_Y1eG3SpH';
+
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let operationalMap = null;
+let operationalMarkers = null;
+let operationalMonitoringTimer = null;
+let monitoringRows = [];
+
+function say(id, message) {
+  $(id).textContent = message;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
+
+async function isCommandUser() {
+  const { data, error } = await db.rpc('is_frt_command_user');
+
+  if (error) {
+    console.error(error);
+    throw error;
+  }
+
+  return data === true;
+}
+
+async function enter(user) {
+  currentUser = user;
+
+  try {
+    say('loginStatus', 'Checking command authorization...');
+
+    const authorized = await isCommandUser();
+
+    if (!authorized) {
+      await db.auth.signOut();
+      currentUser = null;
+      say('loginStatus', 'Access denied. This dashboard is restricted to authorized command personnel.');
+      return;
+    }
+
+    $('loginPanel').classList.add('hidden');
+    $('dashboardPanel').classList.remove('hidden');
+    $('logoutBtn').classList.remove('hidden');
+
+    say('dashboardStatus', 'Authorized command access granted.');
+    await initializeOperationalMap();
+    await loadOperationalMonitoring();
+
+    operationalMonitoringTimer = setInterval(
+      loadOperationalMonitoring,
+      10000
+    );
+
+  } catch (error) {
+    console.error('Dashboard authorization error:', error);
+    say('loginStatus', 'Unable to verify command access: ' + error.message);
+  }
+}
+
+$('loginBtn').addEventListener('click', async () => {
+  const button = $('loginBtn');
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+
+  if (!email || !password) {
+    say('loginStatus', 'Please enter your email address and password.');
+    return;
+  }
+
+  button.disabled = true;
+  say('loginStatus', 'Signing in...');
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await enter(data.user);
+
+  } catch (error) {
+    console.error(error);
+    say('loginStatus', 'Sign-in failed: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function initializeOperationalMap() {
+  if (!window.L) {
+    throw new Error('The map library did not load. Check your internet connection.');
+  }
+
+  if (operationalMap) return;
+
+  operationalMap = L.map('operationalGpsMap').setView([6.95, 125.75], 11);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19,
+    attribution:'&copy; OpenStreetMap contributors'
+  }).addTo(operationalMap);
+
+  operationalMarkers = L.layerGroup().addTo(operationalMap);
+
+  setTimeout(() => operationalMap?.invalidateSize(), 300);
+}
+
+async function loadOperationalMonitoring() {
+  if (!currentUser || !operationalMap) return;
+
+  try {
+    const { data, error } = await db.rpc('get_operational_duty_monitoring');
+
+    if (error) throw error;
+
+    monitoringRows = data || [];
+    renderOperationalMonitoring();
+
+    say('dashboardStatus', 'Monitoring updated: ' + new Date().toLocaleTimeString());
+
+  } catch (error) {
+    console.error('Monitoring error:', error);
+    say('dashboardStatus', 'Unable to load operational monitoring: ' + error.message);
+  }
+}
+
+function renderOperationalMonitoring() {
+  const rows = monitoringRows;
+
+  const responding = rows.filter(x => x.response_status === 'responding');
+  const notResponding = rows.filter(x => x.response_status !== 'responding');
+  const located = rows.filter(x =>
+    x.latest_latitude != null && x.latest_longitude != null
+  );
+
+  $('monitorTotalMembers').textContent = rows.length;
+  $('monitorRespondingCount').textContent = responding.length;
+  $('monitorNotRespondingCount').textContent = notResponding.length;
+  $('monitorLocatedCount').textContent = located.length;
+
+  operationalMarkers.clearLayers();
+
+  located.forEach(member => {
+    const isResponding = member.response_status === 'responding';
+
+    const marker = L.circleMarker([
+      Number(member.latest_latitude),
+      Number(member.latest_longitude)
+    ], {
+      radius:9,
+      color:isResponding ? '#198754' : '#a92f25',
+      fillColor:isResponding ? '#198754' : '#a92f25',
+      fillOpacity:0.85
+    });
+
+    marker.bindPopup(
+      '<strong>' + escapeHtml(member.member_name) + '</strong><br>' +
+      escapeHtml(member.member_position || 'Member') + '<br>' +
+      'Status: ' + (isResponding ? 'Responding' : 'Not Responding') +
+      '<br>Last location: ' +
+      (member.location_at ? new Date(member.location_at).toLocaleString() : 'Unavailable')
+    );
+
+    marker.addTo(operationalMarkers);
+  });
+
+  renderMemberList('respondingMembersList', responding);
+  renderMemberList('notRespondingMembersList', notResponding);
+
+  if (located.length > 0 && operationalMap) {
+    const bounds = L.latLngBounds(
+      located.map(x => [
+        Number(x.latest_latitude),
+        Number(x.latest_longitude)
+      ])
+    );
+
+    operationalMap.fitBounds(bounds, { padding:[30,30], maxZoom:16 });
+  }
+}
+
+function renderMemberList(containerId, members) {
+  const container = $(containerId);
+
+  if (!members.length) {
+    container.innerHTML = '<p class="muted">No members in this category.</p>';
+    return;
+  }
+
+  container.innerHTML = members.map(member => {
+    const responding = member.response_status === 'responding';
+
+    return `
+      <div class="member-row">
+        <h4>${escapeHtml(member.member_name || 'Unknown member')}</h4>
+        <p class="muted">${escapeHtml(member.member_position || 'Member')} · ${escapeHtml(member.member_code || '')}</p>
+        <p class="muted">Duty: ${escapeHtml(member.session_period || 'N/A')} · Started: ${member.started_at ? new Date(member.started_at).toLocaleString() : 'N/A'}</p>
+        <p class="muted">GPS: ${member.latest_latitude != null && member.latest_longitude != null ? 'Available' : 'No location received'}</p>
+        <div class="member-actions">
+          ${responding
+            ? `<button class="btn-not-respond" data-session="${escapeHtml(member.session_id)}" data-status="not_responding">Mark Not Responding</button>`
+            : `<button class="btn-respond" data-session="${escapeHtml(member.session_id)}" data-status="responding">Assign as Responding</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('button[data-session]').forEach(button => {
+    button.addEventListener('click', async () => {
+      await updateResponseStatus(
+        button.dataset.session,
+        button.dataset.status,
+        button
+      );
+    });
+  });
+}
+
+async function updateResponseStatus(sessionId, status, button) {
+  button.disabled = true;
+
+  try {
+    const { data, error } = await db.rpc('set_duty_gps_response_status', {
+      p_session_id:sessionId,
+      p_assignment_status:status
+    });
+
+    if (error) throw error;
+
+    await loadOperationalMonitoring();
+
+  } catch (error) {
+    console.error(error);
+    alert('Unable to update response assignment: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('refreshBtn').addEventListener('click', loadOperationalMonitoring);
+
+$('logoutBtn').addEventListener('click', async () => {
+  if (operationalMonitoringTimer) {
+    clearInterval(operationalMonitoringTimer);
+    operationalMonitoringTimer = null;
+  }
+
+  if (operationalMap) {
+    operationalMap.remove();
+    operationalMap = null;
+    operationalMarkers = null;
+  }
+
+  await db.auth.signOut();
+
+  currentUser = null;
+  monitoringRows = [];
+
+  $('dashboardPanel').classList.add('hidden');
+  $('logoutBtn').classList.add('hidden');
+  $('loginPanel').classList.remove('hidden');
+  $('loginPassword').value = '';
+  say('loginStatus', 'You have signed out.');
+});
+
+db.auth.getSession().then(async ({ data, error }) => {
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  if (data.session?.user) {
+    await enter(data.session.user);
+  }
+});
+</script>
+
+</body>
+</html>
