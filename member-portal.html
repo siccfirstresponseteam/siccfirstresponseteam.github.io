@@ -116,41 +116,55 @@
     Loading billing records...
   </div>
 </div>
-  <section id="dutyTab" class="tabContent hidden">
-  <h3>Duty Attendance</h3>
 
-  <label for="dutyDate">Duty Date</label>
-  <input type="date" id="dutyDate">
+<section id="dutyTab" class="tabContent hidden">
+  <h3>Duty Attendance & GPS Tracking</h3>
 
-  <h4>Morning Duty (AM)</h4>
-  <label for="amTimeIn">Time In</label>
-  <input type="time" id="amTimeIn">
+  <p class="muted">
+    GPS tracking starts when you record Time In and stops when you record
+    Time Out. Location permissions must be enabled.
+  </p>
 
-  <label for="amTimeOut">Time Out</label>
-  <input type="time" id="amTimeOut">
+  <div class="notice">
+    Use the separate AM and PM controls. Do not submit attendance through
+    the previous combined attendance form.
+  </div>
 
-  <h4>Afternoon Duty (PM)</h4>
-  <label for="pmTimeIn">Time In</label>
-  <input type="time" id="pmTimeIn">
+  <div class="panel">
+    <h3>Morning Duty (AM)</h3>
+    <button class="btn" id="amGpsStart" type="button">AM Time In</button>
+    <button class="btn secondary" id="amGpsStop" type="button">AM Time Out</button>
+    <p class="status" id="amGpsStatus">Not started.</p>
+  </div>
 
-  <label for="pmTimeOut">Time Out</label>
-  <input type="time" id="pmTimeOut">
+  <div class="panel">
+    <h3>Afternoon Duty (PM)</h3>
+    <button class="btn" id="pmGpsStart" type="button">PM Time In</button>
+    <button class="btn secondary" id="pmGpsStop" type="button">PM Time Out</button>
+    <p class="status" id="pmGpsStatus">Not started.</p>
+  </div>
 
-  <h4>Proof of Duty</h4>
-  <input type="file" id="dutyProofPhoto"
-         accept="image/jpeg,image/png,image/webp">
+  <div class="panel">
+    <h3>GPS Location Status</h3>
+    <p id="gpsStatus" class="status">GPS tracking is not active.</p>
+    <p id="gpsCoordinates" class="muted">No location submitted.</p>
+  </div>
 
-  <p>JPG, PNG, or WebP. Maximum size: 5 MB.</p>
-
-  <button class="btn" id="submitDutyAttendance" type="button">
-    Submit Duty Attendance
-  </button>
-
-  <div id="dutyStatus" class="status"></div>
+  <div class="panel">
+    <h3>Proof of Duty</h3>
+    <input type="file" id="dutyProofPhoto"
+      accept="image/jpeg,image/png,image/webp">
+    <p class="muted">JPG, PNG, or WebP. Maximum size: 5 MB.</p>
+    <button class="btn" id="uploadDutyProof" type="button">
+      Upload Proof Photo
+    </button>
+    <div id="dutyStatus" class="status"></div>
+  </div>
 
   <h3>My Duty Records</h3>
   <div id="myDutyRecords">Loading duty records...</div>
 </section>
+
 <section id="managerPanel" class="hidden" style="margin-top:26px">
  <div id="reportManager" class="hidden"><h3>Organization report review</h3><div id="allReports" class="muted">Loading reports…</div></div>
 
@@ -368,7 +382,7 @@ if (p.data.photo_path) {
   await loadMyBilling();
  return true;
 }
-  async function enter(user) {
+async function enter(user) {
   currentUser = user;
 
   $('authPanel').classList.add('hidden');
@@ -377,6 +391,7 @@ if (p.data.photo_path) {
   if (await refresh()) {
     await loadManager();
     await loadMyDutyRecords();
+    await recoverActiveDutySessions();
   }
 }
 
@@ -695,18 +710,318 @@ if (updateError) {
     button.disabled = false;
   }
 };
-  // Set today's date by default
-$('dutyDate').value = new Date().toISOString().slice(0, 10);
 
-// Submit duty attendance
-$('submitDutyAttendance').onclick = async () => {
-  const button = $('submitDutyAttendance');
+// ==========================================
 
-  const dutyDate = $('dutyDate').value;
-  const amIn = $('amTimeIn').value || null;
-  const amOut = $('amTimeOut').value || null;
-  const pmIn = $('pmTimeIn').value || null;
-  const pmOut = $('pmTimeOut').value || null;
+const gpsWatches = {
+  AM: null,
+  PM: null
+};
+
+const gpsSessions = {
+  AM: null,
+  PM: null
+};
+
+const gpsLastSubmittedAt = {
+  AM: 0,
+  PM: 0
+};
+
+const gpsSubmitting = {
+  AM: false,
+  PM: false
+};
+
+function setGpsStatus(message) {
+  $('gpsStatus').textContent = message;
+}
+
+function setPeriodStatus(period, message) {
+  $(period.toLowerCase() + 'GpsStatus').textContent = message;
+}
+
+function updateGpsCoordinates(position) {
+  const lat = position.coords.latitude;
+  const lng = position.coords.longitude;
+  const accuracy = position.coords.accuracy;
+
+  $('gpsCoordinates').textContent =
+    'Latitude: ' + lat.toFixed(6) +
+    ' | Longitude: ' + lng.toFixed(6) +
+    ' | Accuracy: ' + Math.round(accuracy) + ' meters';
+}
+
+function getCurrentPosition() {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      reject,
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 20000
+      }
+    );
+  });
+}
+
+function startLocationWatch(period, sessionId) {
+  gpsSessions[period] = sessionId;
+
+  gpsWatches[period] = navigator.geolocation.watchPosition(
+    async (position) => {
+      updateGpsCoordinates(position);
+
+      // Prevent excessive submissions.
+      const now = Date.now();
+
+      if (now - gpsLastSubmittedAt[period] < 15000) {
+        return;
+      }
+
+      // Prevent overlapping requests.
+      if (gpsSubmitting[period]) {
+        return;
+      }
+
+      gpsSubmitting[period] = true;
+      gpsLastSubmittedAt[period] = now;
+
+      try {
+        const { error } = await db.rpc('submit_duty_gps_location', {
+          p_session_id: sessionId,
+          p_latitude: position.coords.latitude,
+          p_longitude: position.coords.longitude,
+          p_accuracy: position.coords.accuracy
+        });
+
+        if (error) throw error;
+
+        setGpsStatus(
+          period + ' GPS tracking is active. Last location submitted successfully.'
+        );
+
+      } catch (error) {
+        console.error('GPS submission error:', error);
+        setGpsStatus('GPS submission failed: ' + error.message);
+
+      } finally {
+        gpsSubmitting[period] = false;
+      }
+    },
+
+    (error) => {
+      console.error('GPS location error:', error);
+
+      setGpsStatus(
+        'GPS error: ' + error.message +
+        '. Check your device location settings and browser permission.'
+      );
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 20000
+    }
+  );
+
+  setGpsStatus(period + ' GPS tracking is active. Waiting for location...');
+}
+async function recoverActiveDutySessions() {
+  if (!currentUser) return;
+
+  try {
+    const { data: sessions, error } = await db
+      .from('duty_gps_sessions')
+      .select('id, session_period')
+      .eq('member_user_id', currentUser.id)
+      .eq('session_status', 'active');
+
+    if (error) throw error;
+
+    if (!sessions || sessions.length === 0) {
+      setGpsStatus('No active duty GPS session.');
+      return;
+    }
+
+    for (const session of sessions) {
+      const period = session.session_period;
+
+      if (!['AM', 'PM'].includes(period)) continue;
+
+      gpsSessions[period] = session.id;
+
+      if (gpsWatches[period] !== null) {
+        navigator.geolocation.clearWatch(gpsWatches[period]);
+        gpsWatches[period] = null;
+      }
+
+      setPeriodStatus(
+        period,
+        'Active duty session found. Restoring GPS tracking...'
+      );
+
+      if (!navigator.geolocation || !window.isSecureContext) {
+        setPeriodStatus(
+          period,
+          'Duty session remains active, but GPS cannot resume in this browser.'
+        );
+        continue;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          if (gpsSessions[period] === session.id) {
+            startLocationWatch(period, session.id);
+            setPeriodStatus(
+              period,
+              period + ' duty session recovered. GPS tracking resumed.'
+            );
+          }
+        },
+        (gpsError) => {
+          console.error('GPS recovery error:', gpsError);
+          setPeriodStatus(
+            period,
+            'Duty session is active. Allow location access to resume GPS tracking.'
+          );
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 20000
+        }
+      );
+    }
+
+  } catch (error) {
+    console.error('Active duty session recovery error:', error);
+    setGpsStatus('Unable to recover active GPS sessions: ' + error.message);
+  }
+}
+async function startDutySession(period) {
+  const button = $(period.toLowerCase() + 'GpsStart');
+
+  if (!currentUser) {
+    setPeriodStatus(period, 'Please sign in again.');
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    setPeriodStatus(period, 'This browser does not support GPS.');
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    setPeriodStatus(period, 'GPS requires HTTPS.');
+    return;
+  }
+
+  if (gpsSessions[period]) {
+    setPeriodStatus(period, period + ' duty is already active.');
+    return;
+  }
+
+  button.disabled = true;
+  setPeriodStatus(period, 'Checking GPS permission and location...');
+
+  try {
+    // Obtain a valid location before creating the duty session.
+    await getCurrentPosition();
+
+    setPeriodStatus(period, 'GPS permission confirmed. Recording Time In...');
+
+    const { data: sessionId, error } = await db.rpc(
+      'start_duty_gps',
+      { p_period: period }
+    );
+
+    if (error) throw error;
+
+    if (!sessionId) {
+      throw new Error('Supabase did not return a GPS session ID.');
+    }
+
+    gpsLastSubmittedAt[period] = 0;
+
+    startLocationWatch(period, sessionId);
+
+    setPeriodStatus(
+      period,
+      period + ' Time In recorded. GPS tracking started.'
+    );
+
+    await loadMyDutyRecords();
+
+  } catch (error) {
+    console.error(period + ' duty start error:', error);
+
+    setPeriodStatus(
+      period + ' Time In failed: ' + error.message
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+
+async function stopDutySession(period) {
+  const button = $(period.toLowerCase() + 'GpsStop');
+
+  if (!currentUser) {
+    setPeriodStatus(period, 'Please sign in again.');
+    return;
+  }
+
+  button.disabled = true;
+  setPeriodStatus(period, 'Stopping duty session...');
+
+  try {
+    const { data, error } = await db.rpc(
+      'stop_duty_gps',
+      { p_period: period }
+    );
+
+    if (error) throw error;
+
+    if (gpsWatches[period] !== null) {
+      navigator.geolocation.clearWatch(gpsWatches[period]);
+      gpsWatches[period] = null;
+    }
+
+    gpsSessions[period] = null;
+
+    setPeriodStatus(period, period + ' Time Out recorded. GPS tracking stopped.');
+    setGpsStatus(period + ' GPS session has ended.');
+
+    await loadMyDutyRecords();
+
+  } catch (error) {
+    console.error(period + ' duty stop error:', error);
+    setPeriodStatus(period + ' Time Out failed: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// AM controls
+$('amGpsStart').onclick = () => startDutySession('AM');
+$('amGpsStop').onclick = () => stopDutySession('AM');
+
+// PM controls
+$('pmGpsStart').onclick = () => startDutySession('PM');
+$('pmGpsStop').onclick = () => stopDutySession('PM');
+
+
+// ==========================================
+// DUTY PROOF PHOTO UPLOAD
+// ==========================================
+
+$('uploadDutyProof').onclick = async () => {
+  const button = $('uploadDutyProof');
   const file = $('dutyProofPhoto').files[0];
 
   if (!currentUser) {
@@ -714,86 +1029,115 @@ $('submitDutyAttendance').onclick = async () => {
     return;
   }
 
-  if (!dutyDate) {
-    say('dutyStatus', 'Please select a duty date.');
+  if (!file) {
+    say('dutyStatus', 'Please select a proof photo.');
     return;
   }
 
-  if (!amIn && !amOut && !pmIn && !pmOut) {
-    say('dutyStatus', 'Enter at least one duty time.');
-    return;
-  }
-
-  if ((amIn && !amOut) || (!amIn && amOut) ||
-      (pmIn && !pmOut) || (!pmIn && pmOut)) {
-    say('dutyStatus', 'Please provide both Time In and Time Out for each duty period.');
-    return;
-  }
-
-  if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     say('dutyStatus', 'Only JPG, PNG, and WebP photos are allowed.');
     return;
   }
 
-  if (file && file.size > 5 * 1024 * 1024) {
+  if (file.size > 5 * 1024 * 1024) {
     say('dutyStatus', 'Photo must not exceed 5 MB.');
     return;
   }
 
   button.disabled = true;
-  say('dutyStatus', 'Saving duty attendance...');
+  say('dutyStatus', 'Uploading proof photo...');
 
   try {
-    let proofPath = null;
+    const dateParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Manila',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
 
-    if (file) {
-      const extension = file.type === 'image/jpeg' ? 'jpg' :
-                        file.type === 'image/png' ? 'png' : 'webp';
+    const dateValues = {};
+    dateParts.forEach(part => {
+      dateValues[part.type] = part.value;
+    });
 
-      proofPath = currentUser.id + '/' + dutyDate + '-' +
-                  Date.now() + '.' + extension;
+    const dutyDate =
+      dateValues.year + '-' +
+      dateValues.month + '-' +
+      dateValues.day;
 
-      const { error: uploadError } = await db.storage
-        .from('duty-proofs')
-        .upload(proofPath, file, {
-          contentType: file.type,
-          upsert: false
-        });
+    const extension =
+      file.type === 'image/jpeg' ? 'jpg' :
+      file.type === 'image/png' ? 'png' : 'webp';
 
-      if (uploadError) throw uploadError;
-    }
+  // Check whether today's attendance record exists first.
+const { data: existingAttendance, error: checkError } = await db
+  .from('duty_attendance')
+  .select('id')
+  .eq('member_user_id', currentUser.id)
+  .eq('duty_date', dutyDate)
+  .maybeSingle();
 
-    const { error } = await db
-      .from('duty_attendance')
-      .insert({
-        member_user_id: currentUser.id,
-        duty_date: dutyDate,
-        am_time_in: amIn,
-        am_time_out: amOut,
-        pm_time_in: pmIn,
-        pm_time_out: pmOut,
-        proof_photo_path: proofPath
-      });
+if (checkError) throw checkError;
 
-    if (error) throw error;
+if (!existingAttendance) {
+  throw new Error(
+    'No attendance record was found for today. Record Time In first.'
+  );
+}
 
-    say('dutyStatus', 'Duty attendance submitted successfully.');
+const proofPath =
+  currentUser.id + '/' + dutyDate + '-' +
+  Date.now() + '.' + extension;
 
-    $('amTimeIn').value = '';
-    $('amTimeOut').value = '';
-    $('pmTimeIn').value = '';
-    $('pmTimeOut').value = '';
+// Upload the photo only after confirming attendance exists.
+const { error: uploadError } = await db.storage
+  .from('duty-proofs')
+  .upload(proofPath, file, {
+    contentType: file.type,
+    upsert: false
+  });
+
+if (uploadError) throw uploadError;
+
+// Link the uploaded photo to the attendance record.
+const { data: attendance, error: updateError } = await db
+  .from('duty_attendance')
+  .update({
+    proof_photo_path: proofPath
+  })
+  .eq('id', existingAttendance.id)
+  .eq('member_user_id', currentUser.id)
+  .select('id')
+  .maybeSingle();
+
+// Remove the uploaded photo if linking it to attendance fails.
+if (updateError || !attendance) {
+  const { error: cleanupError } = await db.storage
+    .from('duty-proofs')
+    .remove([proofPath]);
+
+  if (cleanupError) {
+    console.error('Proof photo cleanup error:', cleanupError);
+  }
+
+  if (updateError) throw updateError;
+
+  throw new Error('Unable to attach the proof photo to your attendance record.');
+}
     $('dutyProofPhoto').value = '';
+
+    say('dutyStatus', 'Proof photo uploaded successfully.');
 
     await loadMyDutyRecords();
 
   } catch (error) {
-    console.error('Duty attendance error:', error);
-    say('dutyStatus', 'Submission failed: ' + error.message);
+    console.error('Duty proof upload error:', error);
+    say('dutyStatus', 'Upload failed: ' + error.message);
   } finally {
     button.disabled = false;
   }
 };
+
 
 // Load member's duty records
 async function loadMyDutyRecords() {
