@@ -955,7 +955,12 @@ async function enter(user) {
     if (!authorized) {
       await db.auth.signOut();
       currentUser = null;
-      say('loginStatus', 'Access denied. This dashboard is restricted to authorized command personnel.');
+
+      say(
+        'loginStatus',
+        'Access denied. This dashboard is restricted to authorized command personnel.'
+      );
+
       return;
     }
 
@@ -964,17 +969,38 @@ async function enter(user) {
     $('logoutBtn').classList.remove('hidden');
 
     say('dashboardStatus', 'Authorized command access granted.');
-    await initializeOperationalMap();
-    await loadOperationalMonitoring();
+
+    // Open the unified Incident Command Center.
+    await showDashboardPage('overviewPage');
+
+    // Load member directory.
+    await loadMemberDirectory();
+
+    // Load partner agency contacts.
+    renderAgencyDirectory();
+
+    // Refresh GPS monitoring every 10 seconds.
+    if (operationalMonitoringTimer) {
+      clearInterval(operationalMonitoringTimer);
+    }
 
     operationalMonitoringTimer = setInterval(
       loadOperationalMonitoring,
       10000
     );
 
+    // Ensure the map displays correctly.
+    setTimeout(() => {
+      operationalMap?.invalidateSize();
+    }, 300);
+
   } catch (error) {
     console.error('Dashboard authorization error:', error);
-    say('loginStatus', 'Unable to verify command access: ' + error.message);
+
+    say(
+      'loginStatus',
+      'Unable to verify command access: ' + error.message
+    );
   }
 }
 
@@ -1391,7 +1417,29 @@ async function updateResponseStatus(sessionId, status, button) {
   }
 }
 
-$('refreshBtn').addEventListener('click', loadOperationalMonitoring);
+$('refreshBtn').addEventListener('click', async () => {
+  if (!currentUser) return;
+
+  try {
+    say('dashboardStatus', 'Refreshing Incident Command Center...');
+
+    await initializeOperationalMap();
+    await loadOperationalMonitoring();
+    await loadMemberDirectory();
+
+    renderAgencyDirectory();
+
+    setTimeout(() => {
+      operationalMap?.invalidateSize();
+    }, 200);
+
+    say('dashboardStatus', 'Incident Command Center refreshed successfully.');
+
+  } catch (error) {
+    console.error('Command center refresh error:', error);
+    say('dashboardStatus', 'Refresh failed: ' + error.message);
+  }
+});
 
 $('logoutBtn').addEventListener('click', async () => {
   if (operationalMonitoringTimer) {
