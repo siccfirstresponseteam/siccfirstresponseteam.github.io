@@ -778,10 +778,10 @@ async function loadOperationalMonitoring() {
   }
 }
 
+
 async function loadManager() {
   const managerPanel = $('managerPanel');
   const reportManager = $('reportManager');
-  const monitoringPanel = $('operationalMonitoringPanel');
 
   if (!managerPanel) return;
 
@@ -790,88 +790,67 @@ async function loadManager() {
     'is_sicc_frt_admin'
   );
 
-  if (!adminError && isAdmin === true) {
-    managerPanel.classList.remove('hidden');
+  if (adminError || isAdmin !== true) return;
 
-    if (reportManager) {
-      reportManager.classList.remove('hidden');
+  managerPanel.classList.remove('hidden');
 
-      const { data, error } = await db
+  if (!reportManager) return;
+
+  reportManager.classList.remove('hidden');
+
+  const { data, error } = await db
+    .from('member_reports')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  $('allReports').innerHTML = error
+    ? esc(error.message)
+    : (data.length
+      ? data.map(x => `
+        <div class="row">
+          <div>
+            <strong>${esc(x.title)}</strong><br>
+            <span class="muted">
+              ${esc(x.report_type)} ·
+              ${esc(x.created_at.slice(0, 10))} ·
+              ${esc(x.details)}
+            </span>
+          </div>
+          <div>
+            <span class="pill">${esc(x.status)}</span><br>
+            <button class="btn secondary" data-print-admin="${esc(x.id)}">Print</button>
+            <button class="btn secondary" data-report="${esc(x.id)}">Mark resolved</button>
+          </div>
+        </div>
+      `).join('')
+      : 'No reports submitted.');
+
+  $('allReports').querySelectorAll('[data-print-admin]').forEach(button => {
+    button.onclick = () => {
+      const item = data.find(
+        x => String(x.id) === button.dataset.printAdmin
+      );
+
+      if (item) printIncidentReport(item);
+    };
+  });
+
+  $('allReports').querySelectorAll('[data-report]').forEach(button => {
+    button.onclick = async () => {
+      const { error } = await db
         .from('member_reports')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .update({ status: 'Resolved' })
+        .eq('id', button.dataset.report);
 
-      $('allReports').innerHTML = error
-        ? esc(error.message)
-        : (data.length
-          ? data.map(x => `
-            <div class="row">
-              <div>
-                <strong>${esc(x.title)}</strong><br>
-                <span class="muted">
-                  ${esc(x.report_type)} ·
-                  ${esc(x.created_at.slice(0, 10))} ·
-                  ${esc(x.details)}
-                </span>
-              </div>
-              <div>
-                <span class="pill">${esc(x.status)}</span><br>
-                <button class="btn secondary" data-print-admin="${esc(x.id)}">Print</button>
-                <button class="btn secondary" data-report="${esc(x.id)}">Mark resolved</button>
-              </div>
-            </div>
-          `).join('')
-          : 'No reports submitted.');
-
-      $('allReports').querySelectorAll('[data-print-admin]').forEach(button => {
-        button.onclick = () => {
-          const item = data.find(
-            x => String(x.id) === button.dataset.printAdmin
-          );
-
-          if (item) printIncidentReport(item);
-        };
-      });
-
-      $('allReports').querySelectorAll('[data-report]').forEach(button => {
-        button.onclick = async () => {
-          const { error } = await db
-            .from('member_reports')
-            .update({ status: 'Resolved' })
-            .eq('id', button.dataset.report);
-
-          if (error) {
-            alert(error.message);
-          } else {
-            await loadManager();
-          }
-        };
-      });
-    }
-  }
-
-  // Verify Incident Commander / command access separately.
-  const { data: isCommandUser, error: commandError } = await db.rpc(
-    'is_frt_command_user'
-  );
-
-  if (!commandError && isCommandUser === true) {
-    managerPanel.classList.remove('hidden');
-    monitoringPanel.classList.remove('hidden');
-
-    initializeOperationalMap();
-    await loadOperationalMonitoring();
-
-    if (operationalMonitoringTimer) {
-      clearInterval(operationalMonitoringTimer);
-    }
-
-    operationalMonitoringTimer = setInterval(
-      loadOperationalMonitoring,
-      10000
-    );
-  }
+      if (error) {
+        alert(error.message);
+      } else {
+        await loadManager();
+      }
+    };
+  });
 }
+
 
 // Manual refresh button.
 $('refreshOperationalMonitoring').onclick = () => {
