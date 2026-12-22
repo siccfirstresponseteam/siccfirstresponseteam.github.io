@@ -535,42 +535,37 @@ button:disabled {
 
         <div class="sidebar-label">Command Center</div>
 
-        <nav class="sidebar-nav">
-          <button class="nav-item active" data-page="overviewPage">
-            <span class="nav-icon">▦</span> Overview
-          </button>
+      <div class="sidebar-label">Operations</div>
 
-          <button class="nav-item" data-page="gpsPage">
-            <span class="nav-icon">⌖</span> Live GPS Monitoring
-          </button>
+<nav class="sidebar-nav">
+  <button class="nav-item active" data-page="overviewPage">
+    <span class="nav-icon">▦</span> Incident Command Center
+  </button>
 
-          <button class="nav-item" data-page="incidentsPage">
-            <span class="nav-icon">⚠</span> Incident Management
-          </button>
-        </nav>
+  <button class="nav-item" data-page="incidentsPage">
+    <span class="nav-icon">⚠</span> Incident Management
+  </button>
+</nav>
 
-        <div class="sidebar-label">Communications</div>
+<div class="sidebar-label">Communications</div>
 
-       <button class="nav-item" data-page="communicationsPage">
-  Communications
-</button>
+<nav class="sidebar-nav">
+  <button class="nav-item" data-page="callHistoryPage">
+    <span class="nav-icon">◷</span> Call History
+  </button>
+</nav>
 
-          <button class="nav-item" data-page="callHistoryPage">
-            <span class="nav-icon">◷</span> Call History
-          </button>
-        </nav>
+<div class="sidebar-label">Administration</div>
 
-        <div class="sidebar-label">Administration</div>
+<nav class="sidebar-nav">
+  <button class="nav-item" data-page="reportsPage">
+    <span class="nav-icon">▤</span> Reports
+  </button>
 
-        <nav class="sidebar-nav">
-          <button class="nav-item" data-page="reportsPage">
-            <span class="nav-icon">▤</span> Reports
-          </button>
-
-          <button class="nav-item" data-page="settingsPage">
-            <span class="nav-icon">⚙</span> System Settings
-          </button>
-        </nav>
+  <button class="nav-item" data-page="settingsPage">
+    <span class="nav-icon">⚙</span> System Settings
+  </button>
+</nav>
 
         <div class="sidebar-footer">
           <p>Authorized Command Personnel</p>
@@ -601,152 +596,140 @@ button:disabled {
             Initializing command center...
           </div>
 
-          <!-- OVERVIEW PAGE -->
-          <section id="overviewPage" class="page-section active">
-            <div class="page-heading">
-              <div>
-                <h2>Operational Overview</h2>
-                <p>Current SICC-FRT personnel monitoring and response status.</p>
-              </div>
-            </div>
+       
+<!-- INCIDENT COMMAND CENTER -->
+<section id="overviewPage" class="page-section active">
 
-            <div class="metrics">
-              <div class="metric">
-                <span>Total On-Duty Members</span>
-                <strong id="monitorTotalMembers">0</strong>
-              </div>
+  <div class="page-heading">
+    <div>
+      <h2>Incident Command Center</h2>
+      <p>Centralized personnel monitoring, incident response, and inter-agency communication.</p>
+    </div>
+  </div>
 
-              <div class="metric green">
-                <span>Responding</span>
-                <strong id="monitorRespondingCount">0</strong>
-              </div>
+  <!-- OPERATIONAL METRICS -->
+  <div class="metrics">
 
-              <div class="metric red">
-                <span>Not Responding</span>
-                <strong id="monitorNotRespondingCount">0</strong>
-              </div>
+    <div class="metric">
+      <span>Total On-Duty Members</span>
+      <strong id="monitorTotalMembers">0</strong>
+    </div>
 
-              <div class="metric orange">
-                <span>With GPS Location</span>
-                <strong id="monitorLocatedCount">0</strong>
-              </div>
-            </div>
+    <div class="metric green">
+      <span>Responding</span>
+      <strong id="monitorRespondingCount">0</strong>
+    </div>
 
-            <section class="panel">
-              <h3>Live Campus Monitoring</h3>
-              <p class="muted">Current operational locations within and outside the SICC campus geofence.</p>
-              <div id="overviewMapPlaceholder" class="muted">
-                Open Live GPS Monitoring to view the operational map.
-              </div>
-            </section>
+    <div class="metric red">
+      <span>Not Responding</span>
+      <strong id="monitorNotRespondingCount">0</strong>
+    </div>
 
-            <section class="panel">
-              <h3>Command Center Status</h3>
-              <p class="muted">Use the navigation menu to access personnel monitoring, incident management, and communications.</p>
-            </section>
-          </section>
+    <div class="metric orange">
+      <span>With GPS Location</span>
+      <strong id="monitorLocatedCount">0</strong>
+    </div>
 
-          <!-- LIVE GPS PAGE -->
-          <section id="gpsPage" class="page-section">
-            <div class="page-heading">
-              <div>
-                <h2>Live GPS Monitoring</h2>
-                <p>Live member locations and duty response assignments.</p>
-              </div>
-            </div>
+  </div>
 
-            <section class="panel">
-              <div id="operationalGpsMap"></div>
-              <p class="muted">Select a marker to view member location information.</p>
-            </section>
+  <!-- LIVE GPS MONITORING -->
+  <section class="panel">
+    <div class="page-heading">
+      <div>
+        <h3>Live GPS Monitoring</h3>
+        <p class="muted">Real-time personnel locations and SICC campus geofence monitoring.</p>
+      </div>
+    </div>
 
-            <div class="lists">
-              <section class="panel">
-                <h3>Responding Members</h3>
-                <div id="respondingMembersList">Loading...</div>
-              </section>
+    <div id="operationalGpsMap"></div>
 
-              <section class="panel">
-                <h3>Other On-Duty Members</h3>
-                <div id="notRespondingMembersList">Loading...</div>
-              </section>
-            </div>
-          </section>
+    <p class="muted">
+      Select a map marker to view member location information.
+      GPS tracking remains active outside the campus geofence.
+    </p>
+  </section>
 
-          <!-- INCIDENT MANAGEMENT PAGE -->
-          <section id="incidentsPage" class="page-section">
-            <div class="page-heading">
-              <div>
-                <h2>Incident Management</h2>
-                <p>Incident reporting, dispatch, and response coordination.</p>
-              </div>
-            </div>
+  <!-- PERSONNEL MONITORING -->
+  <div class="lists">
 
-            <section class="panel">
-              <h3>Incident Management System</h3>
-              <p class="muted">Incident reporting, incident records, response coordination, and operational status management will be integrated here.</p>
-              <div id="incidentManagementPlaceholder" class="status">
-                Incident Management System setup pending.
-              </div>
-            </section>
-          </section>
+    <section class="panel">
+      <h3>Responding Members</h3>
+      <div id="respondingMembersList">Loading...</div>
+    </section>
 
-          <!-- MEMBER DIRECTORY PAGE -->
-          <section id="directoryPage" class="page-section">
-            <div class="page-heading">
-              <div>
-                <h2>Member Directory</h2>
-                <p>Authorized directory of SICC-FRT personnel and mobile contact information.</p>
-              </div>
-            </div>
+    <section class="panel">
+      <h3>Other On-Duty Members</h3>
+      <div id="notRespondingMembersList">Loading...</div>
+    </section>
 
-            <section class="panel">
-              <div class="field">
-                <label for="memberSearchInput">Search Members</label>
-                <input id="memberSearchInput" type="search" placeholder="Search by name, position, or member code">
-              </div>
+  </div>
 
-              <div id="memberDirectoryList">
-                <p class="muted">Member directory will load here.</p>
-              </div>
-            </section>
-          </section>
+  <!-- FRT MEMBER DIRECTORY -->
+  <section class="panel">
+    <div class="page-heading">
+      <div>
+        <h3>FRT Member Directory</h3>
+        <p class="muted">Search personnel records and contact members directly.</p>
+      </div>
+    </div>
 
-          <!-- INTER-AGENCY COMMUNICATION PAGE -->
-          <section id="agencyPage" class="page-section">
-            <div class="page-heading">
-              <div>
-                <h2>Inter-Agency Communication</h2>
-                <p>Emergency coordination and communication with partner agencies.</p>
-              </div>
-            </div>
+    <div class="field">
+      <label for="memberSearchInput">Search Members</label>
+      <input
+        id="memberSearchInput"
+        type="search"
+        placeholder="Search by name, position, or member code"
+      >
+    </div>
 
-            <div class="metrics">
-              <div class="metric">
-                <span>Agency</span>
-                <strong style="font-size:19px">BFP</strong>
-              </div>
+    <div id="memberDirectoryList">
+      <p class="muted">Member directory will load here.</p>
+    </div>
+  </section>
 
-              <div class="metric">
-                <span>Agency</span>
-                <strong style="font-size:19px">PNP</strong>
-              </div>
+  <!-- PARTNER AGENCY COMMUNICATION -->
+  <section class="panel">
+    <div class="page-heading">
+      <div>
+        <h3>Partner Agency Communication</h3>
+        <p class="muted">Emergency coordination and communication with partner agencies.</p>
+      </div>
+    </div>
 
-              <div class="metric">
-                <span>Agency</span>
-                <strong style="font-size:19px">CDRRMO</strong>
-              </div>
-            </div>
+    <div class="metrics">
 
-            <section class="panel">
-              <h3>Agency Contact Directory</h3>
-              <p class="muted">Official agency telephone numbers must be configured before calling can be enabled.</p>
+      <div class="metric">
+        <span>Agency</span>
+        <strong style="font-size:19px">BFP</strong>
+      </div>
 
-              <div id="agencyDirectoryList">
-                <p class="muted">Agency contact configuration pending.</p>
-              </div>
-            </section>
-          </section>
+      <div class="metric">
+        <span>Agency</span>
+        <strong style="font-size:19px">PNP</strong>
+      </div>
+
+      <div class="metric">
+        <span>Agency</span>
+        <strong style="font-size:19px">CDRRMO</strong>
+      </div>
+
+    </div>
+
+    <h3>Agency Contact Directory</h3>
+
+    <p class="muted">
+      Official agency telephone numbers must be configured before calling can be enabled.
+    </p>
+
+    <div id="agencyDirectoryList">
+      <p class="muted">Agency contact configuration pending.</p>
+    </div>
+
+  </section>
+
+</section>
+<!-- END INCIDENT COMMAND CENTER -->
+
 
           <!-- CALL HISTORY PAGE -->
           <section id="callHistoryPage" class="page-section">
@@ -914,22 +897,19 @@ async function showDashboardPage(pageId) {
 
   $('commandSidebar').classList.remove('open');
 
-  if (pageId === 'gpsPage') {
-    await initializeOperationalMap();
-    await loadOperationalMonitoring();
+ if (pageId === 'overviewPage') {
+  await initializeOperationalMap();
+  await loadOperationalMonitoring();
+  await loadMemberDirectory();
 
-    setTimeout(() => {
-      operationalMap?.invalidateSize();
-    }, 200);
-  }
-  if (pageId === 'agencyPage') {
   renderAgencyDirectory();
+
+  setTimeout(() => {
+    operationalMap?.invalidateSize();
+  }, 200);
 }
   if (pageId === 'callHistoryPage') {
   renderCallHistory();
-}
-  if (pageId === 'directoryPage') {
-  await loadMemberDirectory();
 }
 }
 
