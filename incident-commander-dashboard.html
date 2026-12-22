@@ -266,11 +266,13 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
 
-let currentUser = null;
 let operationalMap = null;
 let operationalMarkers = null;
 let operationalMonitoringTimer = null;
 let monitoringRows = [];
+
+let campusGeofenceLayer = null;
+let campusGeofenceCoordinates = [];
 
 function say(id, message) {
   $(id).textContent = message;
@@ -361,7 +363,67 @@ $('loginBtn').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+async function loadCampusGeofence() {
+  try {
+    const { data, error } = await db
+      .from('frt_operational_geofence')
+      .select('name, coordinates')
+      .eq('id', true)
+      .maybeSingle();
 
+    if (error) throw error;
+
+    if (!data || !Array.isArray(data.coordinates)) {
+      throw new Error('SICC campus geofence was not found.');
+    }
+
+    campusGeofenceCoordinates = data.coordinates.map(point => [
+      Number(point.lat),
+      Number(point.lng)
+    ]);
+
+    if (
+      campusGeofenceCoordinates.length < 4 ||
+      campusGeofenceCoordinates.some(
+        point => !Number.isFinite(point[0]) ||
+                 !Number.isFinite(point[1])
+      )
+    ) {
+      throw new Error('Invalid campus boundary coordinates.');
+    }
+
+    if (campusGeofenceLayer) {
+      operationalMap.removeLayer(campusGeofenceLayer);
+    }
+
+    campusGeofenceLayer = L.polygon(
+      campusGeofenceCoordinates,
+      {
+        color: '#c74430',
+        weight: 3,
+        opacity: 1,
+        fillColor: '#f08a3c',
+        fillOpacity: 0.15
+      }
+    ).addTo(operationalMap);
+
+    campusGeofenceLayer.bindPopup(
+      '<strong>SICC Campus Geofence</strong><br>Official operational coverage area'
+    );
+
+    operationalMap.fitBounds(
+      campusGeofenceLayer.getBounds(),
+      { padding: [30, 30] }
+    );
+
+    console.log('SICC campus geofence loaded successfully.');
+
+  } catch (error) {
+    console.error('Campus geofence error:', error);
+    say('dashboardStatus', 'Unable to load campus boundary: ' + error.message);
+    throw error;
+  }
+}
 async function initializeOperationalMap() {
   if (!window.L) {
     throw new Error('The map library did not load. Check your internet connection.');
@@ -378,7 +440,9 @@ async function initializeOperationalMap() {
 
   operationalMarkers = L.layerGroup().addTo(operationalMap);
 
-  setTimeout(() => operationalMap?.invalidateSize(), 300);
+await loadCampusGeofence();
+
+setTimeout(() => operationalMap?.invalidateSize(), 300);
 }
 
 async function loadOperationalMonitoring() {
