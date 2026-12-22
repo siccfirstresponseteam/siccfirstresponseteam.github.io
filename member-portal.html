@@ -851,12 +851,6 @@ async function loadManager() {
   });
 }
 
-
-// Manual refresh button.
-$('refreshOperationalMonitoring').onclick = () => {
-  loadOperationalMonitoring();
-};
-
 // PASSWORD RECOVERY HANDLER
 db.auth.onAuthStateChange((event, session) => {
   if (event !== 'PASSWORD_RECOVERY') return;
