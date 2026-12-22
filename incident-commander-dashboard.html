@@ -149,6 +149,59 @@ button:disabled {
   flex-direction:column;
   overflow-y:auto;
 }
+  /* COLLAPSIBLE SIDEBAR */
+@media (min-width:769px) {
+  .command-layout.sidebar-collapsed .sidebar {
+    width:76px;
+  }
+
+  .command-layout.sidebar-collapsed .command-main {
+    margin-left:76px;
+    width:calc(100% - 76px);
+  }
+
+  .command-layout.sidebar-collapsed .sidebar-brand {
+    padding:20px 8px;
+    text-align:center;
+  }
+
+  .command-layout.sidebar-collapsed .sidebar-brand h2,
+  .command-layout.sidebar-collapsed .sidebar-brand p,
+  .command-layout.sidebar-collapsed .sidebar-label,
+  .command-layout.sidebar-collapsed .sidebar-footer p {
+    display:none;
+  }
+
+  .command-layout.sidebar-collapsed .sidebar-nav {
+    padding:0 8px;
+  }
+
+  .command-layout.sidebar-collapsed .nav-item {
+    justify-content:center;
+    padding:14px 8px;
+    gap:0;
+    font-size:0;
+  }
+
+  .command-layout.sidebar-collapsed .nav-icon {
+    width:auto;
+    font-size:19px;
+  }
+
+  .command-layout.sidebar-collapsed .sidebar-footer {
+    padding:12px 8px;
+  }
+
+  .command-layout.sidebar-collapsed .sidebar-footer button {
+    font-size:0;
+    padding:10px 4px;
+  }
+
+  .command-layout.sidebar-collapsed .sidebar-footer button::before {
+    content:"↪";
+    font-size:18px;
+  }
+}
 
 .sidebar-brand {
   padding:25px 20px;
@@ -263,7 +316,24 @@ button:disabled {
   align-items:center;
   gap:10px;
 }
+.sidebar-toggle-btn {
+  width:38px;
+  height:38px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:white;
+  color:var(--navy);
+  font-size:20px;
+  cursor:pointer;
+  flex-shrink:0;
+}
 
+.sidebar-toggle-btn:hover {
+  background:#f1f4f8;
+}
 .command-content {
   padding:25px 28px;
   max-width:1600px;
@@ -414,7 +484,21 @@ button:disabled {
   font-size:18px;
   padding:9px 12px;
 }
+/* DESKTOP SIDEBAR TOGGLE */
+.sidebar-toggle-btn {
+  display:flex;
+}
 
+/* MOBILE MENU BUTTON */
+@media (max-width:768px) {
+  .sidebar-toggle-btn {
+    display:none;
+  }
+
+  .mobile-menu-btn {
+    display:block;
+  }
+}
 @media(max-width:950px) {
   :root {
     --sidebar-width:230px;
@@ -429,7 +513,7 @@ button:disabled {
   }
 }
 
-@media(max-width:700px) {
+@media(max-width:768px) {
   .sidebar {
     transform:translateX(-100%);
     transition:transform .25s ease;
@@ -579,13 +663,18 @@ button:disabled {
       <div class="command-main">
 
         <div class="topbar">
-          <div style="display:flex;align-items:center;gap:12px">
-            <button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
-            <div>
-              <h1 id="currentPageTitle">Operational Overview</h1>
-              <p>SICC-FRT Emergency Operations Center</p>
-            </div>
-          </div>
+         <div style="display:flex;align-items:center;gap:12px">
+  <button id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Collapse or expand sidebar">
+    ☰
+  </button>
+
+  <button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
+
+  <div>
+    <h1 id="currentPageTitle">Operational Overview</h1>
+    <p>SICC-FRT Emergency Operations Center</p>
+  </div>
+</div>
 
           <div class="topbar-actions">
             <span id="commandAccessLabel" class="muted">COMMAND ACCESS</span>
@@ -925,7 +1014,20 @@ document.querySelectorAll('.nav-item[data-page]').forEach(button => {
 $('mobileMenuBtn').addEventListener('click', () => {
   $('commandSidebar').classList.toggle('open');
 });
+// DESKTOP SIDEBAR COLLAPSE / EXPAND
+$('sidebarToggleBtn').addEventListener('click', () => {
+  const layout = document.querySelector('.command-layout');
 
+  if (!layout) return;
+
+  layout.classList.toggle('sidebar-collapsed');
+
+  const collapsed = layout.classList.contains('sidebar-collapsed');
+
+  $('sidebarToggleBtn').title = collapsed
+    ? 'Expand sidebar'
+    : 'Collapse sidebar';
+});
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;',
