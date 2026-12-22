@@ -1307,11 +1307,11 @@ async function recoverActiveDutySessions() {
             'Duty session is active. Allow location access to resume GPS tracking.'
           );
         },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 5000,
-          timeout: 20000
-        }
+       {
+  enableHighAccuracy: true,
+  maximumAge: 0,
+  timeout: 30000
+}
       );
     }
 
