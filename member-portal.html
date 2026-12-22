@@ -441,7 +441,8 @@ async function enter(user) {
     await loadManager();
     await loadMyDutyRecords();
     await recoverActiveDutySessions();
-  }
+    await setupIncidentCommanderButton();
+}
 }
 
 $('treasurerLoginBtn').onclick = async () => {
@@ -518,7 +519,86 @@ $('treasurerLoginBtn').onclick = async () => {
     button.disabled = false;
   }
 };
+// INCIDENT COMMANDER DASHBOARD BUTTON
+async function setupIncidentCommanderButton() {
+  const treasurerButton = $('treasurerLoginBtn');
 
+  if (!treasurerButton || !currentUser) return;
+
+  // Create the Incident Commander button.
+  let commandButton = $('incidentCommanderBtn');
+
+  if (!commandButton) {
+    commandButton = document.createElement('button');
+    commandButton.id = 'incidentCommanderBtn';
+    commandButton.type = 'button';
+    commandButton.className = treasurerButton.className;
+    commandButton.textContent = 'Incident Commander Dashboard';
+
+    treasurerButton.insertAdjacentElement('afterend', commandButton);
+  }
+
+  commandButton.hidden = true;
+
+  let status = $('incidentCommanderStatus');
+
+  if (!status) {
+    status = document.createElement('div');
+    status.id = 'incidentCommanderStatus';
+    status.className = 'muted';
+    status.style.marginTop = '6px';
+
+    commandButton.insertAdjacentElement('afterend', status);
+  }
+
+  try {
+    const { data: authorized, error } = await db.rpc(
+      'is_frt_command_user'
+    );
+
+    if (error) throw error;
+
+    if (authorized === true) {
+      commandButton.hidden = false;
+    }
+
+  } catch (error) {
+    console.error('Incident Commander authorization error:', error);
+    commandButton.hidden = true;
+  }
+
+  commandButton.onclick = async () => {
+    if (!currentUser) {
+      status.textContent = 'Please sign in first.';
+      return;
+    }
+
+    commandButton.disabled = true;
+    status.textContent = 'Verifying command access...';
+
+    try {
+      const { data: authorized, error } = await db.rpc(
+        'is_frt_command_user'
+      );
+
+      if (error) throw error;
+
+      if (authorized !== true) {
+        status.textContent = 'Access denied. You are not an authorized Incident Commander.';
+        commandButton.hidden = true;
+        return;
+      }
+
+      window.location.href =
+        'incident-commander-dashboard.html';
+
+    } catch (error) {
+      status.textContent = 'Authorization failed: ' + error.message;
+    } finally {
+      commandButton.disabled = false;
+    }
+  };
+}
 
 let operationalMap = null;
 let operationalMarkers = null;
