@@ -1,6 +1,46 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142b49"><title>SICC-FRT Member Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><style>
-:root{--navy:#142b49;--red:#a92f25;--orange:#f08a3c;--ink:#202b3a;--muted:#687589;--paper:#f4f6f9;--line:#e4e9ef;--green:#28734f}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "DM Sans",sans-serif}.wrap{width:min(1050px,calc(100% - 32px));margin:auto}.top{background:linear-gradient(110deg,#142b49,#8f2b23);color:#fff;padding:24px 0}.top a{color:#fff;text-decoration:none}.top h1{font:800 22px Manrope;margin:0}.top p{margin:3px 0 0;color:#dce5ef;font-size:13px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin:22px 0;box-shadow:0 12px 35px #142b490b}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{margin:0 0 13px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#465267}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d9e0e9;border-radius:8px;font:14px "DM Sans";background:#fff}.field textarea{min-height:105px}.btn{border:0;border-radius:8px;padding:11px 16px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#edf1f6;color:var(--navy)}.btn:disabled{opacity:.55;cursor:wait}.muted{color:var(--muted)}.status{font-size:13px;margin-top:9px;min-height:18px;color:var(--muted)}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button.active{background:var(--navy);color:#fff}.row{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pill{display:inline-block;background:#edf1f6;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}.pill.good{background:#e5f4ec;color:var(--green)}h2,h3{font-family:Manrope;color:var(--navy)}h2{margin:0 0 8px}h3{font-size:17px;margin:0 0 12px}.notice{padding:12px;border-radius:9px;background:#fff6ed;color:#79451d;font-size:13px;margin:12px 0}.metric{border:1px solid var(--line);border-radius:10px;padding:14px}.metric strong{display:block;font:800 22px Manrope;color:var(--navy)}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:16px}.top h1{font-size:19px}}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142b49"><title>SICC-FRT Member Portal</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+  crossorigin=""
+><style>
+:root{--navy:#142b49;--red:#a92f25;--orange:#f08a3c;--ink:#202b3a;--muted:#687589;--paper:#f4f6f9;--line:#e4e9ef;--green:#28734f}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "DM Sans",sans-serif}.wrap{width:min(1050px,calc(100% - 32px));margin:auto}.top{background:linear-gradient(110deg,#142b49,#8f2b23);color:#fff;padding:24px 0}.top a{color:#fff;text-decoration:none}.top h1{font:800 22px Manrope;margin:0}.top p{margin:3px 0 0;color:#dce5ef;font-size:13px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin:22px 0;box-shadow:0 12px 35px #142b490b}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{margin:0 0 13px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#465267}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d9e0e9;border-radius:8px;font:14px "DM Sans";background:#fff}.field textarea{min-height:105px}.btn{border:0;border-radius:8px;padding:11px 16px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#edf1f6;color:var(--navy)}.btn:disabled{opacity:.55;cursor:wait}.muted{color:var(--muted)}.status{font-size:13px;margin-top:9px;min-height:18px;color:var(--muted)}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button.active{background:var(--navy);color:#fff}.row{border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.pill{display:inline-block;background:#edf1f6;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}.pill.good{background:#e5f4ec;color:var(--green)}h2,h3{font-family:Manrope;color:var(--navy)}h2{margin:0 0 8px}h3{font-size:17px;margin:0 0 12px}.notice{padding:12px;border-radius:9px;background:#fff6ed;color:#79451d;font-size:13px;margin:12px 0}.metric{border:1px solid var(--line);border-radius:10px;padding:14px}.metric strong{display:block;font:800 22px Manrope;color:var(--navy)}#operationalGpsMap {
+  background: #e9eef3;
+}
+
+.monitor-member {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+
+.monitor-member:first-child {
+  border-top: 0;
+}
+
+.monitor-member button {
+  margin-top: 8px;
+}
+
+.monitor-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.monitor-responding {
+  color: var(--green);
+  background: #e5f4ec;
+}
+
+.monitor-not-responding {
+  color: #8a4b16;
+  background: #fff1df;
+}
+
+.monitor-no-location {
+  color: #8a4b16;
+  background: #fff1df;
+}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:16px}.top h1{font-size:19px}}
 </style></head><body>
 <header class="top"><div class="wrap"><a href="index.html">← Back to SICC-FRT website</a><h1>SICC-FRT Member Portal</h1><p>Member accounts · Reports · Organizational payments</p></div></header>
 <main class="wrap">
@@ -166,11 +206,91 @@
 </section>
 
 <section id="managerPanel" class="hidden" style="margin-top:26px">
- <div id="reportManager" class="hidden"><h3>Organization report review</h3><div id="allReports" class="muted">Loading reports…</div></div>
 
+  <div id="reportManager" class="hidden">
+    <h3>Organization report review</h3>
+    <div id="allReports" class="muted">Loading reports…</div>
+  </div>
+
+  <!-- INCIDENT COMMANDER GPS MONITORING -->
+  <section id="operationalMonitoringPanel" class="hidden" style="margin-top:28px">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <h2>Operational Duty Monitoring</h2>
+        <p class="muted">Live location monitoring and response assignment of on-duty SICC-FRT members.</p>
+      </div>
+      <button type="button" class="btn secondary" id="refreshOperationalMonitoring">
+        Refresh Locations
+      </button>
+    </div>
+
+    <div class="grid" style="margin:18px 0">
+      <div class="metric">
+        <span class="muted">Total On-Duty Members</span>
+        <strong id="monitorTotalMembers">0</strong>
+      </div>
+
+      <div class="metric">
+        <span class="muted">Responding</span>
+        <strong id="monitorRespondingCount">0</strong>
+      </div>
+
+      <div class="metric">
+        <span class="muted">Not Responding</span>
+        <strong id="monitorNotRespondingCount">0</strong>
+      </div>
+
+      <div class="metric">
+        <span class="muted">With GPS Location</span>
+        <strong id="monitorLocatedCount">0</strong>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Live Member Location Map</h3>
+      <p class="muted">Markers represent members with active duty sessions. Select a marker to view member details.</p>
+      <div id="operationalGpsMap"
+           style="height:430px;width:100%;border-radius:10px;border:1px solid var(--line);z-index:1">
+      </div>
+      <div id="operationalMapStatus" class="status">
+        Waiting for authorized access...
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div class="panel">
+        <h3>Responding Members</h3>
+        <p class="muted">Members assigned to respond to an incident.</p>
+        <div id="respondingMembersList">
+          Loading...
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Other On-Duty Members</h3>
+        <p class="muted">Members currently on duty but not assigned as responding.</p>
+        <div id="notRespondingMembersList">
+          Loading...
+        </div>
+      </div>
+
+    </div>
+
+    <p class="muted" style="font-size:12px">
+      Location information is restricted to authorized SICC-FRT command personnel.
+      Response assignment does not change a member's attendance or GPS duty session.
+    </p>
+
+  </section>
 </section></section>
 </main>
 <script type="module">
+<script
+  src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  crossorigin=""
+></script>
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://vvtkkvhcevzxibvedhdr.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_kY4N6Zyeb56m3kX6VcBnpQ_Y1eG3SpH';
@@ -470,67 +590,365 @@ $('treasurerLoginBtn').onclick = async () => {
   }
 };
 
-  async function loadManager() {
-  const { data: isAdmin, error } = await db.rpc('is_sicc_frt_admin');
 
-  if (error || isAdmin !== true) return;
+let operationalMap = null;
+let operationalMarkers = null;
+let operationalMonitoringTimer = null;
+let operationalMonitoringBusy = false;
 
-  const managerPanel = $('managerPanel');
-  const reportManager = $('reportManager');
+function initializeOperationalMap() {
+  if (operationalMap) {
+    operationalMap.invalidateSize();
+    return;
+  }
 
- if (!managerPanel) return;
-managerPanel.classList.remove('hidden');
+  operationalMap = L.map('operationalGpsMap').setView([7.05, 125.72], 11);
 
-if (!reportManager) return;
-reportManager.classList.remove('hidden');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(operationalMap);
 
-  const { data, error: reportError } = await db
-    .from('member_reports')
-    .select('*')
-    .order('created_at', { ascending: false });
+  operationalMarkers = L.layerGroup().addTo(operationalMap);
+}
 
-  $('allReports').innerHTML = reportError
-    ? esc(reportError.message)
-    : (data.length
-      ? data.map(x => `
-        <div class="row">
-          <div>
-            <strong>${esc(x.title)}</strong><br>
-            <span class="muted">
-              ${esc(x.report_type)} · ${esc(x.created_at.slice(0, 10))} · ${esc(x.details)}
-            </span>
-          </div>
-          <div>
-            <span class="pill">${esc(x.status)}</span><br>
-            <button class="btn secondary" data-print-admin="${esc(x.id)}">Print</button>
-            <button class="btn secondary" data-report="${esc(x.id)}">Mark resolved</button>
-          </div>
-        </div>
-      `).join('')
-      : 'No reports submitted.');
+function formatMonitorDate(value) {
+  if (!value) return 'No location recorded';
 
-  $('allReports').querySelectorAll('[data-print-admin]').forEach(button => {
-    button.onclick = () => {
-      const item = data.find(x => String(x.id) === button.dataset.printAdmin);
-      if (item) printIncidentReport(item);
-    };
-  });
-
-  $('allReports').querySelectorAll('[data-report]').forEach(button => {
-    button.onclick = async () => {
-      const { error } = await db
-        .from('member_reports')
-        .update({ status: 'Resolved' })
-        .eq('id', button.dataset.report);
-
-      if (error) {
-        alert(error.message);
-      } else {
-        await loadManager();
-      }
-    };
+  return new Date(value).toLocaleString('en-PH', {
+    timeZone: 'Asia/Manila',
+    dateStyle: 'medium',
+    timeStyle: 'short'
   });
 }
+
+function monitorMemberCard(member, responding) {
+  const status = responding ? 'responding' : 'not_responding';
+  const buttonText = responding ? 'Mark Not Responding' : 'Mark Responding';
+
+  const locationText =
+    member.latest_latitude !== null &&
+    member.latest_longitude !== null
+      ? 'GPS location available'
+      : 'Waiting for GPS location';
+
+  return `
+    <div class="monitor-member">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <strong>${esc(member.member_name || 'Unknown Member')}</strong>
+        <span class="pill ${responding ? 'monitor-responding' : 'monitor-not-responding'}">
+          ${responding ? 'RESPONDING' : 'NOT RESPONDING'}
+        </span>
+      </div>
+
+      <div class="monitor-meta">
+        ${esc(member.member_position || 'No position specified')}
+        ${member.member_code ? ' · ' + esc(member.member_code) : ''}
+      </div>
+
+      <div class="monitor-meta">
+        ${esc(member.session_period || 'Duty')} Duty
+        · Started: ${formatMonitorDate(member.started_at)}
+      </div>
+
+      <div class="monitor-meta">
+        ${locationText}
+        · Last update: ${formatMonitorDate(member.location_at)}
+      </div>
+
+      <button
+        type="button"
+        class="btn secondary"
+        data-response-session="${esc(member.session_id)}"
+        data-response-status="${status}"
+      >
+        ${buttonText}
+      </button>
+    </div>
+  `;
+}
+
+async function changeMemberResponseStatus(sessionId, currentStatus) {
+  const newStatus =
+    currentStatus === 'responding'
+      ? 'not_responding'
+      : 'responding';
+
+  const buttons = document.querySelectorAll(
+    '[data-response-session="' + CSS.escape(sessionId) + '"]'
+  );
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  say('operationalMapStatus', 'Updating member response assignment...');
+
+  try {
+    const { data, error } = await db.rpc(
+      'set_duty_gps_response_status',
+      {
+        p_session_id: sessionId,
+        p_assignment_status: newStatus
+      }
+    );
+
+    if (error) throw error;
+
+    if (data !== true) {
+      throw new Error('The response assignment was not confirmed.');
+    }
+
+    say(
+      'operationalMapStatus',
+      'Member response assignment updated successfully.'
+    );
+
+    await loadOperationalMonitoring();
+
+  } catch (error) {
+    console.error('Response assignment error:', error);
+
+    say(
+      'operationalMapStatus',
+      'Unable to update response assignment: ' + error.message
+    );
+
+    buttons.forEach(button => {
+      button.disabled = false;
+    });
+  }
+}
+
+async function loadOperationalMonitoring() {
+  if (operationalMonitoringBusy) return;
+
+  operationalMonitoringBusy = true;
+
+  try {
+    const { data, error } = await db.rpc(
+      'get_operational_duty_monitoring'
+    );
+
+    if (error) throw error;
+
+    const members = data || [];
+
+    const responding = members.filter(
+      member => member.response_status === 'responding'
+    );
+
+    const notResponding = members.filter(
+      member => member.response_status !== 'responding'
+    );
+
+    const located = members.filter(
+      member =>
+        member.latest_latitude !== null &&
+        member.latest_longitude !== null
+    );
+
+    $('monitorTotalMembers').textContent = members.length;
+    $('monitorRespondingCount').textContent = responding.length;
+    $('monitorNotRespondingCount').textContent = notResponding.length;
+    $('monitorLocatedCount').textContent = located.length;
+
+    $('respondingMembersList').innerHTML = responding.length
+      ? responding.map(member => monitorMemberCard(member, true)).join('')
+      : '<p class="muted">No members are currently assigned to respond.</p>';
+
+    $('notRespondingMembersList').innerHTML = notResponding.length
+      ? notResponding.map(member => monitorMemberCard(member, false)).join('')
+      : '<p class="muted">All on-duty members are assigned as responding.</p>';
+
+    document.querySelectorAll('[data-response-session]').forEach(button => {
+      button.onclick = () => {
+        changeMemberResponseStatus(
+          button.dataset.responseSession,
+          button.dataset.responseStatus
+        );
+      };
+    });
+
+    initializeOperationalMap();
+    operationalMarkers.clearLayers();
+
+    const mapBounds = [];
+
+    for (const member of located) {
+      const latitude = Number(member.latest_latitude);
+      const longitude = Number(member.latest_longitude);
+
+      if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 || latitude > 90 ||
+        longitude < -180 || longitude > 180
+      ) {
+        continue;
+      }
+
+      const isResponding = member.response_status === 'responding';
+
+      const marker = L.circleMarker(
+        [latitude, longitude],
+        {
+          radius: 9,
+          color: isResponding ? '#28734f' : '#a92f25',
+          fillColor: isResponding ? '#43a66f' : '#c74430',
+          fillOpacity: 0.9,
+          weight: 2
+        }
+      );
+
+      const popupContent = `
+        <div style="min-width:190px">
+          <strong>${esc(member.member_name || 'Unknown Member')}</strong>
+          <br>${esc(member.member_position || 'No position specified')}
+          <br>${esc(member.session_period || 'Duty')} Duty
+          <br><strong>${isResponding ? 'RESPONDING' : 'NOT RESPONDING'}</strong>
+          <br>Accuracy: ${
+            member.latest_accuracy !== null
+              ? Math.round(Number(member.latest_accuracy)) + ' meters'
+              : 'Unavailable'
+          }
+          <br>Last update: ${formatMonitorDate(member.location_at)}
+        </div>
+      `;
+
+      marker.bindPopup(popupContent);
+      marker.addTo(operationalMarkers);
+
+      mapBounds.push([latitude, longitude]);
+    }
+
+    if (mapBounds.length) {
+      operationalMap.fitBounds(mapBounds, {
+        padding: [35, 35],
+        maxZoom: 16
+      });
+    }
+
+    say(
+      'operationalMapStatus',
+      'Last refreshed: ' +
+      formatMonitorDate(new Date().toISOString()) +
+      ' · ' + members.length + ' active duty session(s).'
+    );
+
+  } catch (error) {
+    console.error('Operational monitoring error:', error);
+
+    say(
+      'operationalMapStatus',
+      'Unable to load operational monitoring data: ' + error.message
+    );
+
+  } finally {
+    operationalMonitoringBusy = false;
+  }
+}
+
+async function loadManager() {
+  const managerPanel = $('managerPanel');
+  const reportManager = $('reportManager');
+  const monitoringPanel = $('operationalMonitoringPanel');
+
+  if (!managerPanel) return;
+
+  // Verify regular administrator access independently.
+  const { data: isAdmin, error: adminError } = await db.rpc(
+    'is_sicc_frt_admin'
+  );
+
+  if (!adminError && isAdmin === true) {
+    managerPanel.classList.remove('hidden');
+
+    if (reportManager) {
+      reportManager.classList.remove('hidden');
+
+      const { data, error } = await db
+        .from('member_reports')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      $('allReports').innerHTML = error
+        ? esc(error.message)
+        : (data.length
+          ? data.map(x => `
+            <div class="row">
+              <div>
+                <strong>${esc(x.title)}</strong><br>
+                <span class="muted">
+                  ${esc(x.report_type)} ·
+                  ${esc(x.created_at.slice(0, 10))} ·
+                  ${esc(x.details)}
+                </span>
+              </div>
+              <div>
+                <span class="pill">${esc(x.status)}</span><br>
+                <button class="btn secondary" data-print-admin="${esc(x.id)}">Print</button>
+                <button class="btn secondary" data-report="${esc(x.id)}">Mark resolved</button>
+              </div>
+            </div>
+          `).join('')
+          : 'No reports submitted.');
+
+      $('allReports').querySelectorAll('[data-print-admin]').forEach(button => {
+        button.onclick = () => {
+          const item = data.find(
+            x => String(x.id) === button.dataset.printAdmin
+          );
+
+          if (item) printIncidentReport(item);
+        };
+      });
+
+      $('allReports').querySelectorAll('[data-report]').forEach(button => {
+        button.onclick = async () => {
+          const { error } = await db
+            .from('member_reports')
+            .update({ status: 'Resolved' })
+            .eq('id', button.dataset.report);
+
+          if (error) {
+            alert(error.message);
+          } else {
+            await loadManager();
+          }
+        };
+      });
+    }
+  }
+
+  // Verify Incident Commander / command access separately.
+  const { data: isCommandUser, error: commandError } = await db.rpc(
+    'is_frt_command_user'
+  );
+
+  if (!commandError && isCommandUser === true) {
+    managerPanel.classList.remove('hidden');
+    monitoringPanel.classList.remove('hidden');
+
+    initializeOperationalMap();
+    await loadOperationalMonitoring();
+
+    if (operationalMonitoringTimer) {
+      clearInterval(operationalMonitoringTimer);
+    }
+
+    operationalMonitoringTimer = setInterval(
+      loadOperationalMonitoring,
+      10000
+    );
+  }
+}
+
+// Manual refresh button.
+$('refreshOperationalMonitoring').onclick = () => {
+  loadOperationalMonitoring();
+};
+
 // PASSWORD RECOVERY HANDLER
 db.auth.onAuthStateChange((event, session) => {
   if (event !== 'PASSWORD_RECOVERY') return;
