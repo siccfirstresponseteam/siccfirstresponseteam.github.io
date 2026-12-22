@@ -266,6 +266,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
 
+let currentUser = null;
 let operationalMap = null;
 let operationalMarkers = null;
 let operationalMonitoringTimer = null;
