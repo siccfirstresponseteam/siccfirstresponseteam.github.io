@@ -1199,6 +1199,73 @@ let reportFormat={...defaultReportFormat,template_html:starterTemplate};
 function fillReportFormat(){const ed=$('reportTemplateEditor');if(ed)ed.innerHTML=reportFormat.template_html||starterTemplate;}
 async function loadReportFormat(){const {data,error}=await db.from('report_print_settings').select('*').eq('id',1).maybeSingle();if(error){status('reportFormatStatus','Run the template_html database migration in Supabase first: '+error.message);reportFormat={...defaultReportFormat,template_html:starterTemplate};}else reportFormat={...defaultReportFormat,...(data||{}),template_html:(data&&data.template_html)||starterTemplate};fillReportFormat();}
 async function saveReportFormat(){const html=$('reportTemplateEditor').innerHTML;if(!html.trim()){status('reportFormatStatus','The template cannot be empty.');return;}status('reportFormatStatus','Saving document template…');const {error}=await db.from('report_print_settings').upsert({id:1,template_html:html});status('reportFormatStatus',error?'Save failed: '+error.message:'Saved for all administrators.');if(!error)reportFormat.template_html=html;}
+
+async function importOriginalReportFromGitHub(){
+  const button = $('importOriginalReport');
+  const editor = $('reportTemplateEditor');
+
+  if(!button || !editor) return;
+
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Retrieving Word form...';
+
+  status('reportFormatStatus','Downloading the original SICC-FRT Word form from GitHub...');
+
+  try {
+    const url = 'https://raw.githubusercontent.com/siccfirstresponseteam/siccfirstresponseteam.github.io/main/SICC%E2%80%94FRT%20INCIDENT%20REPORT%20FORM.docx';
+
+    const response = await fetch(url,{cache:'no-store'});
+
+    if(!response.ok){
+      throw new Error('GitHub download failed. HTTP '+response.status);
+    }
+
+    const arrayBuffer = await response.arrayBuffer();
+
+    status('reportFormatStatus','Converting the original Word document...');
+
+    const mammothModule = await import('https://cdn.jsdelivr.net/npm/mammoth@1.9.0/+esm');
+    const mammoth = mammothModule.default || mammothModule;
+    const convert = mammoth.convertToHtml || mammothModule.convertToHtml;
+
+    if(typeof convert !== 'function'){
+      throw new Error('The Word document converter could not be loaded.');
+    }
+
+    const result = await convert({arrayBuffer});
+
+    if(!result.value || !result.value.trim()){
+      throw new Error('No document content was extracted from the Word file.');
+    }
+
+    editor.innerHTML = `
+      <div style="
+        font-family:'Times New Roman',serif;
+        font-size:11pt;
+        line-height:1.2;
+        color:#111;
+        background:white;
+      ">
+        ${result.value}
+      </div>
+    `;
+
+    status(
+      'reportFormatStatus',
+      'Original Word form successfully retrieved and converted. Review the imported layout before saving. The template has NOT been saved yet.'
+    );
+
+  } catch(error) {
+    console.error('Original report import error:',error);
+    status('reportFormatStatus','Import failed: '+error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+}
+
+$('importOriginalReport').onclick = importOriginalReportFromGitHub;
 $('saveReportFormat').onclick=saveReportFormat;$('reloadReportFormat').onclick=loadReportFormat;$('resetReportTemplate').onclick=()=>{$('reportTemplateEditor').innerHTML=starterTemplate;};
 document.querySelectorAll('[data-edit-cmd]').forEach(b=>b.onclick=()=>{ $('reportTemplateEditor').focus();document.execCommand(b.dataset.editCmd,false,null);});
 $('rteFont').onchange=()=>{ $('reportTemplateEditor').focus();document.execCommand('fontName',false,$('rteFont').value);};
