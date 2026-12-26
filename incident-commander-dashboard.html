@@ -243,31 +243,40 @@ button:disabled {
   display:flex;
   align-items:center;
   gap:12px;
-  padding:12px 16px;
-  margin:4px 12px;
-  border-radius:8px;
-  color:rgba(255,255,255,.78);
+  padding:14px 16px;
+  margin:5px 12px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:10px;
+  background:#29496d;
+  color:#ffffff !important;
   text-decoration:none;
   font-size:14px;
-  font-weight:500;
-  transition:background .2s ease,color .2s ease;
+  font-weight:700;
+  transition:all .2s ease;
+  box-shadow:0 2px 5px rgba(0,0,0,.15);
 }
 
 .nav-item:hover {
-  background:rgba(255,255,255,.10);
-  color:#fff;
+  background:#3b6088;
+  border-color:#ffffff;
+  color:#ffffff !important;
+  transform:translateX(3px);
 }
 
 .nav-item.active {
-  background:var(--red);
-  color:#fff;
-  font-weight:700;
+  background:#a92f25;
+  border:1px solid #f08a3c;
+  color:#ffffff !important;
+  font-weight:800;
+  box-shadow:0 3px 10px rgba(169,47,37,.35);
 }
 
 .nav-icon {
-  width:22px;
+  width:24px;
+  min-width:24px;
   text-align:center;
-  font-size:16px;
+  font-size:19px;
+  color:#ffffff !important;
 }
 
 .sidebar-footer {
