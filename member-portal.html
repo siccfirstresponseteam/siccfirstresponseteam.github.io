@@ -353,13 +353,169 @@ async function loadMyBilling() {
 }
 
 function formatPrintTime(value){if(!value)return '—';const m=String(value).match(/^(\\d{1,2}):(\\d{2})(?::\\d{2})?$/);if(!m)return value;let h=Number(m[1]);const suffix=h>=12?'PM':'AM';h=h%12||12;return String(h).padStart(2,'0')+':'+m[2]+' '+suffix;}
-function printIncidentReport(x){
- const rows=[['Incident Report No.',x.id],['Date Reported',x.date_reported],['Time Reported',formatPrintTime(x.time_reported)],['Date of Incident',x.incident_date],['Time of Incident',formatPrintTime(x.incident_time)],['Location',x.location],['Time of Response',formatPrintTime(x.response_time)],['Type of Incident',x.incident_type],['Affected Person',x.affected_person],['Age',x.affected_age],['Sex',x.affected_sex],['Affiliation',x.affected_affiliation],['Contact No.',x.affected_contact],['Other Persons Involved',x.other_persons],['Responding Team / Personnel',x.responding_personnel],['First Aid / Assistance Provided',x.first_aid_provided],['Other Actions Taken',x.other_actions],['Disposition / Outcome',x.disposition],['Witness 1',x.witness_one],['Witness 2',x.witness_two],['Supporting Evidence',x.supporting_evidence],['Report Prepared By',x.prepared_by],['Position / Designation',x.preparer_position],['Details / Narrative',x.details]];
- const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print this report.');return;}
- const safe=v=>esc(v||'—').replace(/\n/g,'<br>');
- w.document.write('<!doctype html><html><head><title>SICC-FRT Incident Report</title><style>body{font:12px Arial;color:#111;margin:24px}h2{text-align:center;font-size:16px;margin:0}table{width:100%;border-collapse:collapse;margin-top:18px}td{border:1px solid #777;padding:7px;vertical-align:top}td:first-child{width:28%;font-weight:bold;background:#eef3f8}@media print{button{display:none}}</style></head><body><h2>FIRST RESPONSE TEAM (SICC-FRT)<br>INCIDENT REPORT FORM</h2><table>'+rows.map(([k,v])=>'<tr><td>'+safe(k)+'</td><td>'+safe(v)+'</td></tr>').join('')+'</table><p style="margin-top:28px">Prepared by: ____________________________ &nbsp;&nbsp; Date: __________________</p><p>Reviewed by: ____________________________ &nbsp;&nbsp; Acknowledged by: __________________</p><script>window.onload=()=>window.print()<\/script></body></html>');
- w.document.close();
+
+async function printIncidentReport(x) {
+  // Open the print window immediately to avoid popup blocking.
+  const w = window.open('', '_blank');
+
+  if (!w) {
+    alert('Please allow pop-ups to print this report.');
+    return;
+  }
+
+  w.document.write(
+    '<!doctype html><html><head><title>Preparing Incident Report</title></head><body>Loading report template...</body></html>'
+  );
+
+  try {
+    // Retrieve the shared, administrator-managed template.
+    const { data, error } = await db
+      .from('report_print_settings')
+      .select('template_html')
+      .eq('id', 1)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data?.template_html) {
+      throw new Error(
+        'No saved report template was found. Ask an administrator to save the document template first.'
+      );
+    }
+
+    const safe = value =>
+      String(value ?? '—')
+        .replace(/[&<>"']/g, c => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[c])
+        .replace(/\r?\n/g, '<br>');
+
+    const values = {
+      school_heading: 'SAMAL ISLAND CITY COLLEGE',
+      organization_heading: 'FIRST RESPONSE TEAM (SICC-FRT)',
+      report_heading: 'INCIDENT REPORT FORM',
+      report_number: x.id,
+      incident_date: x.incident_date,
+      incident_time: formatPrintTime(x.incident_time),
+      location: x.location,
+      date_reported: x.date_reported,
+      time_reported: formatPrintTime(x.time_reported),
+      response_time: formatPrintTime(x.response_time),
+      incident_type: x.incident_type,
+      affected_person: x.affected_person,
+      affected_age: x.affected_age,
+      affected_sex: x.affected_sex,
+      affected_affiliation: x.affected_affiliation,
+      affected_contact: x.affected_contact,
+      other_persons: x.other_persons,
+      responding_personnel: x.responding_personnel,
+      first_aid_provided: x.first_aid_provided,
+      other_actions: x.other_actions,
+      disposition: x.disposition,
+      witness_one: x.witness_one,
+      witness_two: x.witness_two,
+      supporting_evidence: x.supporting_evidence,
+      prepared_by: x.prepared_by,
+      preparer_position: x.preparer_position,
+      details: x.details,
+      initial_assessment: x.initial_assessment,
+      created_at: x.created_at,
+      reviewed_by: '',
+      review_position: '',
+      review_signature: '',
+      review_date: '',
+      noted_by: '',
+      noted_signature: ''
+    };
+
+    const template = data.template_html.replace(
+      /\{\{([a-zA-Z0-9_]+)\}\}/g,
+      (match, key) =>
+        Object.prototype.hasOwnProperty.call(values, key)
+          ? safe(values[key])
+          : ''
+    );
+
+    w.document.open();
+    w.document.write(`
+      <!doctype html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>SICC-FRT Incident Report</title>
+        <style>
+          @page {
+            size: legal portrait;
+            margin: 0.55in 0.65in;
+          }
+
+          body {
+            margin: 0;
+            color: #111;
+            font-family: "Times New Roman", serif;
+            font-size: 11pt;
+          }
+
+          section {
+            box-sizing: border-box;
+            page-break-after: always;
+          }
+
+          section:last-child {
+            page-break-after: auto;
+          }
+
+          @media screen {
+            body {
+              padding: 20px;
+              background: #e9edf2;
+            }
+
+            section {
+              max-width: 8.5in;
+              min-height: 14in;
+              margin: 0 auto 20px;
+              padding: 0.55in 0.65in;
+              background: white;
+              box-shadow: 0 2px 12px #0002;
+            }
+          }
+        </style>
+      </head>
+      <body>
+        ${template}
+        <script>
+          window.onload = () => window.print();
+        <\/script>
+      </body>
+      </html>
+    `);
+
+    w.document.close();
+
+  } catch (error) {
+    w.document.open();
+    w.document.write(`
+      <html>
+      <body style="font-family:Arial;padding:25px">
+        <h3>Unable to print incident report</h3>
+        <p>${String(error.message).replace(/[&<>"]/g, c => ({
+          '&':'&amp;',
+          '<':'&lt;',
+          '>':'&gt;',
+          '"':'&quot;'
+        })[c])}</p>
+      </body>
+      </html>
+    `);
+    w.document.close();
+  }
 }
+
 async function loadMyTeams(memberId) {
   const container = $('myTeamsList');
   container.textContent = 'Loading your team assignments...';
