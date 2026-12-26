@@ -1533,13 +1533,41 @@ async function initializeOperationalMap() {
   operationalMap = L.map('operationalGpsMap').setView([6.95, 125.75], 11);
 
 
-L.tileLayer(
+
+// 2D STREET MAP
+const streetMap = L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    maxNativeZoom:19,
+    maxZoom:22,
+    attribution:'&copy; OpenStreetMap contributors'
+  }
+);
+
+// SATELLITE MAP
+const satelliteMap = L.tileLayer(
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   {
-    maxZoom:19,
+    maxNativeZoom:19,
+    maxZoom:22,
     attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community'
   }
-).addTo(operationalMap);
+);
+
+// DEFAULT MAP VIEW
+satelliteMap.addTo(operationalMap);
+
+// MAP VIEW SELECTION
+const baseMaps = {
+  "Satellite View": satelliteMap,
+  "2D Map View": streetMap
+};
+
+// DISPLAY MAP LAYER SELECTOR
+L.control.layers(baseMaps, null, {
+  position:'topright',
+  collapsed:false
+}).addTo(operationalMap);
 
   operationalMarkers = L.layerGroup().addTo(operationalMap);
 
