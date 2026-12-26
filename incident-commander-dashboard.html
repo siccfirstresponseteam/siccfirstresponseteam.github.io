@@ -496,25 +496,31 @@ min-height:100vh;
   font-size:16px;
   margin:0 0 12px;
 }
+
 .command-workspace {
   display:grid;
   grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);
   gap:20px;
   align-items:start;
 }
+
 .workspace-left,.workspace-right {
   display:flex;
   flex-direction:column;
-  gap:18px;
+  gap:14px;
   min-width:0;
 }
+
+/* SLIGHTLY ENLARGED LIVE GPS MONITORING */
 #operationalGpsMap {
-  height:340px;
-  min-height:280px;
+  height:390px;
+  min-height:340px;
 }
+
 .map-panel .page-heading {
-  margin-bottom:14px;
+  margin-bottom:12px;
 }
+
 .live-indicator {
   display:inline-flex;
   align-items:center;
@@ -527,6 +533,7 @@ min-height:100vh;
   font-weight:800;
   letter-spacing:.5px;
 }
+
 .live-indicator i {
   width:7px;
   height:7px;
@@ -535,34 +542,86 @@ min-height:100vh;
   display:inline-block;
   box-shadow:0 0 0 3px rgba(25,135,84,.12);
 }
-.map-note,.agency-note { margin:12px 0 0; line-height:1.5; }
+
+.map-note,.agency-note {
+  margin:9px 0 0;
+  line-height:1.4;
+  font-size:11px;
+}
+
 .personnel-panels {
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:14px;
+  gap:12px;
   align-items:start;
 }
-.personnel-panels .panel { padding:17px; }
-.communication-panel { display:flex; flex-direction:column; }
+
+.personnel-panels .panel {
+  padding:14px;
+}
+
+/* COMPACT MEMBER AND AGENCY CALLING PANELS */
+.communication-panel {
+  display:flex;
+  flex-direction:column;
+  padding:14px;
+}
+
+.communication-panel .page-heading {
+  margin-bottom:8px;
+}
+
+.communication-panel .page-heading h3 {
+  font-size:15px;
+  margin-bottom:3px;
+}
+
+.communication-panel .page-heading p {
+  font-size:11px;
+  line-height:1.4;
+  margin:0;
+}
+
 .directory-list,.agency-list {
-  max-height:440px;
+  max-height:300px;
   overflow-y:auto;
   padding-right:4px;
 }
+
 .directory-list .member-row,
 .agency-list .member-row {
-  padding:12px 0;
+  padding:8px 0;
 }
+
 .directory-list .member-row h4,
-.agency-list .member-row h4 { font-size:14px; }
-.communication-panel .field { margin:4px 0 12px; }
+.agency-list .member-row h4 {
+  font-size:12px;
+}
+
+.communication-panel .field {
+  margin:3px 0 8px;
+}
+
 .communication-panel .field input {
   background:#fbfcfe;
+  padding:9px 11px;
+  font-size:12px;
 }
+
+.communication-panel .member-actions {
+  margin-top:5px;
+}
+
 .communication-panel .member-actions button {
-  min-width:110px;
+  min-width:85px;
+  padding:7px 10px;
+  font-size:11px;
 }
-.agency-list .member-row:first-child { border-top:0; }
+
+.agency-list .member-row:first-child {
+  border-top:0;
+}
+
 .metric > span {
   display:block;
   color:var(--muted);
@@ -570,6 +629,7 @@ min-height:100vh;
   font-weight:600;
   margin-bottom:10px;
 }
+
 
 .member-row {
   padding:14px 0;
