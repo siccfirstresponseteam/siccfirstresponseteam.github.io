@@ -472,6 +472,96 @@ min-height:100vh;
   align-items:start;
 }
 
+
+/* UNIFIED TWO-COLUMN INCIDENT COMMAND WORKSPACE */
+.panel {
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 3px 12px rgba(20,43,73,.045);
+  min-width:0;
+}
+.panel h3 {
+  color:var(--navy);
+  font-size:16px;
+  margin:0 0 12px;
+}
+.command-workspace {
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);
+  gap:20px;
+  align-items:start;
+}
+.workspace-left,.workspace-right {
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  min-width:0;
+}
+#operationalGpsMap {
+  height:340px;
+  min-height:280px;
+}
+.map-panel .page-heading {
+  margin-bottom:14px;
+}
+.live-indicator {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  border-radius:20px;
+  padding:6px 10px;
+  background:#e6f5ec;
+  color:#176b3b;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+.live-indicator i {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#198754;
+  display:inline-block;
+  box-shadow:0 0 0 3px rgba(25,135,84,.12);
+}
+.map-note,.agency-note { margin:12px 0 0; line-height:1.5; }
+.personnel-panels {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  align-items:start;
+}
+.personnel-panels .panel { padding:17px; }
+.communication-panel { display:flex; flex-direction:column; }
+.directory-list,.agency-list {
+  max-height:440px;
+  overflow-y:auto;
+  padding-right:4px;
+}
+.directory-list .member-row,
+.agency-list .member-row {
+  padding:12px 0;
+}
+.directory-list .member-row h4,
+.agency-list .member-row h4 { font-size:14px; }
+.communication-panel .field { margin:4px 0 12px; }
+.communication-panel .field input {
+  background:#fbfcfe;
+}
+.communication-panel .member-actions button {
+  min-width:110px;
+}
+.agency-list .member-row:first-child { border-top:0; }
+.metric > span {
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:10px;
+}
+
 .member-row {
   padding:14px 0;
   border-top:1px solid var(--line);
@@ -615,6 +705,28 @@ min-height:100vh;
 .metric strong {
   font-size:24px;
 }
+}
+
+
+@media(max-width:1100px) {
+  .command-workspace {
+    grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);
+    gap:14px;
+  }
+  .personnel-panels { grid-template-columns:1fr; }
+}
+@media(max-width:850px) {
+  .command-workspace { grid-template-columns:1fr; }
+  .workspace-right { display:grid; grid-template-columns:1fr 1fr; align-items:start; }
+  .directory-list,.agency-list { max-height:360px; }
+}
+@media(max-width:600px) {
+  .workspace-right { display:flex; }
+  .personnel-panels { grid-template-columns:1fr; }
+  #operationalGpsMap { height:300px; }
+  .command-workspace { gap:14px; }
+  .workspace-left,.workspace-right { gap:14px; }
+  .panel { padding:16px; }
 }
 
 @media(max-width:420px) {
@@ -783,107 +895,88 @@ min-height:100vh;
 
   </div>
 
-  <!-- LIVE GPS MONITORING -->
-  <section class="panel">
-    <div class="page-heading">
-      <div>
-        <h3>Live GPS Monitoring</h3>
-        <p class="muted">Real-time personnel locations and SICC campus geofence monitoring.</p>
+  <!-- TWO-COLUMN OPERATIONS WORKSPACE -->
+  <div class="command-workspace">
+
+    <!-- LEFT COLUMN: LIVE MAP AND PERSONNEL STATUS -->
+    <div class="workspace-left">
+      <section class="panel map-panel">
+        <div class="page-heading">
+          <div>
+            <h3>Live GPS Monitoring</h3>
+            <p class="muted">Real-time personnel locations and SICC campus geofence.</p>
+          </div>
+          <span class="live-indicator"><i></i> LIVE</span>
+        </div>
+
+        <div id="operationalGpsMap"></div>
+        <p class="muted map-note">
+          Select a map marker to view member location information.
+          GPS tracking remains active outside the campus geofence.
+        </p>
+      </section>
+
+      <div class="personnel-panels">
+        <section class="panel">
+          <h3>Responding Members</h3>
+          <div id="respondingMembersList">Loading...</div>
+        </section>
+
+        <section class="panel">
+          <h3>Other On-Duty Members</h3>
+          <div id="notRespondingMembersList">Loading...</div>
+        </section>
       </div>
     </div>
 
-    <div id="operationalGpsMap"></div>
+    <!-- RIGHT COLUMN: MEMBER AND AGENCY CALLING -->
+    <div class="workspace-right">
+      <section class="panel communication-panel">
+        <div class="page-heading">
+          <div>
+            <h3>Member Calling</h3>
+            <p class="muted">Find SICC-FRT personnel and contact them directly.</p>
+          </div>
+        </div>
 
-    <p class="muted">
-      Select a map marker to view member location information.
-      GPS tracking remains active outside the campus geofence.
-    </p>
-  </section>
+        <div class="field">
+          <label for="memberSearchInput">Search Member Directory</label>
+          <input
+            id="memberSearchInput"
+            type="search"
+            placeholder="Search name, position, or member code">
+        </div>
 
-  <!-- PERSONNEL MONITORING -->
-  <div class="lists">
+        <div id="memberDirectoryList" class="directory-list">
+          <p class="muted">Member directory will load here.</p>
+        </div>
+      </section>
 
-    <section class="panel">
-      <h3>Responding Members</h3>
-      <div id="respondingMembersList">Loading...</div>
-    </section>
+      <section class="panel communication-panel">
+        <div class="page-heading">
+          <div>
+            <h3>Agency Calling</h3>
+            <p class="muted">Contact emergency response and partner agencies.</p>
+          </div>
+        </div>
 
-    <section class="panel">
-      <h3>Other On-Duty Members</h3>
-      <div id="notRespondingMembersList">Loading...</div>
-    </section>
+        <div id="agencyDirectoryList" class="agency-list">
+          <p class="muted">Agency contact configuration pending.</p>
+        </div>
+        <p class="muted agency-note">
+          Official agency telephone numbers must be configured before calling can be enabled.
+        </p>
+      </section>
+    </div>
 
   </div>
-
-  <!-- FRT MEMBER DIRECTORY -->
-  <section class="panel">
-    <div class="page-heading">
-      <div>
-        <h3>FRT Member Directory</h3>
-        <p class="muted">Search personnel records and contact members directly.</p>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="memberSearchInput">Search Members</label>
-      <input
-        id="memberSearchInput"
-        type="search"
-        placeholder="Search by name, position, or member code"
-      >
-    </div>
-
-    <div id="memberDirectoryList">
-      <p class="muted">Member directory will load here.</p>
-    </div>
-  </section>
-
-  <!-- PARTNER AGENCY COMMUNICATION -->
-  <section class="panel">
-    <div class="page-heading">
-      <div>
-        <h3>Partner Agency Communication</h3>
-        <p class="muted">Emergency coordination and communication with partner agencies.</p>
-      </div>
-    </div>
-
-    <div class="metrics">
-
-      <div class="metric">
-        <span>Agency</span>
-        <strong style="font-size:19px">BFP</strong>
-      </div>
-
-      <div class="metric">
-        <span>Agency</span>
-        <strong style="font-size:19px">PNP</strong>
-      </div>
-
-      <div class="metric">
-        <span>Agency</span>
-        <strong style="font-size:19px">CDRRMO</strong>
-      </div>
-
-    </div>
-
-    <h3>Agency Contact Directory</h3>
-
-    <p class="muted">
-      Official agency telephone numbers must be configured before calling can be enabled.
-    </p>
-
-    <div id="agencyDirectoryList">
-      <p class="muted">Agency contact configuration pending.</p>
-    </div>
-
-  </section>
 
 </section>
 <!-- END INCIDENT COMMAND CENTER -->
 
 
           <!-- CALL HISTORY PAGE -->
-          <section id="incidentsPage" class="dashboard-page" style="display:none;">
+          <section id="incidentsPage" class="page-section">
 
   <div class="page-heading">
     <h2>Incident Management</h2>
@@ -1150,12 +1243,6 @@ async function enter(user) {
 
     // Open the unified Incident Command Center.
     await showDashboardPage('overviewPage');
-
-    // Load member directory.
-    await loadMemberDirectory();
-
-    // Load partner agency contacts.
-    renderAgencyDirectory();
 
     // Refresh GPS monitoring every 10 seconds.
     if (operationalMonitoringTimer) {
