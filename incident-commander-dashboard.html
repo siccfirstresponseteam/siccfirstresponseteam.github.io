@@ -1538,6 +1538,7 @@ async function loadMemberDirectory() {
   }
 }
 
+
 function renderMemberDirectory() {
   const container = $('memberDirectoryList');
 
@@ -1547,9 +1548,9 @@ function renderMemberDirectory() {
   const filtered = memberDirectoryRows.filter(member => {
     const searchable = [
       member.full_name,
+      member.contact_number,
       member.position,
-      member.member_code,
-      member.contact_number
+      member.member_code
     ].join(' ').toLowerCase();
 
     return searchable.includes(search);
@@ -1566,58 +1567,46 @@ function renderMemberDirectory() {
       .replace(/[^\d+]/g, '');
 
     return `
-      <div class="member-row">
-        <h4>${escapeHtml(member.full_name || 'Unnamed Member')}</h4>
-
-        <p class="muted">
-          ${escapeHtml(member.position || 'Member')}
-          · ${escapeHtml(member.member_code || 'No member code')}
-        </p>
-
-        <p class="muted">
-          Mobile: ${escapeHtml(member.contact_number || 'Not provided')}
-        </p>
-
-        <p class="muted">
-          Email: ${escapeHtml(member.email_address || 'Not provided')}
-        </p>
-
-        <p class="muted">
-          Membership Status: ${escapeHtml(member.status || 'Unknown')}
-        </p>
-
-        <div class="member-actions">
-          <button
-            class="btn-primary"
-            data-call-number="${escapeHtml(phone)}"
-            ${phone ? '' : 'disabled'}
-          >
-            Call Member
-          </button>
+      <div class="member-row member-compact-row">
+        <div class="member-compact-info">
+          <h4>${escapeHtml(member.full_name || 'Unnamed Member')}</h4>
+          <p class="muted">
+            ${escapeHtml(member.contact_number || 'No contact number')}
+          </p>
         </div>
+
+        <button
+          class="btn-primary member-call-btn"
+          data-call-number="${escapeHtml(phone)}"
+          ${phone ? '' : 'disabled'}
+        >
+          Call
+        </button>
       </div>
     `;
   }).join('');
 
   container.querySelectorAll('button[data-call-number]').forEach(button => {
-   button.addEventListener('click', () => {
-  const number = button.dataset.callNumber;
-  if (!number) return;
+    button.addEventListener('click', () => {
+      const number = button.dataset.callNumber;
+      if (!number) return;
 
-  const member = memberDirectoryRows.find(row => {
-    return String(row.contact_number || '').replace(/[^\d+]/g, '') === number;
-  });
+      const member = memberDirectoryRows.find(row => {
+        return String(row.contact_number || '')
+          .replace(/[^\d+]/g, '') === number;
+      });
 
-  recordCallAttempt(
-    member?.full_name || 'FRT Member',
-    number,
-    'FRT Member'
-  );
+      recordCallAttempt(
+        member?.full_name || 'FRT Member',
+        number,
+        'FRT Member'
+      );
 
-  window.location.href = 'tel:' + number;
-});
+      window.location.href = 'tel:' + number;
+    });
   });
 }
+
 
 $('memberSearchInput').addEventListener('input', () => {
   renderMemberDirectory();
