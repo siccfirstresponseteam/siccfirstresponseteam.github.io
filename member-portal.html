@@ -1332,12 +1332,12 @@ const { data: publicPhoto } = db.storage
 const photoUrl = publicPhoto.publicUrl;
 
 // Save both the storage path and public URL
-const { error: updateError } = await db
-  .from('members')
-  .update({
-    photo_path: photoPath
-  })
-  .eq('user_id', currentUser.id);
+const { error: updateError } = await db.rpc(
+  'update_own_member_photo_path',
+  {
+    p_photo_path: photoPath
+  }
+);
 
 if (updateError) {
   throw updateError;
