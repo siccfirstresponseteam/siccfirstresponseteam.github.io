@@ -2769,7 +2769,7 @@ body.querySelectorAll('[data-delete-report]').forEach(button => {
 
   const html = templateContent.replace(
     /{{\s*([a-z_]+)\s*}}/gi,
-    (match, key) => esc(fields[key] ?? '')
+    (match, key) => `<strong>${esc(fields[key] ?? '')}</strong>`
   );
 
   w.document.write(
