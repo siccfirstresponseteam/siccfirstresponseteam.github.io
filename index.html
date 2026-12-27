@@ -114,7 +114,36 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
   gap: 8px;
   margin: 15px 0 22px;
 }
+/* Administrator dashboard navigation groups */
+.admin-tabs.admin-tab-layout {
+  display: block;
+}
 
+.admin-tab-group {
+  margin-bottom: 16px;
+}
+
+.admin-tab-group-title {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.admin-tab-group-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-tab-group + .admin-tab-group {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
 .admin-tabs button {
   max-width: 100%;
   white-space: normal;
@@ -868,19 +897,40 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
 <section id="adminPanel"><div class="container">
 <div id="loginView" class="login-card"><div class="eyebrow">Restricted access</div><h2>Administrator sign in</h2><p class="muted">Authorized administrators can manage member profiles, activities, event photographs, and announcements.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div><button class="btn" id="loginBtn">Sign in</button><div class="status" id="loginStatus"></div></div>
 <div id="dashboardView" class="admin-shell hidden"><div class="admin-head"><div><div class="eyebrow">Content management</div><h2>Website dashboard</h2><div class="muted" id="adminIdentity"></div></div><button class="btn ghost" id="logoutBtn">Sign out</button></div>
-<div class="admin-tabs">
-  <button class="btn ghost small active" data-tab="membersTab">Members</button>
-  <button class="btn ghost small" data-tab="teamManagementTab">Team Management</button>
-  <button class="btn ghost small" data-tab="activitiesTab">Activities & photos</button>
-  <button class="btn ghost small" data-tab="galleryManagementTab">Gallery Management</button>
-  <button class="btn ghost small" data-tab="announcementsTab">Announcements</button>
-  <button class="btn ghost small" data-tab="featuredVideoTab">Featured Video</button>
-  <button class="btn ghost small" data-tab="customizationTab">Website customization</button>
-  <button class="btn ghost small" data-tab="reportFormatTab">Printable report format</button>
-  <button class="btn ghost small" data-tab="memberReportsTab">Member's Report</button>
-  <button class="btn ghost small" data-tab="dutyAttendanceTab">Duty Attendance</button>
-  <button class="btn ghost small" data-tab="agencyContactsTab">Agency Contacts</button>
+
+<div class="admin-tabs admin-tab-layout">
+
+  <div class="admin-tab-group">
+    <span class="admin-tab-group-title">Members & Operations</span>
+    <div class="admin-tab-group-buttons">
+      <button class="btn ghost small active" data-tab="membersTab">Members</button>
+      <button class="btn ghost small" data-tab="teamManagementTab">Team Management</button>
+      <button class="btn ghost small" data-tab="memberReportsTab">Member's Reports</button>
+      <button class="btn ghost small" data-tab="dutyAttendanceTab">Duty Attendance</button>
+      <button class="btn ghost small" data-tab="agencyContactsTab">Agency Contacts</button>
+    </div>
+  </div>
+
+  <div class="admin-tab-group">
+    <span class="admin-tab-group-title">Content Management</span>
+    <div class="admin-tab-group-buttons">
+      <button class="btn ghost small" data-tab="activitiesTab">Activities & Photos</button>
+      <button class="btn ghost small" data-tab="galleryManagementTab">Gallery Management</button>
+      <button class="btn ghost small" data-tab="announcementsTab">Announcements</button>
+      <button class="btn ghost small" data-tab="featuredVideoTab">Featured Video</button>
+    </div>
+  </div>
+
+  <div class="admin-tab-group">
+    <span class="admin-tab-group-title">Website Settings</span>
+    <div class="admin-tab-group-buttons">
+      <button class="btn ghost small" data-tab="customizationTab">Website Customization</button>
+      <button class="btn ghost small" data-tab="reportFormatTab">Printable Report Format</button>
+    </div>
+  </div>
+
 </div>
+
   <div id="agencyContactsTab" class="admin-content hidden">
 
   <div class="admin-grid">
