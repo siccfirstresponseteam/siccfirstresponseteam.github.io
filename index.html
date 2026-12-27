@@ -1283,7 +1283,24 @@ const starterTemplate=`<section style="page-break-after:always;min-height:14in;p
 let reportTemplateStyles = '';
 
 let reportFormat={...defaultReportFormat,template_html:starterTemplate};
-function fillReportFormat(){const ed=$('reportTemplateEditor');if(ed)ed.innerHTML=reportFormat.template_html||starterTemplate;}
+function fillReportFormat(){
+  const ed = $('reportTemplateEditor');
+  if(!ed) return;
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(
+    reportFormat.template_html || starterTemplate,
+    'text/html'
+  );
+
+  reportTemplateStyles = Array.from(doc.querySelectorAll('style'))
+    .map(style => style.outerHTML)
+    .join('');
+
+  doc.querySelectorAll('style').forEach(style => style.remove());
+
+  ed.innerHTML = doc.body.innerHTML;
+}
 async function loadReportFormat(){const {data,error}=await db.from('report_print_settings').select('*').eq('id',1).maybeSingle();if(error){status('reportFormatStatus','Run the template_html database migration in Supabase first: '+error.message);reportFormat={...defaultReportFormat,template_html:starterTemplate};}else reportFormat={...defaultReportFormat,...(data||{}),template_html:(data&&data.template_html)||starterTemplate};fillReportFormat();}
 async function saveReportFormat(){
   const content = $('reportTemplateEditor').innerHTML;
@@ -1352,7 +1369,8 @@ async function importOriginalReportFromGitHub() {
       throw new Error('The template contains no printable content.');
     }
 
-    editor.innerHTML = styles + content;
+    reportTemplateStyles = styles;
+editor.innerHTML = content;
 
     status(
       'reportFormatStatus',
