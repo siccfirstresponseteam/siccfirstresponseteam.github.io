@@ -1934,7 +1934,7 @@ $('adminMemberList').innerHTML = m.error
   : filteredMembers.length
     ? filteredMembers.map(x =>
         '<div class="admin-row">' +
-          '<div><strong>' + esc(x.full_name) + '</strong><br>' +
+          '<div><button type="button" data-mprofile="' + x.id + '" style="border:0;background:transparent;padding:0;color:var(--navy);font:inherit;font-weight:800;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px;">' + esc(x.full_name) + '</button><br>' +
           '<span class="muted">' + esc(x.position || 'Member') +
           ' · ' + (x.status === 'Active' ? 'Public' : 'Hidden') +
           '</span></div>' +
