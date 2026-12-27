@@ -596,6 +596,17 @@ if (p.data.photo_path) {
   photoPreview.hidden = true;
   photoPreview.removeAttribute('src');
 }
+    // Show phone-number prompt only when no contact number is saved
+const phonePrompt = $('phonePrompt');
+const phoneInput = $('memberContactNumber');
+
+if (phonePrompt && phoneInput) {
+  phoneInput.value = p.data.contact_number || '';
+  phonePrompt.style.display =
+    p.data.contact_number && p.data.contact_number.trim()
+      ? 'none'
+      : 'block';
+}
  $('memberPosition').value=p.data.position||'';
  $('profileInfo').innerHTML='<div class="grid">'+[['Full name',p.data.full_name],['Email',p.data.email_address],['Student ID',p.data.student_id],['Course',p.data.course],['Year level',p.data.year_level],['Position',p.data.position],['Contact number',p.data.contact_number],['Membership status',p.data.status]].map(([k,v])=>'<div class="metric"><span class="muted">'+esc(k)+'</span><strong style="font-size:16px">'+esc(v||'Not provided')+'</strong></div>').join('')+'</div>';
     await loadMyTeams(p.data.id);
@@ -611,6 +622,58 @@ if (p.data.photo_path) {
   await loadMyBilling();
  return true;
 }
+  // Save the signed-in member's own cellphone number
+$('saveContactNumber').onclick = async () => {
+  const input = $('memberContactNumber');
+  const status = $('contactNumberStatus');
+  const button = $('saveContactNumber');
+
+  const number = input.value.trim();
+
+  if (!number) {
+    status.textContent = 'Please enter your cellphone number.';
+    return;
+  }
+
+  const digits = number.replace(/\D/g, '');
+
+  if (digits.length < 10 || digits.length > 15) {
+    status.textContent = 'Please enter a valid cellphone number.';
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Saving...';
+  status.textContent = '';
+
+  try {
+    const { data, error } = await db
+      .from('members')
+      .update({
+        contact_number: number,
+        updated_at: new Date().toISOString()
+      })
+      .eq('user_id', currentUser.id)
+      .select('id')
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error('No member record was updated. Please contact an administrator.');
+    }
+
+    status.textContent = 'Your cellphone number was saved successfully.';
+
+    await refresh();
+
+  } catch (error) {
+    status.textContent = 'Unable to save: ' + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save Contact Number';
+  }
+};
 async function enter(user) {
   currentUser = user;
 
