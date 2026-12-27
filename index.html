@@ -3021,5 +3021,171 @@ document.querySelectorAll(
   });
 });
 
+// ==========================================
+// AGENCY CONTACTS MANAGEMENT
+// ==========================================
+
+async function loadAgencyContacts() {
+  const table = $('agencyContactsTable');
+  const status = $('agencyContactStatus');
+
+  table.innerHTML = `
+    <tr><td colspan="4">Loading agency contacts...</td></tr>
+  `;
+
+  const { data, error } = await db
+    .from('agency_contacts')
+    .select('*')
+    .eq('is_active', true)
+    .order('agency_name');
+
+  if (error) {
+    table.innerHTML = `
+      <tr><td colspan="4">Unable to load contacts.</td></tr>
+    `;
+    status.textContent = error.message;
+    return;
+  }
+
+  table.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    table.innerHTML = `
+      <tr><td colspan="4">No agency contacts saved yet.</td></tr>
+    `;
+    status.textContent = 'No agency contacts found.';
+    return;
+  }
+
+  data.forEach(contact => {
+    const row = document.createElement('tr');
+
+    row.innerHTML = `
+      <td>${esc(contact.agency_name)}</td>
+      <td>${esc(contact.contact_person || '—')}</td>
+      <td>${esc(contact.mobile_number)}</td>
+      <td>
+        <button class="btn ghost small edit-agency">Edit</button>
+        <button class="btn ghost small delete-agency">Delete</button>
+      </td>
+    `;
+
+    row.querySelector('.edit-agency').onclick = () => {
+      $('agencyContactId').value = contact.id;
+      $('agencyName').value = contact.agency_name || '';
+      $('agencyContactPerson').value = contact.contact_person || '';
+      $('agencyMobile').value = contact.mobile_number || '';
+      $('agencyAlternate').value = contact.alternate_number || '';
+      $('agencyEmail').value = contact.email_address || '';
+      $('agencyAddress').value = contact.office_address || '';
+      $('agencyNotes').value = contact.notes || '';
+
+      $('agencyFormTitle').textContent = 'Edit Agency Contact';
+      $('saveAgencyContact').textContent = 'Update Contact';
+
+      $('agencyContactStatus').textContent =
+        'Editing ' + contact.agency_name;
+    };
+
+    row.querySelector('.delete-agency').onclick = async () => {
+      if (!confirm(
+        'Are you sure you want to delete ' +
+        contact.agency_name + '?'
+      )) return;
+
+      const { error } = await db
+        .from('agency_contacts')
+        .delete()
+        .eq('id', contact.id);
+
+      if (error) {
+        alert('Unable to delete contact: ' + error.message);
+        return;
+      }
+
+      alert('Agency contact deleted successfully.');
+      clearAgencyContactForm();
+      await loadAgencyContacts();
+    };
+
+    table.appendChild(row);
+  });
+
+  status.textContent = data.length + ' agency contact(s) loaded.';
+}
+
+function clearAgencyContactForm() {
+  $('agencyContactId').value = '';
+  $('agencyName').value = '';
+  $('agencyContactPerson').value = '';
+  $('agencyMobile').value = '';
+  $('agencyAlternate').value = '';
+  $('agencyEmail').value = '';
+  $('agencyAddress').value = '';
+  $('agencyNotes').value = '';
+
+  $('agencyFormTitle').textContent = 'Add Agency Contact';
+  $('saveAgencyContact').textContent = 'Save Contact';
+  $('agencyContactStatus').textContent = '';
+}
+
+$('cancelAgencyEdit').onclick = clearAgencyContactForm;
+
+$('saveAgencyContact').onclick = async () => {
+  const id = $('agencyContactId').value;
+
+  const agencyName = $('agencyName').value.trim();
+  const mobile = $('agencyMobile').value.trim();
+
+  if (!agencyName || !mobile) {
+    alert('Please enter the agency name and cellphone number.');
+    return;
+  }
+
+  const payload = {
+    agency_name: agencyName,
+    contact_person: $('agencyContactPerson').value.trim() || null,
+    mobile_number: mobile,
+    alternate_number: $('agencyAlternate').value.trim() || null,
+    email_address: $('agencyEmail').value.trim() || null,
+    office_address: $('agencyAddress').value.trim() || null,
+    notes: $('agencyNotes').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+
+  const button = $('saveAgencyContact');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const result = id
+      ? await db.from('agency_contacts').update(payload).eq('id', id)
+      : await db.from('agency_contacts').insert(payload);
+
+    if (result.error) throw result.error;
+
+    alert(id
+      ? 'Agency contact updated successfully.'
+      : 'Agency contact saved successfully.'
+    );
+
+    clearAgencyContactForm();
+    await loadAgencyContacts();
+
+  } catch (error) {
+    alert('Unable to save agency contact: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = id ? 'Update Contact' : 'Save Contact';
+  }
+};
+
+// Load contacts when the tab is opened.
+document.querySelectorAll(
+  '#adminPanel .admin-tabs button[data-tab="agencyContactsTab"]'
+).forEach(button => {
+  button.addEventListener('click', loadAgencyContacts);
+});
+
 </script>
 </body></html>
