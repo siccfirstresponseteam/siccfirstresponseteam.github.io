@@ -2714,7 +2714,82 @@ body.querySelectorAll('[data-delete-report]').forEach(button => {
   const line=(label,key)=>'<div class="line"><b>'+label+':</b> '+e(key)+'</div>';
   const pair=(a,ak,b,bk)=>'<div class="pair">'+line(a,ak)+line(b,bk)+'</div>';
   const checks=(key,items)=>'<div class="checks">'+items.map(t=>checked(key,[t.toLowerCase()])+' '+t).join(' &nbsp; ')+'</div>';
-  if(reportFormat.template_html){const fields={school_heading:reportFormat.school_heading,organization_heading:reportFormat.organization_heading,report_heading:reportFormat.report_heading,report_number:v('title'),incident_date:v('incident_date'),incident_time:v('incident_time'),location:v('location'),date_reported:v('date_reported'),time_reported:v('time_reported'),response_time:v('response_time'),incident_type:v('incident_type'),affected_person:v('affected_person'),affected_age:v('affected_age'),affected_sex:v('affected_sex'),affected_affiliation:v('affected_affiliation'),affected_contact:v('affected_contact'),other_persons:v('other_persons'),responding_personnel:v('responding_personnel'),first_aid_provided:v('first_aid_provided'),other_actions:v('other_actions'),disposition:v('disposition'),witness_one:v('witness_one'),witness_two:v('witness_two'),supporting_evidence:v('supporting_evidence'),prepared_by:v('prepared_by'),preparer_position:v('preparer_position'),initial_assessment:v('initial_assessment'),remarks:v('remarks'),prepared_signature:v('prepared_signature'),reviewed_by:v('reviewed_by'),reviewer_position:v('reviewer_position'),reviewer_signature:v('reviewer_signature'),review_date:v('review_date'),noted_by:v('noted_by'),noted_signature:v('noted_signature'),created_at:v('created_at'),details:v('details')};let html=reportFormat.template_html.replace(/{{\s*([a-z_]+)\s*}}/gi,(m,k)=>esc(fields[k]??''));w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Incident Report</title><style>@page{size:'+reportFormat.paper_size+' portrait;margin:'+reportFormat.top_spacing+'in '+reportFormat.side_margin+'in}body{font:'+reportFormat.font_size+'pt "'+reportFormat.font_family+'",serif;line-height:'+reportFormat.line_spacing+';color:#111}h2,h3{page-break-after:avoid}</style></head><body>'+html+'</body></html>');w.document.close();w.focus();w.print();return;}
+ if(reportFormat.template_html){
+  const fields = {
+    school_heading: reportFormat.school_heading,
+    organization_heading: reportFormat.organization_heading,
+    report_heading: reportFormat.report_heading,
+    report_number: v('title'),
+    incident_date: v('incident_date'),
+    incident_time: v('incident_time'),
+    location: v('location'),
+    date_reported: v('date_reported'),
+    time_reported: v('time_reported'),
+    response_time: v('response_time'),
+    incident_type: v('incident_type'),
+    affected_person: v('affected_person'),
+    affected_age: v('affected_age'),
+    affected_sex: v('affected_sex'),
+    affected_affiliation: v('affected_affiliation'),
+    affected_contact: v('affected_contact'),
+    other_persons: v('other_persons'),
+    responding_personnel: v('responding_personnel'),
+    first_aid_provided: v('first_aid_provided'),
+    other_actions: v('other_actions'),
+    disposition: v('disposition'),
+    witness_one: v('witness_one'),
+    witness_two: v('witness_two'),
+    supporting_evidence: v('supporting_evidence'),
+    prepared_by: v('prepared_by'),
+    preparer_position: v('preparer_position'),
+    initial_assessment: v('initial_assessment'),
+    remarks: v('remarks'),
+    prepared_signature: v('prepared_signature'),
+    reviewed_by: v('reviewed_by'),
+    reviewer_position: v('reviewer_position'),
+    reviewer_signature: v('reviewer_signature'),
+    review_date: v('review_date'),
+    noted_by: v('noted_by'),
+    noted_signature: v('noted_signature'),
+    created_at: v('created_at'),
+    details: v('details')
+  };
+
+  const parser = new DOMParser();
+  const templateDoc = parser.parseFromString(
+    reportFormat.template_html,
+    'text/html'
+  );
+
+  const templateStyles = Array.from(templateDoc.querySelectorAll('style'))
+    .map(style => style.outerHTML)
+    .join('');
+
+  const templateContent = templateDoc.body.innerHTML;
+
+  const html = templateContent.replace(
+    /{{\s*([a-z_]+)\s*}}/gi,
+    (match, key) => esc(fields[key] ?? '')
+  );
+
+  w.document.write(
+    '<!doctype html><html><head>' +
+    '<meta charset="utf-8">' +
+    '<title>SICC-FRT Incident Report</title>' +
+    templateStyles +
+    '<style>body{margin:0} @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>' +
+    '</head><body>' +
+    html +
+    '</body></html>'
+  );
+
+  w.document.close();
+  w.onload = () => {
+    w.focus();
+    w.print();
+  };
+  return;
+}
   const title=reportFormat.school_heading;
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>SICC-FRT Incident Report</title><style>'+
    '@page{size:'+reportFormat.paper_size+' portrait;margin:0}*{box-sizing:border-box}body{font:'+reportFormat.font_size+'pt "'+reportFormat.font_family+'",serif;color:#111;margin:0;line-height:'+reportFormat.line_spacing+'}'+
