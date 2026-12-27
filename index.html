@@ -1286,81 +1286,56 @@ async function loadReportFormat(){const {data,error}=await db.from('report_print
 async function saveReportFormat(){const html=$('reportTemplateEditor').innerHTML;if(!html.trim()){status('reportFormatStatus','The template cannot be empty.');return;}status('reportFormatStatus','Saving document template…');const {error}=await db.from('report_print_settings').upsert({id:1,template_html:html});status('reportFormatStatus',error?'Save failed: '+error.message:'Saved for all administrators.');if(!error)reportFormat.template_html=html;}
 
 
-async function importOriginalReportFromGitHub(){
+async function importOriginalReportFromGitHub() {
   const button = $('importOriginalReport');
   const editor = $('reportTemplateEditor');
 
-  if(!button || !editor) return;
+  if (!button || !editor) return;
 
   const originalLabel = button.textContent;
   button.disabled = true;
-  button.textContent = 'Retrieving Word form...';
+  button.textContent = 'Loading original template...';
 
-  status('reportFormatStatus','Downloading the original SICC-FRT Word form...');
+  status('reportFormatStatus', 'Retrieving the original SICC-FRT report design...');
 
   try {
-    const url = 'https://raw.githubusercontent.com/siccfirstresponseteam/siccfirstresponseteam.github.io/main/SICC%E2%80%94FRT%20INCIDENT%20REPORT%20FORM.docx';
+    const url = 'https://raw.githubusercontent.com/siccfirstresponseteam/siccfirstresponseteam.github.io/main/sicc-frt-incident-report-template.html';
 
-    const response = await fetch(url,{cache:'no-store'});
+    const response = await fetch(url, { cache: 'no-store' });
 
-    if(!response.ok){
-      throw new Error('GitHub download failed. HTTP '+response.status);
+    if (!response.ok) {
+      throw new Error('Template download failed. HTTP ' + response.status);
     }
 
-    const arrayBuffer = await response.arrayBuffer();
+    const html = await response.text();
 
-    if(arrayBuffer.byteLength < 1000){
-      throw new Error('The downloaded Word file appears incomplete.');
+    if (!html || !html.includes('INCIDENT REPORT FORM')) {
+      throw new Error('The original report template could not be verified.');
     }
 
-    status('reportFormatStatus','Loading Word document converter...');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
 
-    if(!window.mammoth || typeof window.mammoth.convertToHtml !== 'function'){
-      await new Promise((resolve,reject)=>{
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js';
-        script.onload = resolve;
-        script.onerror = () => reject(new Error('Could not load the browser-compatible Word converter.'));
-        document.head.appendChild(script);
-      });
+    const styles = Array.from(doc.querySelectorAll('style'))
+      .map(style => style.outerHTML)
+      .join('');
+
+    const content = doc.body.innerHTML;
+
+    if (!content.trim()) {
+      throw new Error('The template contains no printable content.');
     }
 
-    if(!window.mammoth || typeof window.mammoth.convertToHtml !== 'function'){
-      throw new Error('Word converter did not initialize correctly.');
-    }
-
-    status('reportFormatStatus','Converting original Word document...');
-
-    const result = await window.mammoth.convertToHtml({
-      arrayBuffer: arrayBuffer
-    });
-
-    if(!result.value || !result.value.trim()){
-      throw new Error('No document content was extracted.');
-    }
-
-    editor.innerHTML = `
-      <div style="
-        font-family:'Times New Roman',serif;
-        font-size:11pt;
-        line-height:1.2;
-        color:#111;
-        background:white;
-      ">
-        ${result.value}
-      </div>
-    `;
+    editor.innerHTML = styles + content;
 
     status(
       'reportFormatStatus',
-      'Word form successfully imported. Review the converted document before saving. The shared template has not yet been updated.'
+      'Original SICC-FRT design loaded. Review the template, then click Save document template.'
     );
 
-    console.log('Word conversion warnings:',result.messages || []);
-
-  } catch(error) {
-    console.error('Original report import error:',error);
-    status('reportFormatStatus','Import failed: '+error.message);
+  } catch (error) {
+    console.error('Template import error:', error);
+    status('reportFormatStatus', 'Import failed: ' + error.message);
   } finally {
     button.disabled = false;
     button.textContent = originalLabel;
