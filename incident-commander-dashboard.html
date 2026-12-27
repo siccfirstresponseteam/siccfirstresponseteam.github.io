@@ -1257,26 +1257,7 @@ function renderCallHistory() {
     </div>
   `).join('');
 }
-  const agencyDirectory = [
-  {
-    name: 'Bureau of Fire Protection',
-    acronym: 'BFP',
-    phone: '',
-    description: 'Fire suppression and rescue services'
-  },
-  {
-    name: 'Philippine National Police',
-    acronym: 'PNP',
-    phone: '',
-    description: 'Police assistance and public safety'
-  },
-  {
-    name: 'City Disaster Risk Reduction and Management Office',
-    acronym: 'CDRRMO',
-    phone: '',
-    description: 'Disaster response and coordination'
-  }
-];
+  let agencyDirectory = [];
 let campusGeofenceLayer = null;
 let campusGeofenceCoordinates = [];
 
@@ -1803,54 +1784,109 @@ function renderMemberDirectory() {
 $('memberSearchInput').addEventListener('input', () => {
   renderMemberDirectory();
 });
-function renderAgencyDirectory() {
+
+async function renderAgencyDirectory() {
   const container = $('agencyDirectoryList');
 
   if (!container) return;
 
-  container.innerHTML = agencyDirectory.map(agency => {
-    const phone = String(agency.phone || '').replace(/[^\d+]/g, '');
+  container.innerHTML =
+    '<p class="muted">Loading agency contacts...</p>';
 
-    return `
-      <div class="member-row">
-        <h4>${escapeHtml(agency.name)}</h4>
-        <p class="muted">${escapeHtml(agency.acronym)}</p>
-        <p class="muted">${escapeHtml(agency.description)}</p>
-        <p class="muted">
-          Contact Number: ${phone ? escapeHtml(phone) : 'Not configured'}
-        </p>
-        <div class="member-actions">
-          <button
-            class="btn-primary"
-            data-agency-call="${escapeHtml(phone)}"
-            ${phone ? '' : 'disabled'}>
-            Call ${escapeHtml(agency.acronym)}
-          </button>
+  try {
+    const { data, error } = await db
+      .from('agency_contacts')
+      .select('id, agency_name, contact_person, mobile_number, alternate_number, office_address, notes')
+      .eq('is_active', true)
+      .order('agency_name');
+
+    if (error) throw error;
+
+    agencyDirectory = data || [];
+
+    if (!agencyDirectory.length) {
+      container.innerHTML =
+        '<p class="muted">No agency contacts have been saved.</p>';
+      return;
+    }
+
+    container.innerHTML = agencyDirectory.map(agency => {
+      const primary = String(agency.mobile_number || '')
+        .replace(/[^\d+]/g, '');
+
+      const alternate = String(agency.alternate_number || '')
+        .replace(/[^\d+]/g, '');
+
+      return `
+        <div class="member-row">
+          <h4>${escapeHtml(agency.agency_name)}</h4>
+
+          ${agency.contact_person
+            ? `<p class="muted">Contact: ${escapeHtml(agency.contact_person)}</p>`
+            : ''}
+
+          ${agency.office_address
+            ? `<p class="muted">${escapeHtml(agency.office_address)}</p>`
+            : ''}
+
+          <p class="muted">
+            Primary: ${escapeHtml(agency.mobile_number)}
+          </p>
+
+          ${alternate
+            ? `<p class="muted">Alternate: ${escapeHtml(agency.alternate_number)}</p>`
+            : ''}
+
+          <div class="member-actions">
+            <button
+              class="btn-primary"
+              data-agency-call="${escapeHtml(primary)}"
+              data-agency-name="${escapeHtml(agency.agency_name)}"
+              ${primary ? '' : 'disabled'}>
+              Call Agency
+            </button>
+
+            ${alternate ? `
+              <button
+                class="btn-secondary"
+                data-agency-call="${escapeHtml(alternate)}"
+                data-agency-name="${escapeHtml(agency.agency_name + ' (Alternate)')}">
+                Call Alternate
+              </button>
+            ` : ''}
+          </div>
         </div>
-      </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-agency-call]').forEach(button => {
+      button.addEventListener('click', () => {
+        const number = button.dataset.agencyCall;
+        const name = button.dataset.agencyName;
+
+        if (!number) return;
+
+        recordCallAttempt(
+          name,
+          number,
+          'Partner Agency'
+        );
+
+        window.location.href = 'tel:' + number;
+      });
+    });
+
+  } catch (error) {
+    console.error('Agency directory loading error:', error);
+
+    container.innerHTML = `
+      <p class="muted">
+        Unable to load agency contacts: ${escapeHtml(error.message)}
+      </p>
     `;
-  }).join('');
-
-  container.querySelectorAll('button[data-agency-call]').forEach(button => {
-    button.addEventListener('click', () => {
-  const number = button.dataset.agencyCall;
-
-  if (!number) return;
-
-  const agency = agencyDirectory.find(item => {
-    return String(item.phone || '').replace(/[^\d+]/g, '') === number;
-  });
-
-  recordCallAttempt(
-    agency?.name || 'Partner Agency',
-    number,
-    'Partner Agency'
-  );
-
-  window.location.href = 'tel:' + number;
-});
-  });
+  }
 }
+
 async function updateResponseStatus(sessionId, status, button) {
   button.disabled = true;
 
