@@ -2777,7 +2777,14 @@ body.querySelectorAll('[data-delete-report]').forEach(button => {
     '<meta charset="utf-8">' +
     '<title>SICC-FRT Incident Report</title>' +
     templateStyles +
-    '<style>body{margin:0} @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>' +
+    '<style>' +
+'@page{size:A4 portrait;margin:5mm}' +
+'*{box-sizing:border-box}' +
+'html,body{margin:0;padding:0}' +
+'.sheet{width:200mm;min-height:287mm;height:auto;padding:1.12in 0 .78in;overflow:visible;box-sizing:border-box;page-break-after:always}' +
+'.sheet:last-child{page-break-after:auto}' +
+'@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+'</style>' +
     '</head><body>' +
     html +
     '</body></html>'
