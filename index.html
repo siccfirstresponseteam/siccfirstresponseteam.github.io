@@ -868,11 +868,96 @@ footer{background:#122740;color:#d8e1eb;padding:42px 0 20px}.footer-grid{display
 <section id="adminPanel"><div class="container">
 <div id="loginView" class="login-card"><div class="eyebrow">Restricted access</div><h2>Administrator sign in</h2><p class="muted">Authorized administrators can manage member profiles, activities, event photographs, and announcements.</p><div class="field"><label>Email address</label><input id="adminEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password"></div><button class="btn" id="loginBtn">Sign in</button><div class="status" id="loginStatus"></div></div>
 <div id="dashboardView" class="admin-shell hidden"><div class="admin-head"><div><div class="eyebrow">Content management</div><h2>Website dashboard</h2><div class="muted" id="adminIdentity"></div></div><button class="btn ghost" id="logoutBtn">Sign out</button></div>
-<div class="admin-tabs"><button class="btn ghost small active" data-tab="membersTab">Members</button><button class="btn ghost small" data-tab="teamManagementTab">Team Management</button><button class="btn ghost small" data-tab="activitiesTab">Activities & photos</button>
-<button class="btn ghost small" data-tab="galleryManagementTab">Gallery Management</button>
-<button class="btn ghost small" data-tab="announcementsTab">Announcements</button>
+<div class="admin-tabs">
+  <button class="btn ghost small active" data-tab="membersTab">Members</button>
+  <button class="btn ghost small" data-tab="teamManagementTab">Team Management</button>
+  <button class="btn ghost small" data-tab="activitiesTab">Activities & photos</button>
+  <button class="btn ghost small" data-tab="galleryManagementTab">Gallery Management</button>
+  <button class="btn ghost small" data-tab="announcementsTab">Announcements</button>
   <button class="btn ghost small" data-tab="featuredVideoTab">Featured Video</button>
-  <button class="btn ghost small" data-tab="customizationTab">Website customization</button><button class="btn ghost small" data-tab="reportFormatTab">Printable report format</button><button class="btn ghost small" data-tab="memberReportsTab">Member's Report</button><button class="btn ghost small" data-tab="dutyAttendanceTab">Duty Attendance</button></div>
+  <button class="btn ghost small" data-tab="customizationTab">Website customization</button>
+  <button class="btn ghost small" data-tab="reportFormatTab">Printable report format</button>
+  <button class="btn ghost small" data-tab="memberReportsTab">Member's Report</button>
+  <button class="btn ghost small" data-tab="dutyAttendanceTab">Duty Attendance</button>
+  <button class="btn ghost small" data-tab="agencyContactsTab">Agency Contacts</button>
+</div>
+  <div id="agencyContactsTab" class="admin-content hidden">
+
+  <div class="admin-grid">
+
+    <div class="admin-box">
+      <h3 id="agencyFormTitle">Add Agency Contact</h3>
+
+      <input type="hidden" id="agencyContactId">
+
+      <div class="field">
+        <label>Agency Name *</label>
+        <input id="agencyName" placeholder="e.g. Bureau of Fire Protection">
+      </div>
+
+      <div class="field">
+        <label>Contact Person</label>
+        <input id="agencyContactPerson" placeholder="Contact person's name">
+      </div>
+
+      <div class="field">
+        <label>Primary Cellphone Number *</label>
+        <input id="agencyMobile" type="tel" placeholder="09XXXXXXXXX">
+      </div>
+
+      <div class="field">
+        <label>Alternate Number</label>
+        <input id="agencyAlternate" type="tel">
+      </div>
+
+      <div class="field">
+        <label>Email Address</label>
+        <input id="agencyEmail" type="email">
+      </div>
+
+      <div class="field">
+        <label>Office Address</label>
+        <textarea id="agencyAddress"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Notes</label>
+        <textarea id="agencyNotes"></textarea>
+      </div>
+
+      <div class="admin-row-actions">
+        <button class="btn" id="saveAgencyContact">Save Contact</button>
+        <button class="btn ghost" id="cancelAgencyEdit" type="button">Clear</button>
+      </div>
+
+      <p id="agencyContactStatus" class="muted"></p>
+    </div>
+
+    <div class="admin-box">
+      <h3>Saved Agency Contacts</h3>
+      <p class="muted">Manage the official cellphone numbers of partner agencies.</p>
+
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th>Agency</th>
+              <th>Contact Person</th>
+              <th>Mobile Number</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="agencyContactsTable">
+            <tr>
+              <td colspan="4">No contacts loaded.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
 <div id="membersTab" class="admin-content"><div class="admin-grid"><div class="admin-box"><h3 id="memberFormTitle">Add member profile</h3><input type="hidden" id="memberEditId">
 
 <div class="field">
