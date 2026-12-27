@@ -1335,8 +1335,7 @@ const photoUrl = publicPhoto.publicUrl;
 const { error: updateError } = await db
   .from('members')
   .update({
-    photo_path: photoPath,
-    profile_photo_url: photoUrl
+    photo_path: photoPath
   })
   .eq('user_id', currentUser.id);
 
