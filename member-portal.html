@@ -650,9 +650,8 @@ $('saveContactNumber').onclick = async () => {
     const { data, error } = await db
       .from('members')
       .update({
-        contact_number: number,
-        updated_at: new Date().toISOString()
-      })
+  contact_number: number
+})
       .eq('user_id', currentUser.id)
       .select('id')
       .maybeSingle();
