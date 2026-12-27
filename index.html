@@ -1952,6 +1952,9 @@ $('adminMemberList').innerHTML = m.error
   memberSearch.dataset.searchBound = 'true';
   memberSearch.addEventListener('input', () => adminLoad());
 }
+  $('adminMemberList').querySelectorAll('[data-mprofile]').forEach(b => {
+  b.onclick = () => adminOpenMemberProfile(b.dataset.mprofile);
+});
   $('adminMemberList').querySelectorAll('[data-medit]').forEach(b=>b.onclick=()=>{const x=adminMembers.find(z=>z.id==b.dataset.medit);$('memberEditId').value=x.id;$('mName').value=x.full_name;$('mPosition').value=x.position||'';$('mTrainings').value=x.trainings||'';$('mCode').value=x.member_code||'';$('mContact').value=x.contact_number||'';$('mEmail').value=x.email_address||'';$('mActive').checked=x.status==='Active';$('memberFormTitle').textContent='Edit member profile';});
  
 $('adminMemberList').querySelectorAll('[data-mreset]').forEach(b=>b.onclick=async()=>{
