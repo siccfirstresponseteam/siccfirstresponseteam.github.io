@@ -95,7 +95,31 @@
     <p>JPG, PNG, or WebP. Maximum size: 5 MB.</p>
     <div id="photoStatus" class="status"></div>
   </div>
-</div><div id="profileInfo" class="muted">Loading profile…</div><div class="field" style="max-width:520px;margin-top:18px"><label for="memberPosition">Position in the organization</label><input id="memberPosition" maxlength="120" placeholder="e.g., President, Team Leader, Member"><button class="btn" id="savePosition" style="margin-top:10px">Save position</button><div class="status" id="positionStatus"></div></div></section>
+</div><div id="profileInfo" class="muted">Loading profile…</div><div id="phonePrompt" class="panel" style="margin-top:18px;border-left:4px solid #c74430">
+  <h3>Update Your Contact Number</h3>
+  <p class="muted">
+    Please provide your active cellphone number so SICC-FRT officers
+    can contact you for official announcements, activities, and emergencies.
+  </p>
+
+  <div class="field" style="max-width:520px">
+    <label for="memberContactNumber">Mobile Number</label>
+    <input
+      id="memberContactNumber"
+      type="tel"
+      inputmode="tel"
+      maxlength="16"
+      placeholder="e.g. 09XXXXXXXXX"
+      autocomplete="tel"
+    >
+  </div>
+
+  <button class="btn" type="button" id="saveContactNumber">
+    Save Contact Number
+  </button>
+
+  <div class="status" id="contactNumberStatus"></div>
+</div><div class="field" style="max-width:520px;margin-top:18px"><label for="memberPosition">Position in the organization</label><input id="memberPosition" maxlength="120" placeholder="e.g., President, Team Leader, Member"><button class="btn" id="savePosition" style="margin-top:10px">Save position</button><div class="status" id="positionStatus"></div></div></section>
 <div class="panel" style="margin-top:20px">
   <h3>My Teams</h3>
   <p class="muted">Your current team assignments and positions.</p>
