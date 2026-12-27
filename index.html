@@ -2052,7 +2052,186 @@ if (!data?.success) {
  $('adminAnnouncementList').querySelectorAll('[data-nedit]').forEach(b=>b.onclick=()=>{const x=adminAnnouncements.find(z=>z.id==b.dataset.nedit);$('announcementEditId').value=x.id;$('nTitle').value=x.title;$('nDate').value=x.announcement_date;$('nBody').value=x.body;$('nPublished').checked=x.published;$('announcementFormTitle').textContent='Edit announcement';});
  $('adminAnnouncementList').querySelectorAll('[data-ndel]').forEach(b=>b.onclick=async()=>{const x=adminAnnouncements.find(z=>z.id==b.dataset.ndel);if(confirm('Delete announcement "'+x.title+'"?')){const r=await db.from('announcements').delete().eq('id',x.id);status('announcementStatus',r.error?.message||'Announcement deleted.');await adminLoad();await loadPublic();}});
 }
-  
+  async function adminOpenMemberProfile(memberId) {
+  const member = adminMembers.find(m => String(m.id) === String(memberId));
+  if (!member) return;
+
+  let modal = document.getElementById('adminMemberProfileModal');
+
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'adminMemberProfileModal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#101d2ddd;padding:20px;overflow:auto;display:none;';
+
+    modal.innerHTML = `
+      <div style="max-width:1050px;margin:25px auto;background:#fff;border-radius:16px;padding:25px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;">
+          <h2 id="adminMemberProfileTitle" style="margin:0;color:#142b49;">Member Records</h2>
+          <button type="button" id="closeAdminMemberProfile" class="btn">Close</button>
+        </div>
+        <div id="adminMemberProfileContent" style="margin-top:20px;">Loading member records...</div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.querySelector('#closeAdminMemberProfile').onclick = () => {
+      modal.style.display = 'none';
+    };
+    modal.addEventListener('click', event => {
+      if (event.target === modal) modal.style.display = 'none';
+    });
+  }
+
+  modal.style.display = 'block';
+  modal.querySelector('#adminMemberProfileTitle').textContent = member.full_name;
+  const content = modal.querySelector('#adminMemberProfileContent');
+
+  if (!member.user_id) {
+    content.innerHTML = `
+      <p><strong>${esc(member.full_name)}</strong></p>
+      <p>This member has no linked Member Portal account. Account-based records cannot be retrieved.</p>
+    `;
+    return;
+  }
+
+  content.innerHTML = 'Loading member records...';
+
+  const [reportsResult, dutyResult, paymentsResult, billingResult, financeResult, teamResult] =
+    await Promise.all([
+      db.from('member_reports').select('*').eq('submitted_by', member.user_id).order('created_at', { ascending: false }),
+      db.from('duty_attendance').select('*').eq('member_user_id', member.user_id).order('duty_date', { ascending: false }),
+      db.from('payment_submissions').select('*').eq('submitted_by', member.user_id).order('created_at', { ascending: false }),
+      db.from('member_billing').select('*').eq('member_user_id', member.user_id).order('created_at', { ascending: false }),
+      db.from('finance_entries').select('*').eq('member_user_id', member.user_id).order('transaction_date', { ascending: false }),
+      db.from('team_members').select('*').eq('member_id', member.id)
+    ]);
+
+  const section = (heading, body) => `
+    <section style="margin-top:22px;padding-top:16px;border-top:1px solid #dce2e9;">
+      <h3 style="color:#142b49;margin-bottom:12px;">${heading}</h3>
+      ${body}
+    </section>
+  `;
+
+  const rows = (items, fields) => {
+    if (!items || !items.length) return '<p class="muted">No records found.</p>';
+
+    return `
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <tbody>
+            ${items.map(item => `
+              <tr>
+                ${fields.map(field => `
+                  <td style="padding:9px;border-bottom:1px solid #e5e9ef;vertical-align:top;">
+                    <strong>${esc(field.label)}:</strong> ${esc(item[field.key] ?? '—')}
+                  </td>
+                `).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+
+  const errors = [
+    reportsResult.error, dutyResult.error, paymentsResult.error,
+    billingResult.error, financeResult.error, teamResult.error
+  ].filter(Boolean);
+
+  const teams = teamResult.data || [];
+  let teamNames = [];
+
+  if (teams.length) {
+    const teamIds = teams.map(t => t.team_id);
+    const teamLookup = await db.from('teams').select('id,team_name').in('id', teamIds);
+
+    if (!teamLookup.error) {
+      teamNames = teams.map(t => {
+        const found = teamLookup.data.find(team => String(team.id) === String(t.team_id));
+        return {
+          team_name: found?.team_name || 'Unknown team',
+          team_role: t.team_role || 'Member'
+        };
+      });
+    }
+  }
+
+  content.innerHTML = `
+    <section>
+      <h3 style="color:#142b49;">Profile Information</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+        <div><strong>Full Name</strong><br>${esc(member.full_name)}</div>
+        <div><strong>Member Code</strong><br>${esc(member.member_code || '—')}</div>
+        <div><strong>Position</strong><br>${esc(member.position || '—')}</div>
+        <div><strong>Contact Number</strong><br>${esc(member.contact_number || '—')}</div>
+        <div><strong>Email Address</strong><br>${esc(member.email_address || '—')}</div>
+        <div><strong>Account</strong><br>${member.user_id ? 'Linked to Member Portal' : 'No linked account'}</div>
+        <div><strong>Membership Status</strong><br>${esc(member.status || '—')}</div>
+        <div><strong>Course</strong><br>${esc(member.course || '—')}</div>
+        <div><strong>Year Level</strong><br>${esc(member.year_level || '—')}</div>
+        <div><strong>Student ID</strong><br>${esc(member.student_id || '—')}</div>
+        <div><strong>Date Joined</strong><br>${esc(member.date_joined || '—')}</div>
+        <div><strong>Trainings</strong><br>${esc(member.trainings || '—')}</div>
+      </div>
+    </section>
+
+    ${section('Incident Reports', rows(reportsResult.data, [
+      {key:'title',label:'Title'},
+      {key:'report_type',label:'Report Type'},
+      {key:'incident_date',label:'Incident Date'},
+      {key:'location',label:'Location'},
+      {key:'status',label:'Status'}
+    ]))}
+
+    ${section('Duty Attendance', rows(dutyResult.data, [
+      {key:'duty_date',label:'Duty Date'},
+      {key:'am_time_in',label:'AM Time In'},
+      {key:'am_time_out',label:'AM Time Out'},
+      {key:'pm_time_in',label:'PM Time In'},
+      {key:'pm_time_out',label:'PM Time Out'}
+    ]))}
+
+    ${section('Payment Submissions', rows(paymentsResult.data, [
+      {key:'payment_type',label:'Payment Type'},
+      {key:'amount',label:'Amount'},
+      {key:'payment_date',label:'Payment Date'},
+      {key:'payment_method',label:'Method'},
+      {key:'reference_number',label:'Reference'},
+      {key:'status',label:'Status'}
+    ]))}
+
+    ${section('Billing Records', rows(billingResult.data, [
+      {key:'charge_name',label:'Charge'},
+      {key:'amount',label:'Amount'},
+      {key:'amount_paid',label:'Amount Paid'},
+      {key:'due_date',label:'Due Date'},
+      {key:'receipt_number',label:'Receipt Number'}
+    ]))}
+
+    ${section('Finance Ledger', rows(financeResult.data, [
+      {key:'entry_type',label:'Entry Type'},
+      {key:'category',label:'Category'},
+      {key:'description',label:'Description'},
+      {key:'amount',label:'Amount'},
+      {key:'transaction_date',label:'Date'},
+      {key:'reference_number',label:'Reference'}
+    ]))}
+
+    ${section('Team Assignments', teamNames.length
+      ? rows(teamNames, [
+          {key:'team_name',label:'Team'},
+          {key:'team_role',label:'Role'}
+        ])
+      : '<p class="muted">No team assignments found.</p>')}
+
+    ${errors.length
+      ? '<p style="color:#a92f25;margin-top:20px;">Some records could not be loaded: ' +
+        esc(errors.map(e => e.message).join(' | ')) + '</p>'
+      : ''}
+  `;
+}
 // ========================================
 // ADMIN: TEAM MANAGEMENT
 // ========================================
