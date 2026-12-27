@@ -1280,10 +1280,36 @@ const starterTemplate=`<section style="page-break-after:always;min-height:14in;p
 <h2>V. REPORT PREPARED BY</h2><p><b>Name:</b> {{prepared_by}} &nbsp; <b>Position / Designation:</b> {{preparer_position}}</p><p><b>Date and Time Prepared:</b> {{created_at}} &nbsp; <b>Signature:</b> {{prepared_signature}}</p>
 <h2>VI. REVIEW AND ACKNOWLEDGMENT</h2><p><b>Reviewed by:</b> {{reviewed_by}} &nbsp; <b>Position / Designation:</b> {{reviewer_position}}</p><p><b>Signature:</b> {{reviewer_signature}} &nbsp; <b>Date:</b> {{review_date}}</p><p><b>Noted by: SICC-FRT Adviser / Authorized Coordinator:</b> {{noted_by}} &nbsp; <b>Signature:</b> {{noted_signature}}</p><p style="font-size:9pt;margin-top:12px"><b>REMINDER:</b> Record factual and verifiable information. Maintain the confidentiality of all incident records and personal information.</p></section>
 <section style="page-break-after:auto;min-height:14in;padding:0 0 .5in;font-family:'Times New Roman',serif;color:#111;line-height:1.45"><header style="text-align:center;line-height:1.2;margin-bottom:16px"><div style="font-size:13pt;font-weight:bold">{{school_heading}}</div><div style="font-size:12pt;font-weight:bold">{{organization_heading}}</div><h1 style="font-size:14pt;margin:5px 0 0">INCIDENT DESCRIPTION SHEET</h1></header><p><b>Incident Report No.:</b> {{report_number}} &nbsp; <b>Date of Incident:</b> {{incident_date}}</p><p><b>Name of Affected Person:</b> {{affected_person}} &nbsp; <b>Location:</b> {{location}}</p><h2>DESCRIPTION OF THE INCIDENT</h2><p>Provide a factual and chronological account of the incident, including the circumstances before, during, and after the event. Attach additional sheets if necessary.</p><div style="white-space:pre-wrap">{{details}}</div>${Array.from({length:18},()=>'<div style="border-bottom:1px solid #222;height:25px;margin:0"></div>').join('')}<p style="margin-top:25px">Prepared by: {{prepared_by}} ____________________ &nbsp; Signature: ____________________</p><p>Date and Time: {{created_at}}</p></section>`;
+let reportTemplateStyles = '';
+
 let reportFormat={...defaultReportFormat,template_html:starterTemplate};
 function fillReportFormat(){const ed=$('reportTemplateEditor');if(ed)ed.innerHTML=reportFormat.template_html||starterTemplate;}
 async function loadReportFormat(){const {data,error}=await db.from('report_print_settings').select('*').eq('id',1).maybeSingle();if(error){status('reportFormatStatus','Run the template_html database migration in Supabase first: '+error.message);reportFormat={...defaultReportFormat,template_html:starterTemplate};}else reportFormat={...defaultReportFormat,...(data||{}),template_html:(data&&data.template_html)||starterTemplate};fillReportFormat();}
-async function saveReportFormat(){const html=$('reportTemplateEditor').innerHTML;if(!html.trim()){status('reportFormatStatus','The template cannot be empty.');return;}status('reportFormatStatus','Saving document template…');const {error}=await db.from('report_print_settings').upsert({id:1,template_html:html});status('reportFormatStatus',error?'Save failed: '+error.message:'Saved for all administrators.');if(!error)reportFormat.template_html=html;}
+async function saveReportFormat(){
+  const content = $('reportTemplateEditor').innerHTML;
+
+  if(!content.trim()){
+    status('reportFormatStatus','The template cannot be empty.');
+    return;
+  }
+
+  const html = reportTemplateStyles + content;
+
+  status('reportFormatStatus','Saving document template…');
+
+  const {error} = await db
+    .from('report_print_settings')
+    .upsert({id:1,template_html:html});
+
+  status(
+    'reportFormatStatus',
+    error ? 'Save failed: ' + error.message : 'Saved for all administrators.'
+  );
+
+  if(!error){
+    reportFormat.template_html = html;
+  }
+}
 
 
 async function importOriginalReportFromGitHub() {
